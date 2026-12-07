@@ -41,28 +41,28 @@ export default function WorkspaceEconomics() {
                 <tbody className="text-white/70">
                   <tr className="border-b border-white/10 hover:bg-white/5 transition-colors">
                     <td className="p-4 font-medium text-white">Kochi</td>
-                    <td className="p-4">₹10,000</td>
+                    <td className="p-4">₹10,500 + GST</td>
                     <td className="p-4">₹5,000</td>
                     <td className="p-4">₹6,500</td>
                     <td className="p-4">₹350</td>
                   </tr>
                   <tr className="border-b border-white/10 hover:bg-white/5 transition-colors">
                     <td className="p-4 font-medium text-white">Trivandrum</td>
-                    <td className="p-4">₹10,000</td>
+                    <td className="p-4">₹10,500 + GST</td>
                     <td className="p-4">₹4,500</td>
                     <td className="p-4">₹6,000</td>
                     <td className="p-4">₹350</td>
                   </tr>
                   <tr className="border-b border-white/10 hover:bg-white/5 transition-colors">
                     <td className="p-4 font-medium text-white">Calicut</td>
-                    <td className="p-4">₹10,000</td>
+                    <td className="p-4">₹10,500 + GST</td>
                     <td className="p-4">₹4,000</td>
                     <td className="p-4">₹5,500</td>
                     <td className="p-4">₹350</td>
                   </tr>
                   <tr className="hover:bg-white/5 transition-colors">
                     <td className="p-4 font-medium text-white">Coimbatore</td>
-                    <td className="p-4">₹10,000</td>
+                    <td className="p-4">₹24,000 + GST</td>
                     <td className="p-4">₹5,000</td>
                     <td className="p-4">₹6,500</td>
                     <td className="p-4">₹350</td>

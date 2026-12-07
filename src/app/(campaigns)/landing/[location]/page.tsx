@@ -359,7 +359,7 @@ export default async function AdLandingPage({ params }: { params: Promise<{ loca
                 <div className="flex items-center gap-2 text-white/90"><CheckCircle2 className="w-5 h-5 text-green-400" /> Private Cabins</div>
                 <div className="flex items-center gap-2 text-white/90"><CheckCircle2 className="w-5 h-5 text-green-400" /> Private Offices</div>
                 <div className="flex items-center gap-2 text-white/90"><CheckCircle2 className="w-5 h-5 text-green-400" /> Meeting Rooms</div>
-                <div className="flex items-center gap-2 text-white/90"><CheckCircle2 className="w-5 h-5 text-green-400" /> Virtual Office</div>
+                <div className="flex items-center gap-2 text-white/90"><CheckCircle2 className="w-5 h-5 text-green-400" /> Virtual Office (₹24,000/yr + GST)</div>
               </div>
 
               <div className="bg-white/5 inline-block px-6 py-2 rounded-full mb-8 border border-white/10">
@@ -576,7 +576,7 @@ export default async function AdLandingPage({ params }: { params: Promise<{ loca
               },
               {
                 q: "Do you provide GST registration?",
-                a: "No, we do not provide government services or file GST registrations. We only provide the commercial rental agreement and No Objection Certificate (NOC) required for your company to independently register for GST at our premium business address."
+                a: `No, we do not provide government services or file GST registrations. We only provide the commercial rental agreement and No Objection Certificate (NOC) required for your company to independently register for GST at our premium business address (Virtual Office plans at ${data.pricing?.virtualOffice || '₹10,500/yr + GST'}).`
               },
               {
                 q: "Can I customize my office?",

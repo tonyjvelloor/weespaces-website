@@ -118,12 +118,20 @@ export default function VirtualOfficeLandingTemplate({ content, city }: VirtualO
 
           {/* Summary Table */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
-            {content.schema.summaryTable.map((item, idx) => (
-              <div key={idx} className="bg-white p-4 rounded-2xl border border-gray-100 text-center shadow-sm">
-                <div className="text-sm text-gray-500 mb-1">{item.label}</div>
-                <div className="font-bold text-navy">{item.value}</div>
-              </div>
-            ))}
+            {content.schema.summaryTable.map((item, idx) => {
+              const displayValue =
+                city === 'coimbatore' && item.label.toLowerCase().includes('cost')
+                  ? 'From ₹24,000/year + GST'
+                  : city && city !== 'coimbatore' && item.label.toLowerCase().includes('cost')
+                  ? 'From ₹10,500/year + GST'
+                  : item.value;
+              return (
+                <div key={idx} className="bg-white p-4 rounded-2xl border border-gray-100 text-center shadow-sm">
+                  <div className="text-sm text-gray-500 mb-1">{item.label}</div>
+                  <div className="font-bold text-navy">{displayValue}</div>
+                </div>
+              );
+            })}
           </div>
         </ScrollReveal>
       </section>
@@ -226,7 +234,7 @@ export default function VirtualOfficeLandingTemplate({ content, city }: VirtualO
             <h2 className="text-3xl font-bold text-navy mb-4">Transparent Pricing</h2>
             <p className="text-lg text-gray-600">{content.schema.costInfo.description}</p>
           </div>
-          <VoPricingCards />
+          <VoPricingCards highlightCity={city} />
         </ScrollReveal>
       </section>
 

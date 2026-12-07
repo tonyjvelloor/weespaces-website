@@ -17,27 +17,29 @@ import { virtualOfficeFaqs } from '@/data/pricing';
 export default function VirtualOfficeCityTemplate({ city, service }: { city: CityData, service: ServiceType }) {
   
   // Custom hero content based on city
+  const isCoimbatore = city.slug === 'coimbatore';
+  const cityPriceLabel = isCoimbatore ? '₹24,000/year + GST' : '₹10,500/year + GST';
   let heroTitle = `Virtual Office in ${city.name}`;
-  let heroSub = `Get a premium virtual office and legally compliant business address in ${city.name} with complete documentation, mail handling, and on-demand workspace. Starting from ₹10,000/year.`;
+  let heroSub = `Get a premium virtual office and legally compliant business address in ${city.name} with complete documentation, mail handling, and on-demand workspace. Starting from ${cityPriceLabel}.`;
   let perks = ["Address for GST compliance", "Premium Business Address", "Mail Handling"];
-  let quickAnswer = `A Virtual Office in ${city.name} by WeeSpaces provides a premium commercial address for GST registration, company incorporation, and professional mail handling, starting at ₹10,000 per year. It includes a legal rental agreement and NOC for instant government compliance without the overhead of physical space.`;
+  let quickAnswer = `A Virtual Office in ${city.name} by WeeSpaces provides a premium commercial address for GST registration, company incorporation, and professional mail handling, starting at ${cityPriceLabel}. It includes a legal rental agreement and NOC for instant government compliance without the overhead of physical space.`;
 
   if (city.slug === 'kochi') {
     heroTitle = `Virtual Office in Kochi | Palarivattom & Infopark`;
-    heroSub = `The perfect launchpad for IT startups. Get a premium virtual office in Ernakulam, Palarivattom, and Infopark for GST and company incorporation.`;
-    perks = ["Near Infopark", "Virtual Office Ernakulam", "Virtual Office Palarivattom"];
+    heroSub = `The perfect launchpad for IT startups. Get a premium virtual office in Ernakulam, Palarivattom, and Infopark for GST and company incorporation starting at ₹10,500/year + GST.`;
+    perks = ["Near Infopark", "₹10,500/yr + GST", "Virtual Office Ernakulam"];
   } else if (city.slug === 'trivandrum') {
     heroTitle = `Virtual Office in Trivandrum (Technopark)`;
-    heroSub = `Establish your presence among government contractors and IT giants in Kerala's capital. Get your virtual office in Trivandrum today.`;
-    perks = ["Near Technopark", "IT Companies & Govt Contractors", "Mail Forwarding"];
+    heroSub = `Establish your presence among government contractors and IT giants in Kerala's capital. Get your virtual office in Trivandrum starting at ₹10,500/year + GST.`;
+    perks = ["Near Technopark", "₹10,500/yr + GST", "Mail Forwarding"];
   } else if (city.slug === 'coimbatore') {
     heroTitle = `Virtual Office in Coimbatore`;
-    heroSub = `Fast-track your business expansion into Tamil Nadu's SME hub with a compliant registered office. Get your virtual office in Coimbatore today.`;
-    perks = ["Tamil Nadu GST", "Manufacturing & SMEs", "Meeting Room Access"];
+    heroSub = `Fast-track your business expansion into Tamil Nadu's SME hub with a compliant registered office. Get your virtual office in Coimbatore at ₹24,000/year + GST.`;
+    perks = ["Tamil Nadu GST", "₹24,000/yr + GST", "Meeting Room Access"];
   } else if (city.slug === 'calicut') {
     heroTitle = `Virtual Office Kozhikode (Calicut)`;
-    heroSub = `Expand your regional footprint with a premium virtual office in Kozhikode (Calicut) for GST and mail handling.`;
-    perks = ["Virtual Office Kozhikode", "Startups & SMEs", "Regional Expansion"];
+    heroSub = `Expand your regional footprint with a premium virtual office in Kozhikode (Calicut) for GST and mail handling starting at ₹10,500/year + GST.`;
+    perks = ["Virtual Office Kozhikode", "₹10,500/yr + GST", "Regional Expansion"];
   }
 
   return (
@@ -98,7 +100,7 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
           <ScrollReveal direction="right" delay={0.2} className="lg:col-span-4 w-full max-w-md mx-auto lg:mx-0 lg:ml-auto">
             <div className="bg-white rounded-2xl shadow-2xl overflow-hidden relative" id="lead-form">
               <div className="bg-accent text-navy p-4 text-center font-bold text-lg">
-                Get Your {city.name} Address
+                Get Your {city.name} Address ({cityPriceLabel})
               </div>
               <div className="p-6">
                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-4 mb-6 text-left">
@@ -178,7 +180,7 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
           {/* Reuse the VoPricingCards. They are styled to work on dark or light depending on context, but let's assume they look fine. */}
           {/* Since VoPricingCards has hardcoded text colors that might clash with dark bg, let's wrap it in a div that resets text. */}
           <div className="text-navy">
-            <VoPricingCards />
+            <VoPricingCards highlightCity={city.slug} />
           </div>
         </div>
       </section>

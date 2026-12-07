@@ -60,7 +60,7 @@ export default function VOExitIntentPopup() {
           phone: phone,
           email: email,
           location: 'Any',
-          source: 'VO Offer 8999 - Exit Intent',
+          source: 'VO Offer Kerala 10500 - Exit Intent',
           requirement: 'Virtual Office (Callback Requested)'
         })
       });
@@ -125,7 +125,7 @@ export default function VOExitIntentPopup() {
                  <ShieldCheck className="w-8 h-8" />
               </div>
               <h2 className="text-3xl font-black text-navy mb-4 leading-tight">
-                Wait! Don't lose the <span className="text-red-500">₹8,999</span> rate.
+                Wait! Don't lose the <span className="text-red-500">₹10,500/yr + GST</span> rate.
               </h2>
               <p className="text-gray-600 mb-8">
                 Still unsure about the GST registration process? Drop your number below and our compliance expert will call you within 15 minutes to clarify.

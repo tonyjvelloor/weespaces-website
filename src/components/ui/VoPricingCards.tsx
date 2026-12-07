@@ -3,7 +3,12 @@
 import { CheckCircle } from 'lucide-react';
 import WhatsAppButton from '@/components/WhatsAppButton';
 
-export default function VoPricingCards() {
+interface VoPricingCardsProps {
+  highlightCity?: string;
+}
+
+export default function VoPricingCards({ highlightCity }: VoPricingCardsProps = {}) {
+  const isCoimbatore = highlightCity?.toLowerCase() === 'coimbatore';
   const scrollForm = () => {
     const element = document.getElementById('lead-form');
     element?.scrollIntoView({ behavior: 'smooth' });
@@ -12,14 +17,25 @@ export default function VoPricingCards() {
   return (
     <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
       {/* Kerala Card */}
-      <div className="bg-white border border-gray-100 shadow-lg text-navy rounded-3xl p-8 flex flex-col relative transition-all hover:shadow-xl">
-        <h3 className="text-2xl font-bold mb-2">KERALA <span className="text-sm font-normal text-gray-500 block mt-1">(Kochi · Trivandrum · Calicut)</span></h3>
+      <div className={`rounded-3xl p-8 flex flex-col relative transition-all ${
+        !isCoimbatore
+          ? 'bg-navy text-white shadow-2xl md:scale-[1.03] border-2 border-accent z-10'
+          : 'bg-white border border-gray-100 shadow-lg text-navy hover:shadow-xl'
+      }`}>
+        {!isCoimbatore && (
+          <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-navy text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full whitespace-nowrap">
+            Most Popular in Kerala
+          </div>
+        )}
+        <h3 className="text-2xl font-bold mb-2">KERALA <span className={`text-sm font-normal block mt-1 ${!isCoimbatore ? 'text-white/70' : 'text-gray-500'}`}>(Kochi · Trivandrum · Calicut)</span></h3>
         
         <div className="my-8">
-          <span className="text-5xl font-bold">₹10,000</span>
-          <span className="text-gray-400 font-medium ml-2">/ year</span>
-          <p className="text-sm font-medium text-accent mt-4 bg-accent/10 py-2 px-4 rounded-lg inline-block">
-            That's just ₹833/month — less than a cup of coffee a day for a fully legal business address
+          <span className="text-5xl font-bold">₹10,500</span>
+          <span className={`font-medium ml-2 ${!isCoimbatore ? 'text-white/60' : 'text-gray-400'}`}>/ year + GST</span>
+          <p className={`text-sm font-medium mt-4 py-2 px-4 rounded-lg inline-block ${
+            !isCoimbatore ? 'text-navy bg-accent' : 'text-accent bg-accent/10'
+          }`}>
+            That&apos;s just ₹875/month — less than a cup of coffee a day for a fully legal business address
           </p>
         </div>
 
@@ -35,19 +51,25 @@ export default function VoPricingCards() {
             ].map((feature, idx) => (
               <li key={idx} className="flex items-start gap-3 text-sm">
                 <CheckCircle className="w-5 h-5 text-accent shrink-0" />
-                <span className="text-gray-600 font-medium">{feature}</span>
+                <span className={`font-medium ${!isCoimbatore ? 'text-white/90' : 'text-gray-600'}`}>{feature}</span>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="flex gap-4 mt-auto">
-          <button onClick={scrollForm} className="flex-1 py-4 rounded-full font-bold transition-colors bg-navy text-white hover:bg-accent hover:text-navy">
+          <button onClick={scrollForm} className={`flex-1 py-4 rounded-full font-bold transition-colors ${
+            !isCoimbatore ? 'bg-accent text-navy hover:bg-white' : 'bg-navy text-white hover:bg-accent hover:text-navy'
+          }`}>
             Get Started
           </button>
           <WhatsAppButton 
-            className="flex-1 py-4 rounded-full font-bold transition-colors border-2 border-navy text-navy hover:bg-navy hover:text-white text-center flex items-center justify-center"
-            contextOverride={{ city: 'Kochi', service: 'Virtual Office' }}
+            className={`flex-1 py-4 rounded-full font-bold transition-colors border-2 text-center flex items-center justify-center ${
+              !isCoimbatore
+                ? 'border-accent text-accent hover:bg-accent hover:text-navy'
+                : 'border-navy text-navy hover:bg-navy hover:text-white'
+            }`}
+            contextOverride={{ city: highlightCity && !isCoimbatore ? highlightCity : 'Kochi', service: 'Virtual Office' }}
           >
             WhatsApp Us
           </WhatsAppButton>
@@ -55,18 +77,26 @@ export default function VoPricingCards() {
       </div>
 
       {/* Coimbatore Card */}
-      <div className="bg-navy text-white shadow-2xl scale-105 border-2 border-accent z-10 rounded-3xl p-8 flex flex-col relative">
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-navy text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">
-          Fast-Track Expansion
+      <div className={`rounded-3xl p-8 flex flex-col relative transition-all ${
+        isCoimbatore
+          ? 'bg-navy text-white shadow-2xl md:scale-[1.03] border-2 border-accent z-10'
+          : 'bg-white border border-gray-100 shadow-lg text-navy hover:shadow-xl'
+      }`}>
+        <div className={`absolute -top-4 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full whitespace-nowrap ${
+          isCoimbatore ? 'bg-accent text-navy' : 'bg-navy text-white'
+        }`}>
+          Tamil Nadu Hub
         </div>
         
-        <h3 className="text-2xl font-bold mb-2">COIMBATORE <span className="text-sm font-normal text-white/70 block mt-1">(Tamil Nadu)</span></h3>
+        <h3 className="text-2xl font-bold mb-2">COIMBATORE <span className={`text-sm font-normal block mt-1 ${isCoimbatore ? 'text-white/70' : 'text-gray-500'}`}>(Tamil Nadu)</span></h3>
         
         <div className="my-8">
-          <span className="text-5xl font-bold">₹16,000</span>
-          <span className="text-white/50 font-medium ml-2">/ year</span>
-          <p className="text-sm font-medium text-navy mt-4 bg-accent py-2 px-4 rounded-lg inline-block">
-            That's just ₹1,333/month for a fully compliant Tamil Nadu address
+          <span className="text-5xl font-bold">₹24,000</span>
+          <span className={`font-medium ml-2 ${isCoimbatore ? 'text-white/60' : 'text-gray-400'}`}>/ year + GST</span>
+          <p className={`text-sm font-medium mt-4 py-2 px-4 rounded-lg inline-block ${
+            isCoimbatore ? 'text-navy bg-accent' : 'text-accent bg-accent/10'
+          }`}>
+            That&apos;s just ₹2,000/month for a fully compliant Tamil Nadu business address
           </p>
         </div>
 
@@ -76,22 +106,28 @@ export default function VoPricingCards() {
               "Everything in Kerala plan",
               "Tamil Nadu GST Registration",
               "TN-specific documentation",
-              "Manufacturing Hub Address"
+              "Manufacturing & IT Hub Address"
             ].map((feature, idx) => (
               <li key={idx} className="flex items-start gap-3 text-sm">
                 <CheckCircle className="w-5 h-5 text-accent shrink-0" />
-                <span className="text-white/90 font-medium">{feature}</span>
+                <span className={`font-medium ${isCoimbatore ? 'text-white/90' : 'text-gray-600'}`}>{feature}</span>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="flex gap-4 mt-auto">
-          <button onClick={scrollForm} className="flex-1 py-4 rounded-full font-bold transition-colors bg-accent text-navy hover:bg-white">
+          <button onClick={scrollForm} className={`flex-1 py-4 rounded-full font-bold transition-colors ${
+            isCoimbatore ? 'bg-accent text-navy hover:bg-white' : 'bg-navy text-white hover:bg-accent hover:text-navy'
+          }`}>
             Get Started
           </button>
           <WhatsAppButton 
-            className="flex-1 py-4 rounded-full font-bold transition-colors border-2 border-accent text-accent hover:bg-accent hover:text-navy text-center flex items-center justify-center"
+            className={`flex-1 py-4 rounded-full font-bold transition-colors border-2 text-center flex items-center justify-center ${
+              isCoimbatore
+                ? 'border-accent text-accent hover:bg-accent hover:text-navy'
+                : 'border-navy text-navy hover:bg-navy hover:text-white'
+            }`}
             contextOverride={{ city: 'Coimbatore', service: 'Virtual Office' }}
           >
             WhatsApp Us

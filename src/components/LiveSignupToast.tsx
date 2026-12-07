@@ -60,7 +60,7 @@ export default function LiveSignupToast() {
         </div>
         <div>
           <p className="text-sm font-bold text-navy leading-tight">
-            {data.name} just locked in the ₹8,999 rate!
+            {data.name} just locked in the ₹10,500/yr + GST rate!
           </p>
           <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
             <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {data.location}</span>

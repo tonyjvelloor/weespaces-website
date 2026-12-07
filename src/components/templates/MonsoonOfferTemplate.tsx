@@ -13,6 +13,8 @@ import { CheckCircle, Shield, ArrowRight, Check, Star, MapPin, Building, Users }
 
 export default function MonsoonOfferTemplate({ city }: { city?: string }) {
   const cityName = city ? city.charAt(0).toUpperCase() + city.slice(1) : "";
+  const isCoimbatore = city?.toLowerCase() === 'coimbatore';
+  const voPrice = isCoimbatore ? '₹24,000' : '₹10,500';
   const dynamicHeading = cityName ? `Register Your Business in ${cityName}` : "Register Your Business";
   
   return (
@@ -24,7 +26,7 @@ export default function MonsoonOfferTemplate({ city }: { city?: string }) {
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-navy border-t border-white/10 p-4 z-[90] flex items-center justify-between shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
         <div>
           <div className="text-[10px] uppercase text-white/50 tracking-widest font-bold">Offer Starts At</div>
-          <div className="text-xl font-bold text-white">₹7,999<span className="text-sm font-normal text-white/50">/yr</span></div>
+          <div className="text-xl font-bold text-white">{voPrice}<span className="text-sm font-normal text-white/50">/yr + GST</span></div>
         </div>
         <Link href="#offer-lead-form" className="bg-accent text-white px-6 py-3 rounded-lg font-bold text-sm shadow-[0_0_15px_rgba(255,107,53,0.3)] flex items-center gap-2">
           Claim Now <ArrowRight className="w-4 h-4" />
@@ -57,7 +59,7 @@ export default function MonsoonOfferTemplate({ city }: { city?: string }) {
                 </h1>
 
                 <p className="text-xl md:text-2xl text-white/80 max-w-3xl mx-auto mb-8 font-medium">
-                  Get a premium commercial Virtual Office address required for corporate compliance from just ₹7,999/year <span className="text-sm opacity-70">+ GST</span>.
+                  Get a premium commercial Virtual Office address required for corporate compliance from {voPrice}/year <span className="text-sm opacity-70">+ GST</span>.
                 </p>
 
                 <div className="w-full max-w-lg mx-auto mb-10">
@@ -188,7 +190,7 @@ export default function MonsoonOfferTemplate({ city }: { city?: string }) {
               </div>
               
               {[
-                ['Annual Cost', '₹3,00,000+', 'From ₹7,999/yr + GST'],
+                ['Annual Cost', '₹3,00,000+', `From ${voPrice}/yr + GST`],
                 ['Security Deposit', '₹1,00,000+', '₹0 (No Deposit)'],
                 ['Setup Time', '3-4 Weeks', '24 Hours'],
                 ['Maintenance', 'You Pay', 'Included (₹0)'],
@@ -259,7 +261,7 @@ export default function MonsoonOfferTemplate({ city }: { city?: string }) {
       <section className="py-20 relative">
         <div className="container mx-auto px-6">
           <ScrollReveal>
-            <ROICalculator />
+            <ROICalculator city={city} />
           </ScrollReveal>
         </div>
       </section>

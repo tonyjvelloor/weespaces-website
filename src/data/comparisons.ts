@@ -124,7 +124,7 @@ export const comparisons: Record<string, Comparison> = {
         cons: ['High monthly rent', 'Utility bills and maintenance', 'Tied to a specific geographic location']
       },
       weespaces: {
-        pros: ['Extremely cost-effective (₹10k - ₹20k/year)', 'Legal compliance for GST/MCA', 'Premium business address'],
+        pros: ['Extremely cost-effective (₹10.5k - ₹24k/year + GST)', 'Legal compliance for GST/MCA', 'Premium business address'],
         cons: ['No dedicated daily seating', 'Meeting rooms require hourly booking']
       }
     },
@@ -132,7 +132,7 @@ export const comparisons: Record<string, Comparison> = {
       {
         feature: 'Annual Cost',
         traditional: { value: '₹1.5L - ₹5L+', description: 'Depends heavily on city and square footage.' },
-        weespaces: { value: '₹9,999 - ₹19,999/yr', description: 'A fraction of the cost for the same premium address.' }
+        weespaces: { value: '₹10,500 - ₹24,000/yr + GST', description: 'A fraction of the cost for the same premium address.' }
       },
       {
         feature: 'GST & MCA Registration',

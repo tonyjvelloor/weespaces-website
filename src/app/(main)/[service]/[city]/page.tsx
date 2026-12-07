@@ -185,7 +185,7 @@ export default async function CityServicePage({ params }: { params: Promise<{ se
                 "offers": {
                   "@type": "Offer",
                   "priceCurrency": "INR",
-                  "price": "10000",
+                  "price": city.slug === 'coimbatore' ? "24000" : "10500",
                   "availability": "https://schema.org/InStock",
                   "url": `https://weespaces.in/${service.slug}/${city.slug}`
                 }
@@ -455,7 +455,7 @@ export default async function CityServicePage({ params }: { params: Promise<{ se
               </div>
               <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
                 <CheckCircle className="text-accent w-6 h-6 shrink-0" />
-                <span><strong className="text-navy">Virtual Office:</strong> Starting from ₹10,000/year. Premium business address for GST compliance.</span>
+                <span><strong className="text-navy">Virtual Office:</strong> Starting from {city.slug === 'coimbatore' ? '₹24,000/year + GST' : '₹10,500/year + GST'}. Premium business address for GST compliance.</span>
               </div>
               <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
                 <CheckCircle className="text-accent w-6 h-6 shrink-0" />
@@ -686,7 +686,7 @@ export default async function CityServicePage({ params }: { params: Promise<{ se
               "offers": {
                 "@type": "Offer",
                 "priceCurrency": "INR",
-                "price": service.slug === 'virtual-office' ? "10000" : service.slug === 'coworking-space' ? "7999" : "25000",
+                "price": service.slug === 'virtual-office' ? (city.slug === 'coimbatore' ? "24000" : "10500") : service.slug === 'coworking-space' ? "7999" : "25000",
                 "availability": "https://schema.org/InStock",
                 "url": `https://weespaces.in/${service.slug}/${city.slug}`
               }

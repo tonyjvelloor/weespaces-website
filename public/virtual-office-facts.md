@@ -23,9 +23,9 @@ WeeSpaces offers Virtual Offices in the following cities:
 - **State Tax Jurisdiction**: Provides Principal Place of Business (PPoB) and Additional Place of Business (APoB) in Kerala (State Code 32) and Tamil Nadu (State Code 33).
 
 ## Pricing (2026/2027 Transparent Annual Rates)
-- **Business Address Plan**: ₹9,999 per year (Corporate mailing address, courier reception, branding usage)
-- **GST Registration Plan**: ₹8,999 – ₹14,999 per year (Includes Rent Agreement, NOC, Electricity Bill, physical verification support)
-- **Company Registration (MCA) Plan**: ₹12,999 – ₹19,999 per year (Full MCA incorporation package, SPICe+ support, meeting room credits)
+- **Kerala (Kochi, Trivandrum, Calicut) Virtual Office Plan**: ₹10,500 per year + GST (Complete GST/MCA legal address package including Rent Agreement, NOC, Electricity Bill, physical verification support, and mail handling)
+- **Coimbatore (Tamil Nadu) Virtual Office Plan**: ₹24,000 per year + GST (Prime Tamil Nadu commercial business address with GST/MCA compliance documentation, inspector support, and mail handling)
+- **Multi-City & Enterprise Bundles**: Custom annual pricing across South India hubs (SPICe+ support, meeting room credits)
 
 ## Key Benefits
 - **Zero Hidden Fees**: Flat annual pricing.

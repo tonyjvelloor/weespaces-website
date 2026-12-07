@@ -51,7 +51,7 @@ export default function VirtualOfficeLeadForm() {
           ...formData,
           ...attribution,
           landing: window.location.href,
-          source: 'VO Offer 8999',
+          source: formData.location === 'Coimbatore' ? 'VO Offer Coimbatore 24000' : 'VO Offer Kerala 10500',
           requirement: 'Virtual Office'
         })
       });
@@ -60,11 +60,13 @@ export default function VirtualOfficeLeadForm() {
 
       setSubmitted(true);
       
+      const leadValue = formData.location === 'Coimbatore' ? 24000 : 10500;
+
       // Fire Google Ads conversion & GA4 events
       fireGoogleAdsConversion({
-        eventLabel: 'Virtual Office ₹8999 Lead Form Submitted',
+        eventLabel: `Virtual Office ₹${leadValue} Lead Form Submitted`,
         source: 'vo_offer_form',
-        value: 8999,
+        value: leadValue,
         currency: 'INR',
         location: formData.location
       });
@@ -72,7 +74,7 @@ export default function VirtualOfficeLeadForm() {
       if (typeof window !== 'undefined' && (window as any).gtag) {
         (window as any).gtag('event', 'lead_form_full', {
           event_category: 'conversion',
-          value: 8999,
+          value: leadValue,
           currency: 'INR'
         });
       }
@@ -84,7 +86,7 @@ export default function VirtualOfficeLeadForm() {
     }
   };
 
-  const whatsappMessage = encodeURIComponent(`Hi, I had trouble with the form but I'm interested in the ₹8,999 Virtual Office plan in ${formData.location || 'Kerala'}. My name is ${formData.name}.`);
+  const whatsappMessage = encodeURIComponent(`Hi, I had trouble with the form but I'm interested in the ${formData.location === 'Coimbatore' ? '₹24,000/year + GST' : '₹10,500/year + GST'} Virtual Office plan in ${formData.location || 'Kerala'}. My name is ${formData.name}.`);
 
   if (submitted) {
     return (
@@ -112,7 +114,7 @@ export default function VirtualOfficeLeadForm() {
         <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mb-6 text-sm text-center">
           <p className="font-bold mb-2">Something went wrong.</p>
           <a 
-            href={`https://wa.me/919999999999?text=${whatsappMessage}`} 
+            href={`https://wa.me/919207189111?text=${whatsappMessage}`} 
             target="_blank" 
             rel="noreferrer"
             className="inline-block bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition-colors"
@@ -203,9 +205,10 @@ export default function VirtualOfficeLeadForm() {
               className="w-full bg-white border-2 border-gray-100 text-navy px-4 py-3.5 rounded-xl focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all font-bold appearance-none pl-11 shadow-sm hover:border-gray-200 cursor-pointer"
             >
               <option value="" disabled>Choose your business address...</option>
-              <option value="Kochi">Kochi (Palarivattom / Infopark)</option>
-              <option value="Trivandrum">Trivandrum (Near Technopark)</option>
-              <option value="Calicut">Kozhikode (HiLite Business Park)</option>
+              <option value="Kochi">Kochi — ₹10,500/yr + GST</option>
+              <option value="Trivandrum">Trivandrum — ₹10,500/yr + GST</option>
+              <option value="Calicut">Kozhikode — ₹10,500/yr + GST</option>
+              <option value="Coimbatore">Coimbatore — ₹24,000/yr + GST</option>
             </select>
             <MapPin className="w-5 h-5 text-accent absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">

@@ -3,7 +3,9 @@
 import React from 'react';
 import { IndianRupee, TrendingDown, ArrowRight } from 'lucide-react';
 
-export default function ROICalculator() {
+export default function ROICalculator({ city }: { city?: string } = {}) {
+  const isCoimbatore = city?.toLowerCase() === 'coimbatore';
+  const voRate = isCoimbatore ? '₹24,000' : '₹10,500';
   const scrollToForm = () => {
     const formElement = document.getElementById('offer-lead-form');
     if (formElement) {
@@ -51,13 +53,13 @@ export default function ROICalculator() {
           </div>
           <div className="text-sm uppercase tracking-widest text-white/70 font-bold mb-4">WeeSpaces Virtual Office</div>
           <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-4xl font-bold text-white">₹7,999</span>
-            <span className="text-white/70 text-sm">/ year</span>
+            <span className="text-4xl font-bold text-white">{voRate}</span>
+            <span className="text-white/70 text-sm">/ year + GST</span>
           </div>
           <p className="text-xs text-accent/80 mb-6">Zero Deposit. Zero Maintenance.</p>
           <div className="pt-4 border-t border-accent/20">
             <div className="text-sm text-white/70 mb-1">Total Annual Cost</div>
-            <div className="text-2xl font-bold text-accent drop-shadow-[0_0_10px_rgba(255,107,53,0.5)]">₹7,999 Only</div>
+            <div className="text-2xl font-bold text-accent drop-shadow-[0_0_10px_rgba(255,107,53,0.5)]">{voRate}/yr + GST</div>
           </div>
         </div>
       </div>

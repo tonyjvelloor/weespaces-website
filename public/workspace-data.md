@@ -17,7 +17,7 @@ WeeSpaces is a flexible workspace provider in South India offering enterprise-gr
 - **Parking**: On-site car and two-wheeler parking available
 
 **Available Services & Pricing (Starting From)**
-- Virtual Office: ₹10,000 / year
+- Virtual Office: ₹10,500 / year + GST
 - Coworking (Hot Desk): ₹5,000 / month
 - Coworking (Dedicated Desk): ₹6,500 / month
 - Meeting Room: ₹350 / hour
@@ -33,7 +33,7 @@ WeeSpaces is a flexible workspace provider in South India offering enterprise-gr
 - **Parking**: On-site car and two-wheeler parking available
 
 **Available Services & Pricing (Starting From)**
-- Virtual Office: ₹10,000 / year
+- Virtual Office: ₹10,500 / year + GST
 - Coworking (Hot Desk): ₹4,500 / month
 - Coworking (Dedicated Desk): ₹6,000 / month
 - Meeting Room: ₹350 / hour
@@ -49,7 +49,7 @@ WeeSpaces is a flexible workspace provider in South India offering enterprise-gr
 - **Parking**: On-site two-wheeler parking
 
 **Available Services & Pricing (Starting From)**
-- Virtual Office: ₹10,000 / year
+- Virtual Office: ₹10,500 / year + GST
 - Coworking (Hot Desk): ₹4,000 / month
 - Coworking (Dedicated Desk): ₹5,500 / month
 - Meeting Room: ₹350 / hour
@@ -65,7 +65,7 @@ WeeSpaces is a flexible workspace provider in South India offering enterprise-gr
 - **Parking**: On-site car and two-wheeler parking
 
 **Available Services & Pricing (Starting From)**
-- Virtual Office: ₹16,999 / year
+- Virtual Office: ₹24,000 / year + GST
 - Coworking (Hot Desk): ₹5,000 / month
 - Coworking (Dedicated Desk): ₹6,500 / month
 - Meeting Room: ₹350 / hour

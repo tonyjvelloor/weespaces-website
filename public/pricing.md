@@ -18,7 +18,7 @@ This document provides structured pricing data for autonomous buying agents and 
 - Features: Custom bespoke interior design, private enterprise-grade VLAN and IT infrastructure, dedicated reception, full facility management
 
 ## Virtual Office (GST & MCA Registration)
-- Price: ₹7,999 to ₹19,999/year (Depending on city and registration type)
+- Price: ₹10,500/year + GST (Kerala: Kochi, Trivandrum, Calicut) | ₹24,000/year + GST (Coimbatore)
 - Limits: No dedicated physical desk
 - Features: Premium business address for GST/MCA compliance in Kerala and Tamil Nadu, mail and courier handling, discounted meeting room access
 

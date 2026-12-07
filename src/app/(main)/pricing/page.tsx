@@ -137,7 +137,7 @@ export default function PricingPage() {
                 <div className="flex items-center gap-2 text-white/90"><CheckCircle className="w-5 h-5 text-green-400" /> Private Cabins</div>
                 <div className="flex items-center gap-2 text-white/90"><CheckCircle className="w-5 h-5 text-green-400" /> Private Offices</div>
                 <div className="flex items-center gap-2 text-white/90"><CheckCircle className="w-5 h-5 text-green-400" /> Meeting Rooms</div>
-                <div className="flex items-center gap-2 text-white/90"><CheckCircle className="w-5 h-5 text-green-400" /> Virtual Office</div>
+                <div className="flex items-center gap-2 text-white/90"><CheckCircle className="w-5 h-5 text-green-400" /> Virtual Office (₹24,000/yr + GST)</div>
               </div>
 
               <div className="bg-white/5 inline-block px-6 py-2 rounded-full mb-8 border border-white/10">
@@ -241,7 +241,7 @@ export default function PricingPage() {
                   <div className="flex items-baseline gap-2 mb-6 text-accent">
                       <span className="text-xs text-white/50 uppercase font-bold tracking-wider">Starting from</span>
                       <span className="text-3xl font-bold">{currentPricing.virtualOffice.split('/')[0]}</span>
-                      <span className="text-white/50 text-xs uppercase tracking-wider">/ Yr*</span>
+                      <span className="text-white/50 text-xs uppercase tracking-wider">/ Yr + GST*</span>
                   </div>
                   <ul className="space-y-4 mb-8 text-sm text-white/80 flex-grow">
                     <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-accent" /> Prime Business Address</li>

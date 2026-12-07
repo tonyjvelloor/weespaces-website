@@ -35,7 +35,7 @@ export const branchData: Record<string, BranchData> = {
       "/images/branches/trivandrum/image3.jpg",
       "/images/branches/trivandrum/image4.jpg"
     ],
-    pricing: { hotDesk: '₹4,500/mo', dedicatedDesk: '₹6,000/mo', privateOffice: '₹18,000/mo', virtualOffice: '₹10,000/yr' }
+    pricing: { hotDesk: '₹4,500/mo', dedicatedDesk: '₹6,000/mo', privateOffice: '₹18,000/mo', virtualOffice: '₹10,500/yr + GST' }
   },
   ernakulam: {
     name: 'Ernakulam',
@@ -52,7 +52,7 @@ export const branchData: Record<string, BranchData> = {
       "/images/branches/kochi/workspace3.jpg",
       "/images/branches/kochi/workspace4.jpg"
     ],
-    pricing: { hotDesk: '₹5,000/mo', dedicatedDesk: '₹6,500/mo', privateOffice: '₹20,000/mo', virtualOffice: '₹10,000/yr' }
+    pricing: { hotDesk: '₹5,000/mo', dedicatedDesk: '₹6,500/mo', privateOffice: '₹20,000/mo', virtualOffice: '₹10,500/yr + GST' }
   },
   calicut: {
     name: 'Calicut',
@@ -68,7 +68,7 @@ export const branchData: Record<string, BranchData> = {
       "/images/branches/calicut/workspace2.jpg", 
       "/images/branches/calicut/reception.jpg"
     ],
-    pricing: { hotDesk: '₹4,000/mo', dedicatedDesk: '₹5,500/mo', privateOffice: '₹16,000/mo', virtualOffice: '₹10,000/yr' }
+    pricing: { hotDesk: '₹4,000/mo', dedicatedDesk: '₹5,500/mo', privateOffice: '₹16,000/mo', virtualOffice: '₹10,500/yr + GST' }
   },
   coimbatore: {
     name: 'Coimbatore',
@@ -90,7 +90,7 @@ export const branchData: Record<string, BranchData> = {
       hotDesk: 'Starting from ₹6,999/Seat', 
       dedicatedDesk: 'Starting from ₹6,999/Seat', 
       privateOffice: 'Custom Pricing', 
-      virtualOffice: '₹16,999/yr',
+      virtualOffice: '₹24,000/yr + GST',
       meetingRoom: 'Custom Pricing',
       note: 'Pricing varies by workspace type, floor and booking requirements.'
     }

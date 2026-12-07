@@ -11,7 +11,8 @@ export interface CityCosts {
 }
 
 export const calculatorConfig = {
-  virtualOfficeYearlyCost: 15000,
+  virtualOfficeYearlyCost: 10500,
+  coimbatoreVirtualOfficeYearlyCost: 24000,
   sqftPerPerson: 50,
   cities: [
     {

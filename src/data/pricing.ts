@@ -14,9 +14,9 @@ export const virtualOfficePlans: VirtualOfficePlan[] = [
     id: "starter",
     name: "Starter",
     bestFor: "GST Registration",
-    monthlyPrice: 1500,
-    yearlyPrice: 15000,
-    setupFee: 1500,
+    monthlyPrice: 875,
+    yearlyPrice: 10500,
+    setupFee: 0,
     features: [
       "Address for GST compliance",
       "Premium Business Address",

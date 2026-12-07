@@ -78,7 +78,10 @@ export default function GSTRegistrationTemplate({ city }: GSTRegistrationTemplat
             <div className="flex flex-wrap items-center gap-6 mb-10">
               <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
                 <div className="text-white/60 text-sm font-bold uppercase tracking-wider mb-1">Starting From</div>
-                <div className="text-3xl font-black text-white">₹10,000<span className="text-lg font-normal text-white/60">/year</span></div>
+                <div className="text-3xl font-black text-white">
+                  {city.slug === 'coimbatore' ? '₹24,000' : '₹10,500'}
+                  <span className="text-lg font-normal text-white/60">/year + GST</span>
+                </div>
               </div>
             </div>
 

@@ -5,8 +5,8 @@ import VoPricingCards from '@/components/ui/VoPricingCards';
 import LeadForm from '@/components/LeadForm';
 
 export const metadata: Metadata = constructMetadata({
-  title: "Virtual Office Pricing in Kerala & TN | WeeSpaces",
-  description: "Transparent virtual office pricing for GST and Company registration. No hidden fees. Compare our Starter, Professional, and Premium plans.",
+  title: "Virtual Office Pricing in Kerala & Coimbatore | WeeSpaces",
+  description: "Transparent virtual office pricing for GST and Company registration. Kerala plans from ₹10,500/year + GST and Coimbatore from ₹24,000/year + GST. No hidden fees.",
   canonicalPath: "/virtual-office/pricing"
 });
 
@@ -62,9 +62,9 @@ export default function VirtualOfficePricingPage() {
                    <td className="p-6 border-l border-gray-100 font-bold text-navy bg-accent/5">₹0</td>
                  </tr>
                  <tr className="border-b border-gray-100">
-                   <td className="p-6 font-bold">Monthly Rent</td>
+                   <td className="p-6 font-bold">Monthly Cost Equivalent</td>
                    <td className="p-6 border-l border-gray-100">₹15,000 - ₹40,000</td>
-                   <td className="p-6 border-l border-gray-100 font-bold text-navy bg-accent/5">₹1,500 - ₹4,000</td>
+                   <td className="p-6 border-l border-gray-100 font-bold text-navy bg-accent/5">₹875/mo (Kerala) · ₹2,000/mo (CBE)</td>
                  </tr>
                  <tr className="border-b border-gray-100">
                    <td className="p-6 font-bold">Maintenance & Utilities</td>
@@ -79,7 +79,7 @@ export default function VirtualOfficePricingPage() {
                  <tr>
                    <td className="p-6 font-bold text-navy">Total Year 1 Cost</td>
                    <td className="p-6 border-l border-gray-100 text-red-500 font-bold">₹2,86,000+</td>
-                   <td className="p-6 border-l border-gray-100 font-black text-navy bg-accent/10">₹18,000+</td>
+                   <td className="p-6 border-l border-gray-100 font-black text-navy bg-accent/10">₹10,500/yr + GST (Kerala) · ₹24,000/yr + GST (CBE)</td>
                  </tr>
                </tbody>
              </table>

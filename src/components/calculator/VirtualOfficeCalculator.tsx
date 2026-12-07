@@ -26,7 +26,10 @@ export default function VirtualOfficeCalculator() {
     const physicalYearlyCost = physicalMonthlyCost * 12;
     const deposit = rent * selectedCity.depositMonths;
 
-    const voYearlyCost = calculatorConfig.virtualOfficeYearlyCost;
+    const voYearlyCost =
+      selectedCity.slug === 'coimbatore'
+        ? calculatorConfig.coimbatoreVirtualOfficeYearlyCost
+        : calculatorConfig.virtualOfficeYearlyCost;
     const savingsYearly = physicalYearlyCost - voYearlyCost;
 
     return {

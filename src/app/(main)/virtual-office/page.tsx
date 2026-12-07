@@ -59,7 +59,7 @@ export default function VirtualOfficeHub() {
         "image": "https://www.weespaces.in/images/weespaces-logo.png",
         "url": "https://www.weespaces.in/virtual-office",
         "telephone": "+919207189111",
-        "priceRange": "₹7999 - ₹24999"
+        "priceRange": "₹10500 - ₹40000"
       },
       {
         "@type": "Service",
@@ -71,7 +71,7 @@ export default function VirtualOfficeHub() {
         "description": "Premium virtual workspace and business address provision for GST compliance and Company Incorporation in South India.",
         "offers": {
           "@type": "Offer",
-          "price": "7999",
+          "price": "10500",
           "priceCurrency": "INR"
         }
       },

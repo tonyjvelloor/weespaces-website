@@ -19,8 +19,8 @@ import ScrollReveal from '@/components/ui/ScrollReveal';
 import MouseGlowCard from '@/components/ui/MouseGlowCard';
 
 export const metadata: Metadata = {
-  title: 'Virtual Office for ₹8,999/Year | Premium Address & GST Registration | WeeSpaces',
-  description: 'Limited time offer! Get a premium Virtual Office in Kerala for just ₹8,999/year. Includes NOC, Rent Agreement, and Mail Handling. Perfect for GST registration.',
+  title: 'Virtual Office for ₹10,500/Year + GST | Premium Address & GST Registration | WeeSpaces',
+  description: 'Get a premium Virtual Office in Kerala for ₹10,500/year + GST. Includes NOC, Rent Agreement, and Mail Handling. Perfect for GST registration.',
   robots: 'noindex, nofollow',
 };
 
@@ -67,7 +67,7 @@ export default function VirtualOfficeOfferPage() {
               
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6">
               Your GST-ready business address in <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent-light">Kerala</span><br/>
-              — ₹8,999/year
+              — ₹10,500/year <span className="text-2xl md:text-3xl font-bold text-white/70">+ GST</span>
             </h1>
               
               <p className="text-xl md:text-2xl text-gray-300 mb-8 font-light leading-relaxed max-w-2xl">
@@ -76,7 +76,7 @@ export default function VirtualOfficeOfferPage() {
               
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-10 max-w-2xl backdrop-blur-sm">
                 <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-accent" /> What's Included in the ₹8,999 Rate?
+                  <Zap className="w-5 h-5 text-accent" /> What's Included in the ₹10,500/yr + GST Plan?
                 </h3>
                 <ul className="space-y-4">
                   {[
@@ -227,8 +227,8 @@ export default function VirtualOfficeOfferPage() {
           </div>
 
           <div className="mt-8 text-center">
-            <p className="text-sm text-red-500 font-bold bg-red-50 py-2 px-4 rounded-lg inline-block border border-red-100">
-              Note: Coimbatore (Tamil Nadu) location is currently 100% Sold Out.
+            <p className="text-sm text-navy font-bold bg-amber-50 py-2.5 px-5 rounded-lg inline-block border border-amber-200">
+              Looking for Coimbatore (Tamil Nadu)? Coimbatore Virtual Office plans start at ₹24,000/year + GST.
             </p>
           </div>
         </div>

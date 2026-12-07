@@ -18,9 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
   const cityStr = resolvedParams.city;
   const city = cityStr.charAt(0).toUpperCase() + cityStr.slice(1);
+  const isCoimbatore = cityStr.toLowerCase() === 'coimbatore';
+  const voRate = isCoimbatore ? '₹24,000/year + GST' : '₹10,500/year + GST';
   return {
-    title: `Monsoon Offer: Register Your Business in ${city} Without Renting an Office`,
-    description: `Limited period Monsoon Offer! Get a GST-compliant Virtual Office in ${city} from just ₹7,999/year.`,
+    title: `Register Your Business in ${city} Without Renting an Office`,
+    description: `Get a GST-compliant Virtual Office in ${city} from ${voRate}.`,
     robots: { index: false, follow: false },
   };
 }

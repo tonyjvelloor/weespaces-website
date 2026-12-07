@@ -74,7 +74,7 @@ export default function OfferPricingCards({ city }: { city?: string }) {
           </div>
           <div className="text-right">
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl md:text-5xl font-bold text-white">₹7,999</span>
+              <span className="text-4xl md:text-5xl font-bold text-white">₹10,500</span>
               <span className="text-white/50 text-sm font-medium">/ year <span className="text-xs ml-1">+ GST</span></span>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function OfferPricingCards({ city }: { city?: string }) {
             <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-green-400 shrink-0" /><span className="text-white/90">Private Cabins</span></li>
             <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-green-400 shrink-0" /><span className="text-white/90">Private Offices</span></li>
             <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-green-400 shrink-0" /><span className="text-white/90">Meeting Rooms</span></li>
-            <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-green-400 shrink-0" /><span className="text-white/90">Virtual Office</span></li>
+            <li className="flex items-center gap-3"><CheckCircle className="w-5 h-5 text-green-400 shrink-0" /><span className="text-white/90">Virtual Office — ₹24,000/yr + GST</span></li>
           </ul>
         </div>
         
