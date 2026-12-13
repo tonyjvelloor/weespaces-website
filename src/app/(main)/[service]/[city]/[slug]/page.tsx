@@ -5,6 +5,7 @@ import FAQAccordion from '@/components/FAQAccordion';
 import LocalContactBlock from '@/components/ui/LocalContactBlock';
 import TrustLayer from '@/components/ui/TrustLayer';
 import LeadForm from '@/components/LeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import SEOFAQ from '@/components/SEOFAQ';
 import LocalBusinessSchema from '@/components/LocalBusinessSchema';
 import { services, cities } from '@/data/locations';
@@ -282,9 +283,17 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
             
             <div className="lg:w-1/3">
               <div className="sticky top-32">
-                <LeadForm 
-                  source={`${service.name} - ${neighborhood.name}, ${city.name}`} 
-                />
+                {service.slug === 'virtual-office' ? (
+                  <VirtualOfficeCheckoutWidget
+                    defaultCity={city.slug}
+                    source={`Virtual Office - ${neighborhood.name}, ${city.name}`}
+                    compact
+                  />
+                ) : (
+                  <LeadForm
+                    source={`${service.name} - ${neighborhood.name}, ${city.name}`}
+                  />
+                )}
               </div>
             </div>
           </div>

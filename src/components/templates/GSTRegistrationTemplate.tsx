@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { CityData } from '@/data/locations';
 import ScrollReveal from '@/components/ui/ScrollReveal';
-import LeadForm from '@/components/LeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import { CheckCircle, Clock, MapPin, Shield, Check, X, ArrowRight, Building, FileText } from 'lucide-react';
 import { track } from '@/lib/tracking';
 import { useScrollTracking } from '@/hooks/useScrollTracking';
@@ -101,13 +101,13 @@ export default function GSTRegistrationTemplate({ city }: GSTRegistrationTemplat
             </div>
           </ScrollReveal>
           
-          <ScrollReveal direction="right" delay={0.2} className="lg:col-span-5 w-full max-w-md mx-auto lg:ml-auto">
-            <div className="bg-white rounded-3xl shadow-2xl p-8 relative">
-              <div className="absolute -top-4 -right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">Fast Setup</div>
-              <h3 className="text-2xl font-bold text-navy mb-2">Check Availability</h3>
-              <p className="text-gray-500 text-sm mb-6">Our compliance experts will guide you through the required documentation.</p>
-              <LeadForm branch={city.name} source={`GST Intent Page - ${city.name}`} defaultRequirement="Virtual Office" hidePricing />
-            </div>
+          <ScrollReveal direction="right" delay={0.2} className="lg:col-span-5 w-full max-w-lg mx-auto lg:ml-auto">
+            <VirtualOfficeCheckoutWidget
+              defaultCity={city.slug}
+              defaultPurpose="GST Registration (New / Amendment)"
+              source={`GST Intent Page - ${city.name}`}
+              compact
+            />
           </ScrollReveal>
         </div>
       </section>

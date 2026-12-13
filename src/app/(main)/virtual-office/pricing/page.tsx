@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { constructMetadata } from '@/utils/metadata';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import VoPricingCards from '@/components/ui/VoPricingCards';
-import LeadForm from '@/components/LeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 
 export const metadata: Metadata = constructMetadata({
   title: "Virtual Office Pricing in Kerala & Coimbatore | WeeSpaces",
@@ -89,10 +89,13 @@ export default function VirtualOfficePricingPage() {
       </section>
       
       {/* 4. CTA */}
-      <section className="py-20 max-w-3xl mx-auto px-6 text-center">
+      <section className="py-20 max-w-3xl mx-auto px-6">
         <ScrollReveal>
-          <h2 className="text-3xl font-bold text-navy mb-6">Need a custom enterprise plan?</h2>
-          <LeadForm source="Virtual Office Pricing Page" hidePricing defaultRequirement="Virtual Office" />
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-navy mb-3">Ready to Get Your Business Address?</h2>
+            <p className="text-gray-500">Pay securely via Razorpay to start document preparation immediately, or request a free callback.</p>
+          </div>
+          <VirtualOfficeCheckoutWidget source="Virtual Office Pricing Page" />
         </ScrollReveal>
       </section>
     </div>

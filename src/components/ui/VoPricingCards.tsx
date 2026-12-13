@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, Lock } from 'lucide-react';
 import WhatsAppButton from '@/components/WhatsAppButton';
 
 interface VoPricingCardsProps {
@@ -9,7 +9,10 @@ interface VoPricingCardsProps {
 
 export default function VoPricingCards({ highlightCity }: VoPricingCardsProps = {}) {
   const isCoimbatore = highlightCity?.toLowerCase() === 'coimbatore';
-  const scrollForm = () => {
+  const scrollForm = (targetCity?: string) => {
+    if (targetCity && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('weespaces:selectVoCity', { detail: { city: targetCity } }));
+    }
     const element = document.getElementById('lead-form');
     element?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -57,11 +60,14 @@ export default function VoPricingCards({ highlightCity }: VoPricingCardsProps = 
           </ul>
         </div>
 
-        <div className="flex gap-4 mt-auto">
-          <button onClick={scrollForm} className={`flex-1 py-4 rounded-full font-bold transition-colors ${
-            !isCoimbatore ? 'bg-accent text-navy hover:bg-white' : 'bg-navy text-white hover:bg-accent hover:text-navy'
-          }`}>
-            Get Started
+        <div className="flex flex-col sm:flex-row gap-3 mt-auto">
+          <button
+            onClick={() => scrollForm(highlightCity && !isCoimbatore ? highlightCity : 'kochi')}
+            className={`flex-1 py-4 px-4 rounded-full font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+              !isCoimbatore ? 'bg-accent text-navy hover:bg-white' : 'bg-navy text-white hover:bg-accent hover:text-navy'
+            }`}
+          >
+            <Lock className="w-4 h-4" /> Pay Online / Enquire
           </button>
           <WhatsAppButton 
             className={`flex-1 py-4 rounded-full font-bold transition-colors border-2 text-center flex items-center justify-center ${
@@ -116,11 +122,14 @@ export default function VoPricingCards({ highlightCity }: VoPricingCardsProps = 
           </ul>
         </div>
 
-        <div className="flex gap-4 mt-auto">
-          <button onClick={scrollForm} className={`flex-1 py-4 rounded-full font-bold transition-colors ${
-            isCoimbatore ? 'bg-accent text-navy hover:bg-white' : 'bg-navy text-white hover:bg-accent hover:text-navy'
-          }`}>
-            Get Started
+        <div className="flex flex-col sm:flex-row gap-3 mt-auto">
+          <button
+            onClick={() => scrollForm('coimbatore')}
+            className={`flex-1 py-4 px-4 rounded-full font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+              isCoimbatore ? 'bg-accent text-navy hover:bg-white' : 'bg-navy text-white hover:bg-accent hover:text-navy'
+            }`}
+          >
+            <Lock className="w-4 h-4" /> Pay Online / Enquire
           </button>
           <WhatsAppButton 
             className={`flex-1 py-4 rounded-full font-bold transition-colors border-2 text-center flex items-center justify-center ${

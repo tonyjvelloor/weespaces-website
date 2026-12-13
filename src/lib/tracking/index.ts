@@ -249,6 +249,77 @@ export const fireGoogleAdsConversion = (options: ConversionOptions = {}) => {
 };
 
 /**
+ * Fires verified Razorpay purchase conversion events across Google Ads, GA4, GTM, and Meta Pixel.
+ */
+export const fireRazorpayPurchaseConversion = (params: {
+  orderId: string;
+  paymentId: string;
+  value: number;
+  city: string;
+  purpose?: string;
+}) => {
+  if (typeof window === 'undefined') return;
+
+  (window as any).dataLayer = (window as any).dataLayer || [];
+  if (typeof (window as any).gtag !== 'function') {
+    (window as any).gtag = function () {
+      (window as any).dataLayer.push(arguments);
+    };
+  }
+
+  try {
+    (window as any).gtag('event', 'conversion', {
+      send_to: 'AW-11477720476/9J3rCNmWrIsZEJy7gOEq',
+      value: params.value,
+      currency: 'INR',
+      transaction_id: params.paymentId,
+    });
+  } catch (err) {
+    console.error('Failed to dispatch Google Ads purchase conversion:', err);
+  }
+
+  try {
+    (window as any).gtag('event', 'purchase', {
+      transaction_id: params.paymentId,
+      value: params.value,
+      currency: 'INR',
+      items: [
+        {
+          item_id: `vo_${params.city.toLowerCase()}`,
+          item_name: `Virtual Office - ${params.city}`,
+          item_category: params.purpose || 'GST / MCA Registration',
+          price: params.value,
+          quantity: 1,
+        },
+      ],
+    });
+  } catch (err) {
+    console.error('Failed to dispatch GA4 purchase event:', err);
+  }
+
+  (window as any).dataLayer.push({
+    event: 'vo_purchase_complete',
+    order_id: params.orderId,
+    payment_id: params.paymentId,
+    value: params.value,
+    currency: 'INR',
+    city: params.city,
+    purpose: params.purpose,
+  });
+
+  if (typeof (window as any).fbq === 'function') {
+    try {
+      (window as any).fbq('track', 'Purchase', {
+        value: params.value,
+        currency: 'INR',
+        content_name: `Virtual Office ${params.city}`,
+        content_type: 'product',
+      });
+    } catch {}
+  }
+};
+
+/**
  * Marketing SDK Methods
  */
 export const track = {

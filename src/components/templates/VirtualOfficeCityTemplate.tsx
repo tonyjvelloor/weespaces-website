@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, Star, Clock, CheckCircle, Building, XCircle } from 'lucide-react';
 import ScrollReveal from '@/components/ui/ScrollReveal';
-import LeadForm from '@/components/LeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import SEOFAQ from '@/components/SEOFAQ';
 import VoPricingCards from '@/components/ui/VoPricingCards';
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
@@ -62,7 +62,7 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
         <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/40"></div>
         
         <div className="max-w-7xl mx-auto px-6 relative z-10 w-full grid lg:grid-cols-12 gap-12 items-center py-20">
-          <ScrollReveal className="lg:col-span-8">
+          <ScrollReveal className="lg:col-span-7">
             <div className="flex items-center gap-2 text-accent text-sm font-bold tracking-wider mb-6">
               <Link href="/virtual-office" className="hover:text-white transition-colors">VIRTUAL OFFICE</Link>
               <ChevronRight className="w-4 h-4 text-white/30" />
@@ -97,24 +97,12 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
             </div>
           </ScrollReveal>
           
-          <ScrollReveal direction="right" delay={0.2} className="lg:col-span-4 w-full max-w-md mx-auto lg:mx-0 lg:ml-auto">
-            <div className="bg-white rounded-2xl shadow-2xl overflow-hidden relative" id="lead-form">
-              <div className="bg-accent text-navy p-4 text-center font-bold text-lg">
-                Get Your {city.name} Address ({cityPriceLabel})
-              </div>
-              <div className="p-6">
-                <div className="bg-gray-50 border border-gray-100 rounded-xl p-4 mb-6 text-left">
-                  <h3 className="text-sm font-bold text-navy mb-2">What You Receive</h3>
-                  <ul className="space-y-2 text-xs text-gray-600">
-                    <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-accent"></span> Commercial business address</li>
-                    <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-accent"></span> Rental agreement</li>
-                    <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-accent"></span> NOC (where applicable)</li>
-                    <li className="flex items-center gap-2"><span className="w-1 h-1 rounded-full bg-accent"></span> Mail handling</li>
-                  </ul>
-                </div>
-                <LeadForm branch={city.name} source={`Virtual Office ${city.name} Hero`} hidePricing defaultRequirement="Virtual Office" />
-              </div>
-            </div>
+          <ScrollReveal direction="right" delay={0.2} className="lg:col-span-5 w-full max-w-lg mx-auto lg:mx-0 lg:ml-auto">
+            <VirtualOfficeCheckoutWidget
+              defaultCity={city.slug}
+              source={`Virtual Office ${city.name} Hero`}
+              compact
+            />
           </ScrollReveal>
         </div>
       </section>

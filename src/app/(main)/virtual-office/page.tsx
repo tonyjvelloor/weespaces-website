@@ -8,7 +8,7 @@ import InteractivePlanSelector from '@/components/ui/InteractivePlanSelector';
 import VoPricingCards from '@/components/ui/VoPricingCards';
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
 import VoHowItWorks from '@/components/ui/VoHowItWorks';
-import LeadForm from '@/components/LeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import SEOFAQ from '@/components/SEOFAQ';
 import { virtualOfficeFAQs } from '@/data/faqs';
 import ComplianceBlock from '@/components/ComplianceBlock';
@@ -313,25 +313,15 @@ export default function VirtualOfficeHub() {
         textColor="text-navy"
       />
 
-      {/* 10. LEAD FORM CTA */}
-      <section className="py-24" id="lead-form">
+      {/* 10. LEAD FORM & RAZORPAY CHECKOUT CTA */}
+      <section className="py-24 bg-gray-50/70" id="lead-form">
         <div className="max-w-3xl mx-auto px-6">
           <ScrollReveal>
             <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-4xl font-bold text-navy mb-4">Get Your Virtual Office Quote</h2>
-              <p className="text-gray-500">Fill out the form below and our team will get back to you within 2 hours with the required documentation.</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-navy mb-4">Book Online or Request a Compliance Callback</h2>
+              <p className="text-gray-500">Complete your booking online via Razorpay for priority 48-hour document issuance, or request a 15-minute call with our compliance team.</p>
             </div>
-            <div className="bg-navy-light/5 border border-gray-200 rounded-3xl p-8 mb-10 text-left max-w-2xl mx-auto">
-              <h3 className="text-xl font-bold text-navy mb-4 text-center">What You Receive</h3>
-              <ul className="space-y-3">
-                <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-accent"></span> Commercial business address</li>
-                <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-accent"></span> Rental agreement</li>
-                <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-accent"></span> NOC (where applicable)</li>
-                <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-accent"></span> Mail handling</li>
-                <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 rounded-full bg-accent"></span> Workspace access (if included in plan)</li>
-              </ul>
-            </div>
-            <LeadForm defaultRequirement="Virtual Office" />
+            <VirtualOfficeCheckoutWidget source="Virtual Office Main Page" />
           </ScrollReveal>
         </div>
       </section>

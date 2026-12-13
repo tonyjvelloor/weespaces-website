@@ -1,0 +1,135 @@
+import { NextResponse } from 'next/server';
+import { getVirtualOfficePlan } from '@/lib/razorpay/config';
+import { dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+
+    const name = String(body.name || '').trim();
+    const companyName = String(body.companyName || '').trim();
+    const rawPhone = String(body.phone || '').trim().replace(/[\s\-\(\)]/g, '');
+    const email = String(body.email || '').trim();
+    const cityInput = String(body.city || 'kochi').trim();
+    const purpose = String(body.purpose || 'GST Registration').trim();
+    const source = String(body.source || 'Virtual Office Razorpay Checkout').trim();
+    const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
+
+    if (!name) {
+      return NextResponse.json({ error: 'Please enter your full name.' }, { status: 400 });
+    }
+
+    const digitsOnly = rawPhone.replace(/\D/g, '');
+    if (digitsOnly.length < 10) {
+      return NextResponse.json({ error: 'Please enter a valid 10-digit mobile number.' }, { status: 400 });
+    }
+    const normalizedPhone = `+91${digitsOnly.slice(-10)}`;
+
+    // Always resolve authoritative server-side pricing
+    const plan = getVirtualOfficePlan(cityInput);
+
+    // Step 1: Capture the lead IMMEDIATELY before calling Razorpay so zero high-intent buyers are lost
+    await dispatchLeadAndOrderAlerts(
+      {
+        name,
+        companyName,
+        phone: normalizedPhone,
+        email,
+        source: `${source} (Checkout Initiated)`,
+        requirement: `Virtual Office — ${purpose}`,
+        location: plan.name,
+        budget: `₹${plan.basePriceInr.toLocaleString('en-IN')} + GST (Total ₹${plan.totalPriceInr.toLocaleString('en-IN')})`,
+        timeline: 'Checkout Initiated — Ready to Buy',
+        status: 'CHECKOUT_INITIATED',
+        attribution,
+      },
+      `🔥 Checkout Started: ${name} (${plan.name} VO - ₹${plan.totalPriceInr.toLocaleString('en-IN')})`,
+      `
+        <h2>High-Intent Virtual Office Checkout Started!</h2>
+        <p>This buyer clicked <strong>Proceed to Pay</strong> for a Virtual Office plan.</p>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Company:</strong> ${companyName || 'N/A'}</p>
+        <p><strong>Phone:</strong> ${normalizedPhone}</p>
+        <p><strong>Email:</strong> ${email || 'N/A'}</p>
+        <p><strong>City Hub:</strong> ${plan.name} (${plan.state})</p>
+        <p><strong>Purpose:</strong> ${purpose}</p>
+        <p><strong>Plan Amount (incl. 18% GST):</strong> ₹${plan.totalPriceInr.toLocaleString('en-IN')}</p>
+        <p><em>Wait 2–3 mins for payment confirmation email; if none arrives, call immediately to close the deal.</em></p>
+      `
+    );
+
+    // Step 2: Check Razorpay server credentials
+    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (!keyId || !keySecret) {
+      console.warn('[Razorpay Create Order] RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not configured.');
+      return NextResponse.json(
+        {
+          errorCode: 'RAZORPAY_NOT_CONFIGURED',
+          leadCaptured: true,
+          error:
+            'Online payment gateway is being activated. Your details have been prioritized and our compliance specialist will call you within 15 minutes with a direct payment link.',
+        },
+        { status: 503 }
+      );
+    }
+
+    // Step 3: Create Razorpay Order via official REST API
+    const receipt = `vo_${plan.slug}_${Date.now()}`.slice(0, 40);
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+
+    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${authHeader}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: plan.amountInPaise,
+        currency: 'INR',
+        receipt,
+        notes: {
+          customer_name: name,
+          company_name: companyName || 'N/A',
+          phone: normalizedPhone,
+          email: email || 'N/A',
+          city: plan.name,
+          state: plan.state,
+          purpose,
+          base_inr: String(plan.basePriceInr),
+          gst_inr: String(plan.gstAmountInr),
+          total_inr: String(plan.totalPriceInr),
+        },
+      }),
+    });
+
+    const rzpData = await rzpRes.json();
+
+    if (!rzpRes.ok || !rzpData.id) {
+      console.error('[Razorpay Create Order] Razorpay API error:', rzpData);
+      return NextResponse.json(
+        {
+          errorCode: 'RAZORPAY_ORDER_FAILED',
+          leadCaptured: true,
+          error:
+            'Could not initialize payment window right now, but your details are saved! Our team will reach out shortly or you can connect on WhatsApp.',
+        },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      leadCaptured: true,
+      orderId: rzpData.id,
+      amount: rzpData.amount,
+      currency: rzpData.currency || 'INR',
+      keyId,
+      plan,
+    });
+  } catch (err: any) {
+    console.error('[Razorpay Create Order] Unexpected error:', err);
+    return NextResponse.json({ error: 'Unable to process checkout request.' }, { status: 500 });
+  }
+}

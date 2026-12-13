@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { VirtualOfficeContent } from '@/data/virtualOfficeContent';
 import ScrollReveal from '@/components/ui/ScrollReveal';
-import LeadForm from '@/components/LeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import VoPricingCards from '@/components/ui/VoPricingCards';
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
 import SEOFAQ from '@/components/SEOFAQ';
@@ -68,20 +68,14 @@ export default function VirtualOfficeLandingTemplate({ content, city }: VirtualO
               </ScrollReveal>
             </div>
 
-            {/* Right: Lead Form */}
+            {/* Right: Checkout & Lead Capture */}
             <div>
               <ScrollReveal delay={0.2}>
-                <div className="bg-white rounded-3xl p-8 shadow-2xl text-navy">
-                  <h3 className="text-2xl font-bold mb-2">Get Started Today</h3>
-                  <p className="text-gray-500 mb-6 text-sm">Fill out the form below and our workspace experts will contact you within 15 minutes.</p>
-                  <LeadForm 
-                    source={`${content.seo.title} - Hero Form`}
-                    pageType={content.routing.type}
-                    pageSlug={content.routing.slug}
-                    branch={city}
-                    defaultRequirement="Virtual Office"
-                  />
-                </div>
+                <VirtualOfficeCheckoutWidget
+                  defaultCity={city || (content.routing.slug.includes('coimbatore') ? 'coimbatore' : 'kochi')}
+                  source={`${content.seo.title} - Hero Checkout`}
+                  compact
+                />
               </ScrollReveal>
             </div>
           </div>
