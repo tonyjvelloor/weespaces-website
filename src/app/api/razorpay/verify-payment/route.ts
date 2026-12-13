@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getVirtualOfficePlan } from '@/lib/razorpay/config';
+import { calculateCheckoutQuote } from '@/lib/razorpay/config';
 import {
   dispatchLeadAndOrderAlerts,
   sendCustomerPaymentReceipt,
@@ -32,13 +32,16 @@ export async function POST(request: Request) {
 
     const name = String(body.name || 'Virtual Office Buyer').trim();
     const companyName = String(body.companyName || '').trim();
+    const gstin = String(body.gstin || '').trim().toUpperCase();
     const phone = String(body.phone || '').trim();
     const email = String(body.email || '').trim();
     const cityInput = String(body.city || 'kochi').trim();
     const purpose = String(body.purpose || 'GST Registration').trim();
+    const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
 
-    const plan = getVirtualOfficePlan(cityInput);
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
+    const { plan, paymentOption, payableInr, balanceRemainingInr } = quote;
 
     // Notify CRM, Google Sheets, Admin & Customer
     await Promise.allSettled([
@@ -46,32 +49,43 @@ export async function POST(request: Request) {
         {
           name,
           companyName,
+          gstin,
           phone,
           email,
-          source: `RAZORPAY PAID — Virtual Office ${plan.name}`,
+          source: `RAZORPAY PAID (${paymentOption === 'booking_hold' ? 'HOLD DEPOSIT' : 'FULL ANNUAL'}) — ${plan.name}`,
           requirement: `PAID: Virtual Office — ${purpose}`,
           location: plan.name,
-          budget: `PAID ₹${plan.totalPriceInr.toLocaleString('en-IN')} (Base ₹${plan.basePriceInr.toLocaleString('en-IN')} + 18% GST)`,
+          budget:
+            paymentOption === 'booking_hold'
+              ? `PAID ₹${payableInr.toLocaleString('en-IN')} Hold (Balance ₹${balanceRemainingInr.toLocaleString('en-IN')})`
+              : `PAID ₹${payableInr.toLocaleString('en-IN')} (Base ₹${plan.basePriceInr.toLocaleString('en-IN')} + 18% GST)`,
           timeline: 'Immediate — Issue Docs in 48 Hrs',
           orderId,
           paymentId,
           status: 'PAID',
+          paymentOption,
           attribution,
         },
-        `🎉 PAID VIRTUAL OFFICE ORDER: ${name} (${plan.name}) — ₹${plan.totalPriceInr.toLocaleString('en-IN')}`,
+        `🎉 PAID VIRTUAL OFFICE ORDER (${paymentOption === 'booking_hold' ? 'HOLD' : 'FULL'}): ${name} (${plan.name}) — ₹${payableInr.toLocaleString('en-IN')}`,
         `
           <h2>Payment Confirmed! New Virtual Office Customer</h2>
-          <p><strong>Payment Status:</strong> ✅ VERIFIED &amp; PAID</p>
+          <p><strong>Payment Status:</strong> ✅ VERIFIED &amp; PAID (${quote.label})</p>
           <p><strong>Payment ID:</strong> ${paymentId}</p>
           <p><strong>Order ID:</strong> ${orderId}</p>
           <hr/>
           <p><strong>Name:</strong> ${name}</p>
           <p><strong>Company:</strong> ${companyName || 'N/A'}</p>
+          ${gstin ? `<p><strong>GSTIN (B2B ITC):</strong> ${gstin}</p>` : ''}
           <p><strong>Phone:</strong> ${phone}</p>
           <p><strong>Email:</strong> ${email || 'N/A'}</p>
           <p><strong>Location:</strong> ${plan.name} (${plan.state})</p>
           <p><strong>Registration Type:</strong> ${purpose}</p>
-          <p><strong>Total Paid (incl. 18% GST):</strong> ₹${plan.totalPriceInr.toLocaleString('en-IN')}</p>
+          <p><strong>Amount Paid:</strong> ₹${payableInr.toLocaleString('en-IN')}</p>
+          ${
+            balanceRemainingInr > 0
+              ? `<p><strong>Balance Due on KYC Approval:</strong> ₹${balanceRemainingInr.toLocaleString('en-IN')}</p>`
+              : ''
+          }
           <br/>
           <p><strong>Action Required:</strong> Initiate KYC collection and issue Rent Agreement, NOC &amp; Electricity Bill within 48 hours.</p>
         `
@@ -80,9 +94,12 @@ export async function POST(request: Request) {
         email,
         name,
         companyName,
+        gstin,
         cityName: plan.name,
         purpose,
-        amountInr: plan.totalPriceInr,
+        amountInr: payableInr,
+        balanceRemainingInr,
+        paymentOption,
         orderId,
         paymentId,
       }),
@@ -92,7 +109,9 @@ export async function POST(request: Request) {
       verified: true,
       orderId,
       paymentId,
-      amountInr: plan.totalPriceInr,
+      paymentOption,
+      amountInr: payableInr,
+      balanceRemainingInr,
       city: plan.name,
     });
   } catch (err: any) {

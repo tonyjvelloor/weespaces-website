@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getVirtualOfficePlan } from '@/lib/razorpay/config';
+import { calculateCheckoutQuote, isValidGSTIN } from '@/lib/razorpay/config';
 import { dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
 
 export async function POST(request: Request) {
@@ -8,10 +8,12 @@ export async function POST(request: Request) {
 
     const name = String(body.name || '').trim();
     const companyName = String(body.companyName || '').trim();
+    const gstin = String(body.gstin || '').trim().toUpperCase();
     const rawPhone = String(body.phone || '').trim().replace(/[\s\-\(\)]/g, '');
     const email = String(body.email || '').trim();
     const cityInput = String(body.city || 'kochi').trim();
     const purpose = String(body.purpose || 'GST Registration').trim();
+    const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const source = String(body.source || 'Virtual Office Razorpay Checkout').trim();
     const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
 
@@ -25,35 +27,52 @@ export async function POST(request: Request) {
     }
     const normalizedPhone = `+91${digitsOnly.slice(-10)}`;
 
+    if (gstin && !isValidGSTIN(gstin)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid 15-character GSTIN (e.g., 32AAAAA0000A1Z5) or leave it blank.' },
+        { status: 400 }
+      );
+    }
+
     // Always resolve authoritative server-side pricing
-    const plan = getVirtualOfficePlan(cityInput);
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
+    const { plan, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
 
     // Step 1: Capture the lead IMMEDIATELY before calling Razorpay so zero high-intent buyers are lost
     await dispatchLeadAndOrderAlerts(
       {
         name,
         companyName,
+        gstin,
         phone: normalizedPhone,
         email,
-        source: `${source} (Checkout Initiated)`,
+        source: `${source} (${paymentOption === 'booking_hold' ? 'Booking Hold Init' : 'Full Checkout Init'})`,
         requirement: `Virtual Office — ${purpose}`,
         location: plan.name,
-        budget: `₹${plan.basePriceInr.toLocaleString('en-IN')} + GST (Total ₹${plan.totalPriceInr.toLocaleString('en-IN')})`,
+        budget:
+          paymentOption === 'booking_hold'
+            ? `₹${payableInr.toLocaleString('en-IN')} Priority Hold (Annual ₹${plan.totalPriceInr.toLocaleString('en-IN')})`
+            : `₹${plan.basePriceInr.toLocaleString('en-IN')} + GST (Total ₹${plan.totalPriceInr.toLocaleString('en-IN')})`,
         timeline: 'Checkout Initiated — Ready to Buy',
         status: 'CHECKOUT_INITIATED',
+        paymentOption,
         attribution,
       },
-      `🔥 Checkout Started: ${name} (${plan.name} VO - ₹${plan.totalPriceInr.toLocaleString('en-IN')})`,
+      `🔥 Checkout Started: ${name} (${plan.name} VO - ${paymentOption === 'booking_hold' ? '₹1,999 Hold' : `₹${payableInr.toLocaleString('en-IN')}`})`,
       `
         <h2>High-Intent Virtual Office Checkout Started!</h2>
         <p>This buyer clicked <strong>Proceed to Pay</strong> for a Virtual Office plan.</p>
         <p><strong>Name:</strong> ${name}</p>
         <p><strong>Company:</strong> ${companyName || 'N/A'}</p>
+        ${gstin ? `<p><strong>GSTIN (B2B ITC):</strong> ${gstin}</p>` : ''}
         <p><strong>Phone:</strong> ${normalizedPhone}</p>
         <p><strong>Email:</strong> ${email || 'N/A'}</p>
         <p><strong>City Hub:</strong> ${plan.name} (${plan.state})</p>
         <p><strong>Purpose:</strong> ${purpose}</p>
-        <p><strong>Plan Amount (incl. 18% GST):</strong> ₹${plan.totalPriceInr.toLocaleString('en-IN')}</p>
+        <p><strong>Checkout Mode:</strong> ${quote.label}</p>
+        <p><strong>Payable Now:</strong> ₹${payableInr.toLocaleString('en-IN')}${
+          balanceRemainingInr > 0 ? ` (Remaining ₹${balanceRemainingInr.toLocaleString('en-IN')} on final KYC)` : ''
+        }</p>
         <p><em>Wait 2–3 mins for payment confirmation email; if none arrives, call immediately to close the deal.</em></p>
       `
     );
@@ -76,7 +95,8 @@ export async function POST(request: Request) {
     }
 
     // Step 3: Create Razorpay Order via official REST API
-    const receipt = `vo_${plan.slug}_${Date.now()}`.slice(0, 40);
+    const prefix = paymentOption === 'booking_hold' ? 'vohold' : 'vofull';
+    const receipt = `${prefix}_${plan.slug}_${Date.now()}`.slice(0, 40);
     const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
     const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
@@ -86,20 +106,22 @@ export async function POST(request: Request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        amount: plan.amountInPaise,
+        amount: amountInPaise,
         currency: 'INR',
         receipt,
         notes: {
           customer_name: name,
           company_name: companyName || 'N/A',
+          gstin: gstin || 'N/A',
           phone: normalizedPhone,
           email: email || 'N/A',
           city: plan.name,
           state: plan.state,
           purpose,
-          base_inr: String(plan.basePriceInr),
-          gst_inr: String(plan.gstAmountInr),
-          total_inr: String(plan.totalPriceInr),
+          payment_option: paymentOption,
+          payable_inr: String(payableInr),
+          balance_due_inr: String(balanceRemainingInr),
+          total_plan_inr: String(plan.totalPriceInr),
         },
       }),
     });
@@ -126,6 +148,9 @@ export async function POST(request: Request) {
       amount: rzpData.amount,
       currency: rzpData.currency || 'INR',
       keyId,
+      paymentOption,
+      payableInr,
+      balanceRemainingInr,
       plan,
     });
   } catch (err: any) {

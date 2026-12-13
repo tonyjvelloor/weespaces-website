@@ -91,6 +91,48 @@ export function getVirtualOfficePlan(cityInput?: string | null): VirtualOfficeCi
   return VIRTUAL_OFFICE_PLANS.kochi;
 }
 
+export type PaymentOption = 'full' | 'booking_hold';
+
+export const BOOKING_HOLD_AMOUNT_INR = 1999;
+
+export function normalizePaymentOption(input?: string | null): PaymentOption {
+  return (input || '').trim().toLowerCase() === 'booking_hold' ? 'booking_hold' : 'full';
+}
+
+export function isValidGSTIN(gstin: string): boolean {
+  const cleaned = gstin.trim().toUpperCase();
+  if (!cleaned) return true;
+  return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(cleaned);
+}
+
+export function calculateCheckoutQuote(
+  cityInput?: string | null,
+  paymentOptionInput?: string | null
+) {
+  const plan = getVirtualOfficePlan(cityInput);
+  const paymentOption = normalizePaymentOption(paymentOptionInput);
+
+  if (paymentOption === 'booking_hold') {
+    return {
+      plan,
+      paymentOption,
+      payableInr: BOOKING_HOLD_AMOUNT_INR,
+      amountInPaise: BOOKING_HOLD_AMOUNT_INR * 100,
+      balanceRemainingInr: Math.max(0, plan.totalPriceInr - BOOKING_HOLD_AMOUNT_INR),
+      label: 'Priority Address Hold (Refundable Deposit)',
+    };
+  }
+
+  return {
+    plan,
+    paymentOption,
+    payableInr: plan.totalPriceInr,
+    amountInPaise: plan.amountInPaise,
+    balanceRemainingInr: 0,
+    label: 'Full Annual Plan (incl. 18% GST)',
+  };
+}
+
 export function formatINR(amount: number): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

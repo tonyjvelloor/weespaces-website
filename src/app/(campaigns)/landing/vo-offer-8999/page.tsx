@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
 import { CheckCircle2, MapPin, Star, ShieldCheck, Zap } from 'lucide-react';
-import VirtualOfficeLeadForm from '@/components/VirtualOfficeLeadForm';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 
 import TrustLayer from '@/components/ui/TrustLayer';
 import VOExitIntentPopup from '@/components/VOExitIntentPopup';
@@ -109,8 +109,7 @@ export default function VirtualOfficeOfferPage() {
               <div className="absolute inset-0 bg-accent/20 blur-3xl rounded-full transform -translate-x-10 translate-y-10" />
               
               <div className="relative">
-                
-                <VirtualOfficeLeadForm />
+                <VirtualOfficeCheckoutWidget defaultCity="kochi" source="Campaign Landing Page (/landing/vo-offer-8999)" />
               </div>
             </div>
             

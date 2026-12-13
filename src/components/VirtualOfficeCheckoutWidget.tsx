@@ -6,18 +6,25 @@ import {
   ArrowRight,
   CheckCircle2,
   CreditCard,
+  Eye,
+  FileText,
   Lock,
   PhoneCall,
   ShieldCheck,
   Sparkles,
   MessageCircle,
   Loader2,
+  X,
 } from 'lucide-react';
 import {
+  BOOKING_HOLD_AMOUNT_INR,
+  PaymentOption,
   VIRTUAL_OFFICE_PLANS,
   VO_PURPOSES,
+  calculateCheckoutQuote,
   formatINR,
   getVirtualOfficePlan,
+  isValidGSTIN,
 } from '@/lib/razorpay/config';
 import {
   fireGoogleAdsConversion,
@@ -72,11 +79,16 @@ export default function VirtualOfficeCheckoutWidget({
   const initialPlan = getVirtualOfficePlan(defaultCity);
 
   const [selectedCity, setSelectedCity] = useState<string>(initialPlan.slug);
+  const [paymentOption, setPaymentOption] = useState<PaymentOption>('full');
   const [purpose, setPurpose] = useState<string>(defaultPurpose);
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
+  const [showGstinField, setShowGstinField] = useState(false);
+  const [gstin, setGstin] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [showSampleModal, setShowSampleModal] = useState(false);
+  const [sampleTab, setSampleTab] = useState<'noc' | 'agreement' | 'utility'>('noc');
 
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'error' | 'info' | 'success' } | null>(null);
   const [isProcessingPay, setIsProcessingPay] = useState(false);
@@ -89,16 +101,20 @@ export default function VirtualOfficeCheckoutWidget({
 
   useEffect(() => {
     const handleCityEvent = (event: Event) => {
-      const customEvent = event as CustomEvent<{ city?: string }>;
+      const customEvent = event as CustomEvent<{ city?: string; purpose?: string }>;
       if (customEvent.detail?.city) {
         setSelectedCity(getVirtualOfficePlan(customEvent.detail.city).slug);
+      }
+      if (customEvent.detail?.purpose) {
+        setPurpose(customEvent.detail.purpose);
       }
     };
     window.addEventListener('weespaces:selectVoCity', handleCityEvent);
     return () => window.removeEventListener('weespaces:selectVoCity', handleCityEvent);
   }, []);
 
-  const activePlan = getVirtualOfficePlan(selectedCity);
+  const quote = calculateCheckoutQuote(selectedCity, paymentOption);
+  const activePlan = quote.plan;
 
   const getAttribution = () => {
     if (typeof window === 'undefined') return {};
@@ -112,6 +128,9 @@ export default function VirtualOfficeCheckoutWidget({
     if (digits.length !== 10) return 'Please enter a valid 10-digit mobile number.';
     if (requireEmail && (!email.trim() || !email.includes('@'))) {
       return 'Please enter a valid email address for your GST tax invoice & agreement.';
+    }
+    if (gstin.trim() && !isValidGSTIN(gstin)) {
+      return 'Please enter a valid 15-character GSTIN (e.g., 32AAAAA0000A1Z5) or clear the field.';
     }
     return null;
   };
@@ -140,9 +159,11 @@ export default function VirtualOfficeCheckoutWidget({
         body: JSON.stringify({
           name: name.trim(),
           companyName: companyName.trim(),
+          gstin: gstin.trim().toUpperCase(),
           phone: normalizedPhone,
           email: email.trim(),
           city: activePlan.slug,
+          paymentOption,
           purpose,
           source,
           attribution,
@@ -154,9 +175,9 @@ export default function VirtualOfficeCheckoutWidget({
       // Fire Google Ads lead conversion immediately because lead was saved on server
       if (data.leadCaptured) {
         fireGoogleAdsConversion({
-          eventLabel: `VO Checkout Started - ${activePlan.name}`,
+          eventLabel: `VO Checkout Started - ${activePlan.name} (${paymentOption})`,
           source: 'razorpay_checkout_init',
-          value: activePlan.basePriceInr,
+          value: quote.payableInr,
           currency: 'INR',
           city: activePlan.name,
         });
@@ -190,7 +211,10 @@ export default function VirtualOfficeCheckoutWidget({
         amount: data.amount,
         currency: data.currency || 'INR',
         name: 'WeeSpaces Virtual Office',
-        description: `${activePlan.name} Annual Plan (incl. 18% GST) — ${purpose}`,
+        description:
+          paymentOption === 'booking_hold'
+            ? `${activePlan.name} Priority Address Hold (Refundable Deposit) — ${purpose}`
+            : `${activePlan.name} Annual Plan (incl. 18% GST) — ${purpose}`,
         order_id: data.orderId,
         prefill: {
           name: name.trim(),
@@ -200,6 +224,8 @@ export default function VirtualOfficeCheckoutWidget({
         notes: {
           city: activePlan.name,
           companyName: companyName.trim(),
+          gstin: gstin.trim().toUpperCase(),
+          paymentOption,
           purpose,
         },
         theme: {
@@ -227,9 +253,11 @@ export default function VirtualOfficeCheckoutWidget({
                 ...response,
                 name: name.trim(),
                 companyName: companyName.trim(),
+                gstin: gstin.trim().toUpperCase(),
                 phone: normalizedPhone,
                 email: email.trim(),
                 city: activePlan.slug,
+                paymentOption,
                 purpose,
                 attribution,
               }),
@@ -241,7 +269,7 @@ export default function VirtualOfficeCheckoutWidget({
               fireRazorpayPurchaseConversion({
                 orderId: response.razorpay_order_id,
                 paymentId: response.razorpay_payment_id,
-                value: activePlan.totalPriceInr,
+                value: quote.payableInr,
                 city: activePlan.name,
                 purpose,
               });
@@ -251,7 +279,11 @@ export default function VirtualOfficeCheckoutWidget({
                 order_id: response.razorpay_order_id,
                 payment_id: response.razorpay_payment_id,
                 city: activePlan.name,
-                amount: String(activePlan.totalPriceInr),
+                amount: String(quote.payableInr),
+                payment_type: paymentOption,
+                balance: String(quote.balanceRemainingInr),
+                company: companyName.trim(),
+                gstin: gstin.trim().toUpperCase(),
                 purpose,
               });
               router.push(`/landing/thank-you?${params.toString()}`);
@@ -311,7 +343,9 @@ export default function VirtualOfficeCheckoutWidget({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
-          companyName: companyName.trim(),
+          companyName: gstin.trim()
+            ? `${companyName.trim() || 'Individual'} (GSTIN: ${gstin.trim().toUpperCase()})`
+            : companyName.trim(),
           phone: normalizedPhone,
           email: email.trim(),
           location: activePlan.name,
@@ -437,18 +471,76 @@ export default function VirtualOfficeCheckoutWidget({
         })}
       </div>
 
-      {/* Live Price Breakdown */}
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-5 flex items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-bold text-navy">{activePlan.regionLabel}</div>
-          <div className="text-[11px] text-gray-500">
-            Base {formatINR(activePlan.basePriceInr)} + 18% GST ({formatINR(activePlan.gstAmountInr)})
+      {/* Live Payment Mode & Price Breakdown */}
+      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-4 space-y-3">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setPaymentOption('full')}
+            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+              paymentOption === 'full'
+                ? 'bg-white border-navy shadow-sm ring-1 ring-navy/15'
+                : 'bg-slate-100/70 border-transparent hover:border-slate-300'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-black text-navy">Pay Full Year</span>
+              <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                Fastest
+              </span>
+            </div>
+            <div className="text-sm font-black text-navy mt-0.5">{formatINR(activePlan.totalPriceInr)}</div>
+            <div className="text-[10px] text-gray-500">Incl. 18% GST · Zero due</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPaymentOption('booking_hold')}
+            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+              paymentOption === 'booking_hold'
+                ? 'bg-white border-navy shadow-sm ring-1 ring-navy/15'
+                : 'bg-slate-100/70 border-transparent hover:border-slate-300'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-black text-navy">Lock Address</span>
+              <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                Low Risk
+              </span>
+            </div>
+            <div className="text-sm font-black text-navy mt-0.5">{formatINR(BOOKING_HOLD_AMOUNT_INR)}</div>
+            <div className="text-[10px] text-gray-500">Refundable hold deposit</div>
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1 border-t border-slate-200/80">
+          <div>
+            <div className="text-xs font-bold text-navy">{activePlan.regionLabel}</div>
+            <div className="text-[11px] text-gray-500">
+              {paymentOption === 'booking_hold'
+                ? `Balance ${formatINR(quote.balanceRemainingInr)} payable after sample & KYC check`
+                : `Base ${formatINR(activePlan.basePriceInr)} + 18% GST (${formatINR(activePlan.gstAmountInr)})`}
+            </div>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-xl font-black text-navy">{formatINR(quote.payableInr)}</div>
+            <div className="text-[10px] font-bold text-emerald-700 uppercase">
+              {paymentOption === 'booking_hold' ? 'Booking Hold' : 'All-Incl. Annual'}
+            </div>
           </div>
         </div>
-        <div className="text-right shrink-0">
-          <div className="text-xl font-black text-navy">{formatINR(activePlan.totalPriceInr)}</div>
-          <div className="text-[10px] font-bold text-emerald-700 uppercase">All-Incl. Annual</div>
-        </div>
+      </div>
+
+      {/* Preview Redacted Compliance Pack Link */}
+      <div className="flex items-center justify-between gap-2 mb-4 px-1">
+        <span className="text-[11px] text-gray-500 font-medium">Unsure what docs look like?</span>
+        <button
+          type="button"
+          onClick={() => setShowSampleModal(true)}
+          className="inline-flex items-center gap-1 text-[11px] font-extrabold text-navy hover:text-accent underline underline-offset-2 cursor-pointer"
+        >
+          <Eye className="w-3.5 h-3.5" /> Preview Sample NOC &amp; Agreement
+        </button>
       </div>
 
       <form onSubmit={handlePayOnline} className="space-y-3.5">
@@ -469,6 +561,7 @@ export default function VirtualOfficeCheckoutWidget({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
+            id="vo-name"
             type="text"
             required
             placeholder="Full Name *"
@@ -509,6 +602,46 @@ export default function VirtualOfficeCheckoutWidget({
           />
         </div>
 
+        {/* Optional B2B GSTIN Input for 18% ITC */}
+        <div>
+          {!showGstinField ? (
+            <button
+              type="button"
+              onClick={() => setShowGstinField(true)}
+              className="text-[11px] font-bold text-navy/80 hover:text-navy flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5 text-emerald-600" />
+              Have an existing GSTIN? <span className="underline">Add GSTIN to claim 18% ITC ({formatINR(activePlan.gstAmountInr)} savings)</span>
+            </button>
+          ) : (
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-emerald-900">
+                  Company GSTIN (for {formatINR(activePlan.gstAmountInr)} Tax Credit Invoice)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGstinField(false);
+                    setGstin('');
+                  }}
+                  className="text-[10px] font-bold text-gray-500 hover:text-navy cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+              <input
+                type="text"
+                maxLength={15}
+                placeholder="e.g., 32AAAAA0000A1Z5"
+                value={gstin}
+                onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                className="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-navy text-xs font-mono font-bold uppercase focus:border-navy outline-none"
+              />
+            </div>
+          )}
+        </div>
+
         {statusMessage && (
           <div
             className={`text-xs font-semibold rounded-xl px-3.5 py-2.5 border ${
@@ -535,7 +668,11 @@ export default function VirtualOfficeCheckoutWidget({
             </>
           ) : (
             <>
-              <Lock className="w-4 h-4" /> Pay {formatINR(activePlan.totalPriceInr)} Online &amp; Get Docs <ArrowRight className="w-4 h-4" />
+              <Lock className="w-4 h-4" />{' '}
+              {paymentOption === 'booking_hold'
+                ? `Lock ${activePlan.name} Address (${formatINR(quote.payableInr)} Hold)`
+                : `Pay ${formatINR(quote.payableInr)} Online & Get Docs`}{' '}
+              <ArrowRight className="w-4 h-4" />
             </>
           )}
         </button>
@@ -561,6 +698,107 @@ export default function VirtualOfficeCheckoutWidget({
           <span>100% GST Verification Guarantee</span>
         </div>
       </form>
+
+      {/* Sample NOC & Rent Agreement Preview Modal */}
+      {showSampleModal && (
+        <div className="fixed inset-0 z-[100] bg-navy/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-200 text-navy relative">
+            <button
+              type="button"
+              onClick={() => setShowSampleModal(false)}
+              aria-label="Close sample document preview"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-3.5 h-3.5" /> Redacted Sample Preview
+            </div>
+            <h4 className="text-lg font-black mb-1">{activePlan.name} GST &amp; MCA Compliance Pack</h4>
+            <p className="text-xs text-gray-500 mb-4">
+              All 3 documents are issued on official stamp paper / letterhead in your company&apos;s name within 48 hours.
+            </p>
+
+            <div className="flex gap-1.5 mb-3">
+              {[
+                { id: 'noc', label: 'Owner NOC' },
+                { id: 'agreement', label: 'Rent Agreement' },
+                { id: 'utility', label: 'Utility & Signage' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSampleTab(t.id as 'noc' | 'agreement' | 'utility')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                    sampleTab === t.id ? 'bg-navy text-white' : 'bg-slate-100 text-gray-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 font-mono text-[11px] text-slate-700 space-y-2 leading-relaxed relative overflow-hidden">
+              <div className="absolute -right-6 top-4 rotate-12 text-navy/10 font-black text-2xl pointer-events-none select-none">
+                SAMPLE FORMAT
+              </div>
+              {sampleTab === 'noc' && (
+                <>
+                  <div className="font-bold text-navy border-b border-slate-200 pb-1">
+                    NO OBJECTION CERTIFICATE (GST / MCA COMPLIANCE)
+                  </div>
+                  <p>
+                    To The GST Officer / Registrar of Companies ({activePlan.state}),
+                  </p>
+                  <p>
+                    We, authorized property managers at{' '}
+                    <strong>{activePlan.hubSubtitle}, {activePlan.name}</strong>, hereby state that we have no objection to{' '}
+                    <span className="bg-amber-100 px-1 rounded font-bold">[YOUR COMPANY NAME]</span> using this commercial premises as their registered / additional place of business.
+                  </p>
+                  <p className="text-slate-500">Signed &amp; Stamped: Landlord / Authorized Signatory • Verified for Physical Inspection</p>
+                </>
+              )}
+              {sampleTab === 'agreement' && (
+                <>
+                  <div className="font-bold text-navy border-b border-slate-200 pb-1">
+                    COMMERCIAL LEAVE &amp; LICENSE / RENTAL AGREEMENT
+                  </div>
+                  <p>
+                    Executed between WeeSpaces Commercial Hub ({activePlan.name}) and{' '}
+                    <span className="bg-amber-100 px-1 rounded font-bold">[YOUR ENTITY NAME]</span> for 12 Months.
+                  </p>
+                  <p>
+                    Covers: Registered Commercial Desk Allocation, GST/ROC Address Rights, Courier Receipt &amp; Physical Officer Verification Desk.
+                  </p>
+                  <p className="text-slate-500">Notarized Copy + E-Stamp Included • Zero Security Deposit</p>
+                </>
+              )}
+              {sampleTab === 'utility' && (
+                <>
+                  <div className="font-bold text-navy border-b border-slate-200 pb-1">
+                    LATEST COMMERCIAL UTILITY BILL + ENTRANCE SIGNAGE
+                  </div>
+                  <p>
+                    1. Latest KSEB / TANGEDCO Commercial Electricity Bill &amp; Municipal Property Tax Receipt matching the exact door number.
+                  </p>
+                  <p>
+                    2. Physical Company Nameboard mounted at our {activePlan.name} reception prior to GST field verification.
+                  </p>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowSampleModal(false)}
+              className="w-full mt-4 bg-accent hover:bg-accent-light text-navy font-black py-3 rounded-xl text-sm cursor-pointer"
+            >
+              Got It — Continue Booking {activePlan.name}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

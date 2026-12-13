@@ -46,11 +46,14 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
     <div className="relative">
       {/* STICKY CTA */}
       <div className="fixed bottom-0 left-0 right-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:right-4 lg:left-auto lg:w-48 z-50 bg-white lg:bg-transparent lg:shadow-none shadow-[0_-4px_20px_rgba(0,0,0,0.1)] border-t lg:border-t-0 border-gray-200">
-        <div className="flex lg:flex-col lg:gap-3 p-4 lg:p-0 justify-around">
-           <a href="#pricing" className="flex items-center justify-center gap-2 lg:bg-accent lg:text-navy text-accent bg-accent/10 px-4 py-3 lg:py-4 rounded-xl font-bold lg:shadow-lg hover:lg:scale-105 transition-all text-sm w-full lg:w-auto">
+        <div className="flex lg:flex-col gap-2 lg:gap-3 p-3 lg:p-0 justify-around">
+           <a href="#lead-form" className="flex items-center justify-center gap-1.5 bg-accent text-navy px-4 py-3 lg:py-4 rounded-xl font-black lg:shadow-lg hover:lg:scale-105 transition-all text-sm flex-1 lg:w-auto">
+             Book / Pay Online
+           </a>
+           <a href="#pricing" className="hidden lg:flex items-center justify-center gap-2 bg-white text-navy px-4 py-3.5 rounded-xl font-bold shadow-lg hover:scale-105 transition-all text-sm">
              View Plans
            </a>
-           <a href="tel:+919207189111" className="flex items-center justify-center gap-2 lg:bg-white lg:text-navy text-navy bg-gray-100 px-4 py-3 lg:py-4 rounded-xl font-bold lg:shadow-lg hover:lg:scale-105 transition-all text-sm w-full lg:w-auto ml-2 lg:ml-0">
+           <a href="tel:+919207189111" className="flex items-center justify-center gap-1.5 lg:bg-white lg:text-navy text-navy bg-gray-100 px-3.5 py-3 lg:py-3.5 rounded-xl font-bold lg:shadow-lg hover:lg:scale-105 transition-all text-sm">
              📞 Call
            </a>
         </div>
