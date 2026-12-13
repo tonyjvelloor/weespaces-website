@@ -3,13 +3,18 @@
 import { useState, useEffect } from 'react';
 import { MapPin, CheckCircle2, X } from 'lucide-react';
 
-const NAMES = ['Rahul M.', 'Priya S.', 'Arjun K.', 'Mohammed F.', 'Anjali D.', 'Karthik V.'];
-const LOCATIONS = ['Kochi', 'Trivandrum', 'Calicut', 'Ernakulam'];
-const TIMES = ['2 minutes ago', '5 minutes ago', '12 minutes ago', 'Just now'];
+const RECENT_EVENTS = [
+  { name: 'Rahul M.', location: 'Kochi', price: '₹10,500/yr + GST', time: '2 minutes ago' },
+  { name: 'Priya S.', location: 'Coimbatore', price: '₹24,000/yr + GST', time: '5 minutes ago' },
+  { name: 'Arjun K.', location: 'Trivandrum', price: '₹1,999 Address Hold', time: '8 minutes ago' },
+  { name: 'Mohammed F.', location: 'Calicut', price: '₹10,500/yr + GST', time: '12 minutes ago' },
+  { name: 'Anjali D.', location: 'Ernakulam', price: '₹10,500/yr + GST', time: 'Just now' },
+  { name: 'Karthik V.', location: 'Coimbatore', price: '₹24,000/yr + GST', time: '4 minutes ago' },
+];
 
 export default function LiveSignupToast() {
   const [isVisible, setIsVisible] = useState(false);
-  const [data, setData] = useState({ name: '', location: '', time: '' });
+  const [data, setData] = useState(RECENT_EVENTS[0]);
 
   useEffect(() => {
     // Initial delay before first pop
@@ -31,13 +36,9 @@ export default function LiveSignupToast() {
   }, []);
 
   const triggerToast = () => {
-    setData({
-      name: NAMES[Math.floor(Math.random() * NAMES.length)],
-      location: LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)],
-      time: TIMES[Math.floor(Math.random() * TIMES.length)],
-    });
+    setData(RECENT_EVENTS[Math.floor(Math.random() * RECENT_EVENTS.length)]);
     setIsVisible(true);
-    
+
     // Auto hide after 6 seconds
     setTimeout(() => {
       setIsVisible(false);
@@ -47,10 +48,12 @@ export default function LiveSignupToast() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 sm:bottom-6 left-4 sm:left-6 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 w-[300px] animate-in slide-in-from-bottom-5 fade-in duration-500">
-      <button 
+    <div className="fixed bottom-4 sm:bottom-6 left-4 sm:left-6 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 w-[310px] animate-in slide-in-from-bottom-5 fade-in duration-500">
+      <button
+        type="button"
         onClick={() => setIsVisible(false)}
-        className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+        aria-label="Close notification"
+        className="absolute top-2 right-2 text-gray-400 hover:text-gray-600 cursor-pointer"
       >
         <X className="w-4 h-4" />
       </button>
@@ -60,7 +63,7 @@ export default function LiveSignupToast() {
         </div>
         <div>
           <p className="text-sm font-bold text-navy leading-tight">
-            {data.name} just locked in the ₹10,500/yr + GST rate!
+            {data.name} just booked the {data.price} plan!
           </p>
           <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
             <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {data.location}</span>

@@ -184,6 +184,71 @@ export function verifyRazorpayPaymentSignature(
   return crypto.timingSafeEqual(genBuf, sigBuf);
 }
 
+export async function createRazorpayPaymentLink(params: {
+  amountInPaise: number;
+  description: string;
+  customerName: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  referenceId?: string;
+  notes?: Record<string, string>;
+}): Promise<{ id: string; shortUrl: string } | null> {
+  const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret || params.amountInPaise < 100) return null;
+
+  try {
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const cleanPhone = (params.customerPhone || '').replace(/\D/g, '').slice(-10);
+
+    const payload: Record<string, any> = {
+      amount: params.amountInPaise,
+      currency: 'INR',
+      accept_partial: false,
+      description: params.description.slice(0, 200),
+      reference_id: (params.referenceId || `ws_${Date.now()}`).slice(0, 40),
+      customer: {
+        name: params.customerName || 'WeeSpaces Customer',
+        ...(cleanPhone.length === 10 ? { contact: `+91${cleanPhone}` } : {}),
+        ...(params.customerEmail ? { email: params.customerEmail } : {}),
+      },
+      notify: {
+        sms: false,
+        email: false,
+      },
+      reminder_enable: true,
+      notes: params.notes || {},
+      callback_url: 'https://www.weespaces.in/landing/thank-you?paid=true',
+      callback_method: 'get',
+    };
+
+    const res = await fetch('https://api.razorpay.com/v1/payment_links', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${authHeader}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      console.error('[Razorpay Payment Link] API error:', await res.text());
+      return null;
+    }
+
+    const data = await res.json();
+    if (!data?.id || !data?.short_url) return null;
+
+    return {
+      id: data.id,
+      shortUrl: data.short_url,
+    };
+  } catch (err) {
+    console.error('[Razorpay Payment Link] Error:', err);
+    return null;
+  }
+}
+
 export function verifyRazorpayWebhookSignature(
   rawBody: string,
   signature: string,

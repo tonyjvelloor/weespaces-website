@@ -250,6 +250,8 @@ export const fireGoogleAdsConversion = (options: ConversionOptions = {}) => {
 
 /**
  * Fires verified Razorpay purchase conversion events across Google Ads, GA4, GTM, and Meta Pixel.
+ * Set NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO to a dedicated Google Ads Purchase conversion
+ * label (e.g. "AW-11477720476/XXXX") so Smart Bidding separates cash purchases from lead clicks.
  */
 export const fireRazorpayPurchaseConversion = (params: {
   orderId: string;
@@ -260,6 +262,8 @@ export const fireRazorpayPurchaseConversion = (params: {
 }) => {
   if (typeof window === 'undefined') return;
 
+  const purchaseSendTo = process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO || '';
+
   (window as any).dataLayer = (window as any).dataLayer || [];
   if (typeof (window as any).gtag !== 'function') {
     (window as any).gtag = function () {
@@ -267,15 +271,19 @@ export const fireRazorpayPurchaseConversion = (params: {
     };
   }
 
-  try {
-    (window as any).gtag('event', 'conversion', {
-      send_to: 'AW-11477720476/9J3rCNmWrIsZEJy7gOEq',
-      value: params.value,
-      currency: 'INR',
-      transaction_id: params.paymentId,
-    });
-  } catch (err) {
-    console.error('Failed to dispatch Google Ads purchase conversion:', err);
+  // Only fire Google Ads conversion event when a dedicated Purchase send_to label is configured,
+  // avoiding double-counting against the checkout_init / WhatsApp lead label (9J3rCNmWrIsZEJy7gOEq).
+  if (purchaseSendTo) {
+    try {
+      (window as any).gtag('event', 'conversion', {
+        send_to: purchaseSendTo,
+        value: params.value,
+        currency: 'INR',
+        transaction_id: params.paymentId,
+      });
+    } catch (err) {
+      console.error('Failed to dispatch Google Ads purchase conversion:', err);
+    }
   }
 
   try {
@@ -299,6 +307,7 @@ export const fireRazorpayPurchaseConversion = (params: {
 
   (window as any).dataLayer.push({
     event: 'vo_purchase_complete',
+    purchase_conversion_send_to: purchaseSendTo || undefined,
     order_id: params.orderId,
     payment_id: params.paymentId,
     value: params.value,

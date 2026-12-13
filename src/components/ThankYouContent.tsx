@@ -39,6 +39,7 @@ export default function ThankYouContent() {
   const [coiDoc, setCoiDoc] = useState<File | null>(null);
   const [kycSubmitting, setKycSubmitting] = useState(false);
   const [kycSubmitted, setKycSubmitted] = useState(false);
+  const [balancePaymentUrl, setBalancePaymentUrl] = useState('');
   const [kycError, setKycError] = useState('');
 
   const kycWhatsappMsg = encodeURIComponent(
@@ -60,6 +61,8 @@ export default function ThankYouContent() {
       formData.append('panNumber', panNumber.trim().toUpperCase());
       formData.append('gstin', gstinParam);
       formData.append('phone', kycPhone.trim());
+      formData.append('paymentType', paymentType);
+      formData.append('balanceInr', balance);
       if (panDoc) formData.append('panDoc', panDoc);
       if (aadhaarDoc) formData.append('aadhaarDoc', aadhaarDoc);
       if (coiDoc) formData.append('coiDoc', coiDoc);
@@ -74,6 +77,9 @@ export default function ThankYouContent() {
         setKycError(data.error || 'Could not submit KYC. Please share via WhatsApp below.');
       } else {
         setKycSubmitted(true);
+        if (data.balancePaymentUrl) {
+          setBalancePaymentUrl(data.balancePaymentUrl);
+        }
       }
     } catch {
       setKycError('Network error submitting KYC. Please tap Fast-Track KYC on WhatsApp below.');
@@ -152,12 +158,25 @@ export default function ThankYouContent() {
               {/* Express Inline Post-Payment KYC Submission */}
               <div className="w-full max-w-lg bg-white text-navy rounded-2xl p-6 text-left shadow-xl mb-8">
                 {kycSubmitted ? (
-                  <div className="text-center py-4">
-                    <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
-                    <h3 className="text-xl font-black text-navy mb-1">Express KYC Submitted!</h3>
+                  <div className="text-center py-4 space-y-3">
+                    <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+                    <h3 className="text-xl font-black text-navy">Express KYC Submitted!</h3>
                     <p className="text-sm text-gray-600">
                       Your details for <strong>{legalEntityName}</strong> are now in our compliance drafting queue. Our manager will share your draft Rent Agreement &amp; NOC within 24–48 hours.
                     </p>
+                    {balancePaymentUrl && isBookingHold && Number(balance) > 0 && (
+                      <div className="pt-2">
+                        <a
+                          href={balancePaymentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-light text-navy font-black px-5 py-3 rounded-xl text-sm shadow-md transition-colors"
+                        >
+                          Ready to Finalize? Pay Remaining ₹{Number(balance).toLocaleString('en-IN')} Now
+                          <ArrowRight className="w-4 h-4" />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <>

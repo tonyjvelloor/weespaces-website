@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: '/services/virtual-office', destination: '/virtual-office', permanent: true },
       // --- Comparison consolidate redirects ---
       { source: '/virtual-office/vs-physical-office', destination: '/compare/virtual-office-vs-physical-office', permanent: true },
+      // --- Legacy campaign slug cleanup ---
+      { source: '/landing/vo-offer-8999', destination: '/landing/virtual-office-offer', permanent: true },
     ];
 
     // Build programmatic redirects for legacy flat URLs

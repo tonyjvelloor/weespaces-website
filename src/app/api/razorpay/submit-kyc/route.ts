@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
+import { createRazorpayPaymentLink, dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB per document to stay safely inside serverless payload limits
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
@@ -21,6 +21,8 @@ export async function POST(request: Request) {
     const panNumber = String(formData.get('panNumber') || '').trim().toUpperCase();
     const gstin = String(formData.get('gstin') || '').trim().toUpperCase();
     const phone = String(formData.get('phone') || '').trim();
+    const paymentType = String(formData.get('paymentType') || 'full').trim();
+    const balanceInr = Number(formData.get('balanceInr') || 0);
 
     if (!legalEntityName || !signatoryName) {
       return NextResponse.json(
@@ -62,6 +64,25 @@ export async function POST(request: Request) {
       }
     }
 
+    // If this order used the ₹1,999 Priority Hold deposit, generate an instant balance Payment Link
+    let balancePaymentUrl: string | null = null;
+    if (paymentType === 'booking_hold' && Number.isFinite(balanceInr) && balanceInr > 0) {
+      const link = await createRazorpayPaymentLink({
+        amountInPaise: Math.round(balanceInr * 100),
+        description: `Balance Settlement: WeeSpaces ${city} Virtual Office (${legalEntityName})`,
+        customerName: signatoryName,
+        customerPhone: phone,
+        referenceId: `bal_${orderId || Date.now()}`,
+        notes: {
+          order_id: orderId,
+          city,
+          legal_entity: legalEntityName,
+          settlement_type: 'booking_hold_balance',
+        },
+      });
+      balancePaymentUrl = link?.shortUrl || null;
+    }
+
     // Always sync structured KYC metadata to Sheets & Growth OS CRM
     await dispatchLeadAndOrderAlerts({
       name: signatoryName,
@@ -71,7 +92,9 @@ export async function POST(request: Request) {
       source: `POST-PAYMENT KYC SUBMITTED (${city})`,
       requirement: `KYC READY — PAN: ${panNumber || 'Pending'} | Files: ${uploadedDocLabels.join(', ') || 'Metadata Only'}`,
       location: city,
-      budget: `Order ${orderId || 'Confirmed'}`,
+      budget: balancePaymentUrl
+        ? `Order ${orderId || 'Hold'} (Balance Link Ready: ${balancePaymentUrl})`
+        : `Order ${orderId || 'Confirmed'}`,
       timeline: 'Ready for Agreement & NOC Drafting',
       orderId,
       paymentId,
@@ -103,6 +126,11 @@ export async function POST(request: Request) {
             <p><strong>Order ID:</strong> ${orderId || 'N/A'}</p>
             <p><strong>Payment ID:</strong> ${paymentId || 'N/A'}</p>
             <p><strong>Attached Documents:</strong> ${uploadedDocLabels.join(', ') || 'None uploaded inline'}</p>
+            ${
+              balancePaymentUrl
+                ? `<p><strong>Remaining Balance Link (₹${balanceInr.toLocaleString('en-IN')}):</strong> <a href="${balancePaymentUrl}">${balancePaymentUrl}</a></p>`
+                : ''
+            }
           `,
           ...(attachments.length > 0 ? { attachments } : {}),
         }),
@@ -112,6 +140,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       uploadedCount: attachments.length,
+      balancePaymentUrl,
     });
   } catch (err) {
     console.error('[KYC Submit] Error:', err);
