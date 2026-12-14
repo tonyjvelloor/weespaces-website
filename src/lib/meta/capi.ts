@@ -84,7 +84,7 @@ export async function sendMetaCapiEvent(params: MetaCapiParams): Promise<{ sent:
   }
 
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || DEFAULT_META_PIXEL_ID;
-  const testEventCode = process.env.META_CAPI_TEST_EVENT_CODE;
+  const testEventCode = process.env.META_CAPI_TEST_EVENT_CODE || process.env.META_TEST_EVENT_CODE;
 
   const payload: Record<string, any> = {
     data: [
