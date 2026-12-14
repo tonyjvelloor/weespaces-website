@@ -1,8 +1,89 @@
 import { NextResponse } from 'next/server';
 
 export async function GET() {
-  // Mock data representing the 4 KPI sections: Acquisition, Engagement, Sales, Business
+  const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+  let razorpayOps: {
+    mode: 'LIVE' | 'PENDING_KEYS' | 'ERROR';
+    paidCount: number;
+    paidRevenueInr: number;
+    unpaidCount: number;
+    recentOrders: Array<{
+      id: string;
+      amountInr: number;
+      status: string;
+      customerName: string;
+      phone: string;
+      city: string;
+      paymentOption: string;
+      createdAt: string;
+    }>;
+  } = {
+    mode: 'PENDING_KEYS',
+    paidCount: 0,
+    paidRevenueInr: 0,
+    unpaidCount: 0,
+    recentOrders: [],
+  };
+
+  if (keyId && keySecret) {
+    try {
+      const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+      const ordersRes = await fetch('https://api.razorpay.com/v1/orders?count=20', {
+        headers: { Authorization: `Basic ${authHeader}` },
+        signal: AbortSignal.timeout(4500),
+      });
+
+      if (ordersRes.ok) {
+        const ordersData = await ordersRes.json();
+        const items: any[] = Array.isArray(ordersData?.items) ? ordersData.items : [];
+
+        let paidCount = 0;
+        let paidRevenueInr = 0;
+        let unpaidCount = 0;
+
+        const recentOrders = items.map((o) => {
+          const amountInr = Math.round(Number(o.amount || 0) / 100);
+          const isPaid = o.status === 'paid';
+          if (isPaid) {
+            paidCount += 1;
+            paidRevenueInr += amountInr;
+          } else {
+            unpaidCount += 1;
+          }
+
+          const notes = o.notes || {};
+          return {
+            id: o.id,
+            amountInr,
+            status: o.status || 'created',
+            customerName: notes.customer_name || o.receipt || 'Customer',
+            phone: notes.phone || '',
+            city: notes.city || 'Virtual Office',
+            paymentOption: notes.payment_option || 'full',
+            createdAt: o.created_at ? new Date(o.created_at * 1000).toISOString() : '',
+          };
+        });
+
+        razorpayOps = {
+          mode: 'LIVE',
+          paidCount,
+          paidRevenueInr,
+          unpaidCount,
+          recentOrders,
+        };
+      } else {
+        razorpayOps.mode = 'ERROR';
+      }
+    } catch {
+      razorpayOps.mode = 'ERROR';
+    }
+  }
+
+  // Baseline analytics + live Razorpay operational metrics
   const dashboardData = {
+    razorpayOps,
     aiReadiness: {
       llmCrawlerHits: 1240,
       llmHitsGrowth: '+215%',

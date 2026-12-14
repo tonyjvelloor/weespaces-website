@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BarChart3, Users, Target, Activity, MapPin, Building2, TrendingUp, DollarSign, Bot, Sparkles } from 'lucide-react';
+import { BarChart3, Users, Target, Activity, MapPin, Building2, TrendingUp, Bot, Sparkles, CreditCard, MessageCircle } from 'lucide-react';
 
 export default function RevenueDashboard() {
   const [data, setData] = useState<any>(null);
@@ -33,7 +33,10 @@ export default function RevenueDashboard() {
                 <h1 className="text-4xl font-black text-navy mb-2">Revenue & Authority OS</h1>
                 <p className="text-gray-500 font-medium">Real-time Marketing, Sales, and Operational metrics.</p>
              </div>
-             <div className="flex items-center gap-4">
+             <div className="flex flex-wrap items-center gap-3">
+                <a href="/admin/quick-pay" className="px-4 py-2 bg-accent text-navy rounded-lg font-black text-sm shadow-sm hover:bg-accent-light flex items-center gap-2">
+                   <CreditCard className="w-4 h-4" /> Quick-Pay Link
+                </a>
                 <a href="/admin/link-engine" className="px-4 py-2 bg-navy text-white rounded-lg font-bold text-sm shadow-sm hover:bg-navy/90 flex items-center gap-2">
                    <Sparkles className="w-4 h-4" /> Link Engine
                 </a>
@@ -42,6 +45,93 @@ export default function RevenueDashboard() {
                 </div>
              </div>
           </header>
+
+          {/* LIVE RAZORPAY CHECKOUT & RECOVERY */}
+          <section className="mb-12">
+             <div className="flex items-center justify-between gap-4 mb-6">
+                <div className="flex items-center gap-3">
+                   <CreditCard className="w-6 h-6 text-accent" />
+                   <h2 className="text-2xl font-bold text-navy">Razorpay Live Checkout &amp; Drop-Off Recovery</h2>
+                </div>
+                <span className={`px-3 py-1 rounded-full text-xs font-black uppercase ${
+                   data.razorpayOps?.mode === 'LIVE'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                }`}>
+                   {data.razorpayOps?.mode === 'LIVE' ? 'Live Razorpay Feed' : 'Awaiting Razorpay Keys'}
+                </span>
+             </div>
+
+             {data.razorpayOps?.mode === 'LIVE' ? (
+                <div className="space-y-6">
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <KpiCard label="Recent Paid Orders" value={data.razorpayOps.paidCount} highlight />
+                      <KpiCard label="Recent Collected" value={`₹${Number(data.razorpayOps.paidRevenueInr || 0).toLocaleString('en-IN')}`} />
+                      <KpiCard label="Unpaid Checkouts (Follow Up)" value={data.razorpayOps.unpaidCount} />
+                   </div>
+                   {data.razorpayOps.recentOrders?.length > 0 && (
+                      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+                         <table className="w-full text-left text-sm">
+                            <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+                               <tr>
+                                  <th className="p-4">Customer</th>
+                                  <th className="p-4">Hub</th>
+                                  <th className="p-4">Amount</th>
+                                  <th className="p-4">Status</th>
+                                  <th className="p-4">Action</th>
+                               </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                               {data.razorpayOps.recentOrders.slice(0, 10).map((ord: any) => (
+                                  <tr key={ord.id}>
+                                     <td className="p-4 font-bold text-navy">
+                                        {ord.customerName}
+                                        {ord.phone && <div className="text-xs font-normal text-gray-500">{ord.phone}</div>}
+                                     </td>
+                                     <td className="p-4 text-gray-700">{ord.city}</td>
+                                     <td className="p-4 font-black text-navy">₹{Number(ord.amountInr).toLocaleString('en-IN')}</td>
+                                     <td className="p-4">
+                                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase ${
+                                           ord.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                                        }`}>
+                                           {ord.status}
+                                        </span>
+                                     </td>
+                                     <td className="p-4">
+                                        {ord.status !== 'paid' && ord.phone ? (
+                                           <a
+                                              href={`https://wa.me/${ord.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${ord.customerName}, we noticed your WeeSpaces ${ord.city} Virtual Office checkout wasn't completed. Would you like help completing it or a sample NOC draft?`)}`}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline"
+                                           >
+                                              <MessageCircle className="w-3.5 h-3.5" /> Follow Up
+                                           </a>
+                                        ) : (
+                                           <span className="text-xs text-gray-400 font-mono">{ord.id}</span>
+                                        )}
+                                     </td>
+                                  </tr>
+                               ))}
+                            </tbody>
+                         </table>
+                      </div>
+                   )}
+                </div>
+             ) : (
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                   <div>
+                      <h3 className="font-bold text-amber-900">Razorpay Keys Pending</h3>
+                      <p className="text-sm text-amber-800 mt-1">
+                         Once <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> are added in your environment, live paid orders and unpaid checkout drop-offs will appear here automatically.
+                      </p>
+                   </div>
+                   <a href="/admin/quick-pay" className="px-4 py-2.5 bg-navy text-white rounded-xl font-bold text-xs shrink-0 text-center">
+                      Open Quick-Pay Tool
+                   </a>
+                </div>
+             )}
+          </section>
 
           {/* ACQUISITION */}
           <section className="mb-12">

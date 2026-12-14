@@ -103,6 +103,15 @@ export default async function sitemap({ id }: { id: string | Promise<string> }):
       priority: 0.9,
     });
 
+    if (matchingService.slug === 'virtual-office') {
+      routes.push({
+        url: `${BASE_URL}/virtual-office/ecommerce-apob`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly',
+        priority: 0.85,
+      });
+    }
+
     Object.values(cities).forEach((city) => {
       // City-level Service Page
       routes.push({

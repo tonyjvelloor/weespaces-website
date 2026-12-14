@@ -43,6 +43,7 @@ export async function POST(request: Request) {
     const email = String(body.email || '').trim();
     const cityInput = String(body.city || 'kochi').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
+    const planTermInput = String(body.planTerm || '1yr').trim();
     const purpose = String(body.purpose || 'GST Registration (New / Amendment)').trim();
 
     if (!name) {
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid 15-character GSTIN format.' }, { status: 400 });
     }
 
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput);
     const { plan, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
     const normalizedPhone = `+91${cleanDigits}`;
 

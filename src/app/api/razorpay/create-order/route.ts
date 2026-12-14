@@ -15,6 +15,7 @@ export async function POST(request: Request) {
     const cityInput = String(body.city || 'kochi').trim();
     const purpose = String(body.purpose || 'GST Registration').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
+    const planTermInput = String(body.planTerm || '1yr').trim();
     const source = String(body.source || 'Virtual Office Razorpay Checkout').trim();
     const metaEventId = String(body.metaEventId || '').trim();
     const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
@@ -38,8 +39,8 @@ export async function POST(request: Request) {
     }
 
     // Always resolve authoritative server-side pricing
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
-    const { plan, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput);
+    const { plan, planTerm, termTotalInr, termBaseInr, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
 
     // Prepare lead capture promise so it runs immediately and in parallel with Razorpay order creation
     const leadCapturePromise = dispatchLeadAndOrderAlerts(
@@ -50,12 +51,12 @@ export async function POST(request: Request) {
         phone: normalizedPhone,
         email,
         source: `${source} (${paymentOption === 'booking_hold' ? 'Booking Hold Init' : 'Full Checkout Init'})`,
-        requirement: `Virtual Office — ${purpose}`,
-        location: plan.name,
+        requirement: `Virtual Office (${planTerm}) — ${purpose}`,
+        location: effectiveHubLabel,
         budget:
           paymentOption === 'booking_hold'
-            ? `₹${payableInr.toLocaleString('en-IN')} Priority Hold (Annual ₹${plan.totalPriceInr.toLocaleString('en-IN')})`
-            : `₹${plan.basePriceInr.toLocaleString('en-IN')} + GST (Total ₹${plan.totalPriceInr.toLocaleString('en-IN')})`,
+            ? `₹${payableInr.toLocaleString('en-IN')} Priority Hold (Plan ₹${termTotalInr.toLocaleString('en-IN')})`
+            : `₹${termBaseInr.toLocaleString('en-IN')} + GST (Total ₹${termTotalInr.toLocaleString('en-IN')})`,
         timeline: 'Checkout Initiated — Ready to Buy',
         status: 'CHECKOUT_INITIATED',
         paymentOption,
@@ -144,10 +145,11 @@ export async function POST(request: Request) {
             city: plan.name,
             state: plan.state,
             purpose,
+            plan_term: planTerm,
             payment_option: paymentOption,
             payable_inr: String(payableInr),
             balance_due_inr: String(balanceRemainingInr),
-            total_plan_inr: String(plan.totalPriceInr),
+            total_plan_inr: String(termTotalInr),
           },
         }),
       }),

@@ -95,6 +95,22 @@ export async function dispatchLeadAndOrderAlerts(
     );
   }
 
+  // 4. Optional WhatsApp Business API Automation Webhook (WATI / Interakt / Gallabox / n8n)
+  const waWebhookUrl = process.env.WHATSAPP_AUTOMATION_WEBHOOK_URL;
+  if (waWebhookUrl) {
+    tasks.push(
+      fetch(waWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(4000),
+        body: JSON.stringify({
+          ...lead,
+          timestamp: new Date().toISOString(),
+        }),
+      }).catch((err) => console.error('[WhatsApp Automation] Webhook push failed:', err))
+    );
+  }
+
   await Promise.allSettled(tasks);
 }
 

@@ -92,11 +92,19 @@ export function getVirtualOfficePlan(cityInput?: string | null): VirtualOfficeCi
 }
 
 export type PaymentOption = 'full' | 'booking_hold';
+export type PlanTerm = '1yr' | '2yr' | 'bundle_kerala_cbe';
 
 export const BOOKING_HOLD_AMOUNT_INR = 1999;
 
 export function normalizePaymentOption(input?: string | null): PaymentOption {
   return (input || '').trim().toLowerCase() === 'booking_hold' ? 'booking_hold' : 'full';
+}
+
+export function normalizePlanTerm(input?: string | null): PlanTerm {
+  const val = (input || '').trim().toLowerCase();
+  if (val === '2yr') return '2yr';
+  if (val === 'bundle_kerala_cbe') return 'bundle_kerala_cbe';
+  return '1yr';
 }
 
 export function isValidGSTIN(gstin: string): boolean {
@@ -107,29 +115,65 @@ export function isValidGSTIN(gstin: string): boolean {
 
 export function calculateCheckoutQuote(
   cityInput?: string | null,
-  paymentOptionInput?: string | null
+  paymentOptionInput?: string | null,
+  planTermInput?: string | null
 ) {
   const plan = getVirtualOfficePlan(cityInput);
   const paymentOption = normalizePaymentOption(paymentOptionInput);
+  const planTerm = normalizePlanTerm(planTermInput);
+
+  let termBaseInr = plan.basePriceInr;
+  let savingsInr = 0;
+  let termLabel = '1-Year Annual Plan';
+  let effectiveHubLabel = plan.regionLabel;
+
+  if (planTerm === '2yr') {
+    const isCoimbatore = plan.slug === 'coimbatore';
+    savingsInr = isCoimbatore ? 4000 : 2000;
+    termBaseInr = plan.basePriceInr * 2 - savingsInr;
+    termLabel = `2-Year Multi-Year Plan (Save ${formatINR(savingsInr)})`;
+  } else if (planTerm === 'bundle_kerala_cbe') {
+    savingsInr = 2500;
+    termBaseInr = 10500 + 24000 - savingsInr; // 32000
+    termLabel = `Kerala (${plan.slug === 'coimbatore' ? 'Kochi' : plan.name}) + Coimbatore Dual-State Bundle`;
+    effectiveHubLabel = `${plan.slug === 'coimbatore' ? 'Kochi' : plan.name} (KL) + Coimbatore (TN)`;
+  }
+
+  const termGstInr = Math.round(termBaseInr * 0.18);
+  const termTotalInr = termBaseInr + termGstInr;
 
   if (paymentOption === 'booking_hold') {
     return {
       plan,
+      planTerm,
+      termBaseInr,
+      termGstInr,
+      termTotalInr,
+      savingsInr,
+      termLabel,
+      effectiveHubLabel,
       paymentOption,
       payableInr: BOOKING_HOLD_AMOUNT_INR,
       amountInPaise: BOOKING_HOLD_AMOUNT_INR * 100,
-      balanceRemainingInr: Math.max(0, plan.totalPriceInr - BOOKING_HOLD_AMOUNT_INR),
-      label: 'Priority Address Hold (Refundable Deposit)',
+      balanceRemainingInr: Math.max(0, termTotalInr - BOOKING_HOLD_AMOUNT_INR),
+      label: `Priority Address Hold (${termLabel})`,
     };
   }
 
   return {
     plan,
+    planTerm,
+    termBaseInr,
+    termGstInr,
+    termTotalInr,
+    savingsInr,
+    termLabel,
+    effectiveHubLabel,
     paymentOption,
-    payableInr: plan.totalPriceInr,
-    amountInPaise: plan.amountInPaise,
+    payableInr: termTotalInr,
+    amountInPaise: termTotalInr * 100,
     balanceRemainingInr: 0,
-    label: 'Full Annual Plan (incl. 18% GST)',
+    label: `${termLabel} (incl. 18% GST)`,
   };
 }
 

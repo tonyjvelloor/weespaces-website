@@ -20,6 +20,7 @@ import {
 import {
   BOOKING_HOLD_AMOUNT_INR,
   PaymentOption,
+  PlanTerm,
   VIRTUAL_OFFICE_PLANS,
   VO_PURPOSES,
   calculateCheckoutQuote,
@@ -38,6 +39,7 @@ import {
 interface VirtualOfficeCheckoutWidgetProps {
   defaultCity?: string;
   defaultPurpose?: string;
+  defaultPlanTerm?: PlanTerm;
   source?: string;
   compact?: boolean;
 }
@@ -75,6 +77,7 @@ function loadRazorpaySdk(): Promise<boolean> {
 export default function VirtualOfficeCheckoutWidget({
   defaultCity = 'kochi',
   defaultPurpose = VO_PURPOSES[0],
+  defaultPlanTerm = '1yr',
   source = 'Virtual Office Page',
   compact = false,
 }: VirtualOfficeCheckoutWidgetProps) {
@@ -82,6 +85,7 @@ export default function VirtualOfficeCheckoutWidget({
   const initialPlan = getVirtualOfficePlan(defaultCity);
 
   const [selectedCity, setSelectedCity] = useState<string>(initialPlan.slug);
+  const [planTerm, setPlanTerm] = useState<PlanTerm>(defaultPlanTerm);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>('full');
   const [purpose, setPurpose] = useState<string>(defaultPurpose);
   const [name, setName] = useState('');
@@ -116,7 +120,7 @@ export default function VirtualOfficeCheckoutWidget({
     return () => window.removeEventListener('weespaces:selectVoCity', handleCityEvent);
   }, []);
 
-  const quote = calculateCheckoutQuote(selectedCity, paymentOption);
+  const quote = calculateCheckoutQuote(selectedCity, paymentOption, planTerm);
   const activePlan = quote.plan;
 
   const getAttribution = () => {
@@ -176,6 +180,7 @@ export default function VirtualOfficeCheckoutWidget({
           phone: normalizedPhone,
           email: email.trim(),
           city: activePlan.slug,
+          planTerm,
           paymentOption,
           purpose,
           source,
@@ -228,8 +233,8 @@ export default function VirtualOfficeCheckoutWidget({
         name: 'WeeSpaces Virtual Office',
         description:
           paymentOption === 'booking_hold'
-            ? `${activePlan.name} Priority Address Hold (Refundable Deposit) — ${purpose}`
-            : `${activePlan.name} Annual Plan (incl. 18% GST) — ${purpose}`,
+            ? `${quote.effectiveHubLabel} Priority Address Hold (Refundable Deposit) — ${purpose}`
+            : `${quote.effectiveHubLabel} · ${quote.termLabel} (incl. 18% GST) — ${purpose}`,
         order_id: data.orderId,
         prefill: {
           name: name.trim(),
@@ -273,6 +278,7 @@ export default function VirtualOfficeCheckoutWidget({
                 phone: normalizedPhone,
                 email: email.trim(),
                 city: activePlan.slug,
+                planTerm,
                 paymentOption,
                 purpose,
                 metaEventId: purchaseEventId,
@@ -297,7 +303,7 @@ export default function VirtualOfficeCheckoutWidget({
                 paid: 'true',
                 order_id: response.razorpay_order_id,
                 payment_id: response.razorpay_payment_id,
-                city: activePlan.name,
+                city: quote.effectiveHubLabel,
                 amount: String(quote.payableInr),
                 payment_type: paymentOption,
                 balance: String(quote.balanceRemainingInr),
@@ -490,6 +496,38 @@ export default function VirtualOfficeCheckoutWidget({
         })}
       </div>
 
+      {/* Plan Duration / Multi-State Bundle Selector */}
+      <div className="grid grid-cols-3 gap-1.5 mb-3">
+        {[
+          { id: '1yr', label: '1 Year', badge: 'Standard' },
+          {
+            id: '2yr',
+            label: '2 Years',
+            badge: `Save ${activePlan.slug === 'coimbatore' ? '₹4K' : '₹2K'}`,
+          },
+          { id: 'bundle_kerala_cbe', label: 'KL + CBE', badge: 'Save ₹2.5K' },
+        ].map((t) => {
+          const active = planTerm === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setPlanTerm(t.id as PlanTerm)}
+              className={`py-1.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                active
+                  ? 'bg-amber-50 border-accent text-navy shadow-xs'
+                  : 'bg-white border-slate-200 text-gray-600 hover:border-navy/30'
+              }`}
+            >
+              <div className="text-[11px] font-black leading-tight">{t.label}</div>
+              <div className={`text-[9px] font-bold ${active ? 'text-emerald-700' : 'text-gray-400'}`}>
+                {t.badge}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Live Payment Mode & Price Breakdown */}
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-4 space-y-3">
         <div className="grid grid-cols-2 gap-2">
@@ -503,12 +541,18 @@ export default function VirtualOfficeCheckoutWidget({
             }`}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-black text-navy">Pay Full Year</span>
+              <span className="text-[11px] font-black text-navy">
+                {planTerm === 'bundle_kerala_cbe'
+                  ? 'Pay Bundle'
+                  : planTerm === '2yr'
+                  ? 'Pay 2 Years'
+                  : 'Pay Full Year'}
+              </span>
               <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
                 Fastest
               </span>
             </div>
-            <div className="text-sm font-black text-navy mt-0.5">{formatINR(activePlan.totalPriceInr)}</div>
+            <div className="text-sm font-black text-navy mt-0.5">{formatINR(quote.termTotalInr)}</div>
             <div className="text-[10px] text-gray-500">Incl. 18% GST · Zero due</div>
           </button>
 
@@ -534,17 +578,23 @@ export default function VirtualOfficeCheckoutWidget({
 
         <div className="flex items-center justify-between gap-3 pt-1 border-t border-slate-200/80">
           <div>
-            <div className="text-xs font-bold text-navy">{activePlan.regionLabel}</div>
+            <div className="text-xs font-bold text-navy">{quote.effectiveHubLabel}</div>
             <div className="text-[11px] text-gray-500">
               {paymentOption === 'booking_hold'
                 ? `Balance ${formatINR(quote.balanceRemainingInr)} payable after sample & KYC check`
-                : `Base ${formatINR(activePlan.basePriceInr)} + 18% GST (${formatINR(activePlan.gstAmountInr)})`}
+                : `Base ${formatINR(quote.termBaseInr)} + 18% GST (${formatINR(quote.termGstInr)})`}
             </div>
           </div>
           <div className="text-right shrink-0">
             <div className="text-xl font-black text-navy">{formatINR(quote.payableInr)}</div>
             <div className="text-[10px] font-bold text-emerald-700 uppercase">
-              {paymentOption === 'booking_hold' ? 'Booking Hold' : 'All-Incl. Annual'}
+              {paymentOption === 'booking_hold'
+                ? 'Booking Hold'
+                : planTerm === 'bundle_kerala_cbe'
+                ? 'Dual-State Pack'
+                : planTerm === '2yr'
+                ? '2-Yr All-Incl.'
+                : 'All-Incl. Annual'}
             </div>
           </div>
         </div>

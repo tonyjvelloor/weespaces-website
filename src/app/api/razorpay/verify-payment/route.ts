@@ -39,12 +39,13 @@ export async function POST(request: Request) {
     const cityInput = String(body.city || 'kochi').trim();
     const purpose = String(body.purpose || 'GST Registration').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
+    const planTermInput = String(body.planTerm || '1yr').trim();
     const metaEventId = String(body.metaEventId || `purchase_${paymentId}`).trim();
     const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
     const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
 
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
-    const { plan, paymentOption, payableInr, balanceRemainingInr } = quote;
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput);
+    const { plan, planTerm, termBaseInr, effectiveHubLabel, paymentOption, payableInr, balanceRemainingInr } = quote;
 
     // Notify CRM, Google Sheets, Admin & Customer
     await Promise.allSettled([
@@ -55,13 +56,13 @@ export async function POST(request: Request) {
           gstin,
           phone,
           email,
-          source: `RAZORPAY PAID (${paymentOption === 'booking_hold' ? 'HOLD DEPOSIT' : 'FULL ANNUAL'}) — ${plan.name}`,
-          requirement: `PAID: Virtual Office — ${purpose}`,
-          location: plan.name,
+          source: `RAZORPAY PAID (${paymentOption === 'booking_hold' ? 'HOLD DEPOSIT' : planTerm.toUpperCase()}) — ${effectiveHubLabel}`,
+          requirement: `PAID: Virtual Office (${planTerm}) — ${purpose}`,
+          location: effectiveHubLabel,
           budget:
             paymentOption === 'booking_hold'
               ? `PAID ₹${payableInr.toLocaleString('en-IN')} Hold (Balance ₹${balanceRemainingInr.toLocaleString('en-IN')})`
-              : `PAID ₹${payableInr.toLocaleString('en-IN')} (Base ₹${plan.basePriceInr.toLocaleString('en-IN')} + 18% GST)`,
+              : `PAID ₹${payableInr.toLocaleString('en-IN')} (Base ₹${termBaseInr.toLocaleString('en-IN')} + 18% GST)`,
           timeline: 'Immediate — Issue Docs in 48 Hrs',
           orderId,
           paymentId,

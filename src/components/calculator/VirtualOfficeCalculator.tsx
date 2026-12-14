@@ -211,10 +211,10 @@ export default function VirtualOfficeCalculator() {
                </div>
             </div>
             <Link 
-              href={`/virtual-office/${selectedCity.slug}`}
+              href={`/virtual-office/${selectedCity.slug}#lead-form`}
               className="bg-green-600 text-white px-6 py-4 rounded-xl font-bold hover:bg-green-700 transition-colors flex items-center justify-center gap-2 shadow-lg shrink-0"
             >
-              Get Virtual Office <ArrowRight className="w-4 h-4" />
+              Lock {selectedCity.name} (₹1,999 Hold) <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
