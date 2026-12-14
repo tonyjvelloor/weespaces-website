@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useCustomerJourney } from '@/hooks/useCustomerJourney';
 import { CheckCircle2, ArrowRight, ShieldCheck, Mail } from 'lucide-react';
-import Link from 'next/link';
+import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
+import { fireGoogleAdsConversion } from '@/lib/tracking';
 
 export default function GSTChecker() {
   const { updateJourney, logEvent } = useCustomerJourney();
@@ -63,25 +64,34 @@ export default function GSTChecker() {
       city: formData.city
     });
 
-    // Send to Lead Router API
+    // Send to Lead Capture API (triggers CRM sync + instant buyer checklist email)
     try {
-      await fetch('/api/leads', {
+      await fetch('/api/capture-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          session_id: 'gst_checker',
-          serviceInterest: 'Virtual Office (GST)',
-          preferredCity: formData.city,
-          industry: formData.businessType,
-          source: 'GST Checker Tool'
+          location: formData.city || 'Kochi',
+          requirement: `Virtual Office GST (${formData.businessType || 'General'})`,
+          budget: formData.city === 'Coimbatore' ? '₹24,000/yr + GST' : '₹10,500/yr + GST',
+          source: 'GST Checker Tool',
+          leadMagnet: 'gst_checklist',
+          checklist: getChecklist(),
         })
       });
-      setStep(6); // Success screen
+
+      fireGoogleAdsConversion({
+        eventLabel: `GST Checker Completed - ${formData.city || 'Kochi'}`,
+        source: 'gst_checker_tool',
+        city: formData.city || 'Kochi',
+      });
+
+      setStep(6); // Success + instant checkout screen
     } catch (error) {
       console.error(error);
+      setStep(6);
     } finally {
       setIsSubmitting(false);
     }
@@ -190,17 +200,26 @@ export default function GSTChecker() {
          );
       case 6:
         return (
-          <div className="text-center py-12 animate-in fade-in zoom-in-95">
-             <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle2 className="w-12 h-12 text-green-600" />
-             </div>
-             <h2 className="text-3xl font-black text-navy mb-4">Checklist Sent!</h2>
-             <p className="text-gray-600 text-lg mb-8 max-w-lg mx-auto">
-                Check your inbox at <strong>{formData.email}</strong>. One of our compliance experts will call you shortly to help generate your NOC and Rental Agreement.
-             </p>
-             <Link href="/" className="inline-flex items-center gap-2 text-accent font-bold bg-navy px-6 py-3 rounded-full hover:bg-navy/90 transition-colors">
-               Return Home <ArrowRight className="w-4 h-4" />
-             </Link>
+          <div className="space-y-6 animate-in fade-in zoom-in-95">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-9 h-9 text-green-600" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-navy mb-2">
+                Your {formData.city || 'Kochi'} Checklist Is Ready!
+              </h2>
+              <p className="text-gray-600 text-sm sm:text-base max-w-xl mx-auto">
+                We&apos;ve sent your personalized checklist to <strong>{formData.email}</strong>. Ready to get your Notarized Rent Agreement, Owner NOC &amp; Electricity Bill in 48 hours? Lock your address below right now:
+              </p>
+            </div>
+
+            <div className="max-w-xl mx-auto">
+              <VirtualOfficeCheckoutWidget
+                defaultCity={(formData.city || 'kochi').toLowerCase()}
+                source="GST Checker Tool — Direct Checkout"
+                compact
+              />
+            </div>
           </div>
         );
       default:

@@ -28,13 +28,14 @@ export async function dispatchLeadAndOrderAlerts(
 ) {
   const tasks: Promise<any>[] = [];
 
-  // 1. Google Sheets CRM Webhook
+  // 1. Google Sheets CRM Webhook (bounded timeout so slow Apps Script never stalls checkout)
   const sheetsWebhook = process.env.GOOGLE_SHEET_WEBHOOK_URL || DEFAULT_SHEETS_WEBHOOK;
   if (sheetsWebhook) {
     tasks.push(
       fetch(sheetsWebhook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(4500),
         body: JSON.stringify({
           name: lead.name,
           companyName: lead.gstin ? `${lead.companyName || 'Individual'} (GSTIN: ${lead.gstin})` : lead.companyName || '',

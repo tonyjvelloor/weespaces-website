@@ -163,6 +163,57 @@ export async function POST(request: Request) {
       );
     }
 
+    // C. Send Personalized GST Readiness Checklist Email (from /gst-checker)
+    if (resendApiKey && body.leadMagnet === 'gst_checklist' && body.email) {
+      const checklistItems: string[] = Array.isArray(body.checklist) ? body.checklist : [];
+      const cityLabel = String(body.location || 'Kochi');
+      const isCoimbatore = cityLabel.toLowerCase().includes('coimbatore');
+      const priceText = isCoimbatore ? '₹24,000/year + GST' : '₹10,500/year + GST';
+      const citySlug = isCoimbatore
+        ? 'coimbatore'
+        : cityLabel.toLowerCase().includes('trivandrum')
+        ? 'trivandrum'
+        : cityLabel.toLowerCase().includes('calicut')
+        ? 'calicut'
+        : 'kochi';
+
+      promises.push(
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: 'WeeSpaces Compliance <hello@weespaces.in>',
+            to: body.email,
+            subject: `Your ${cityLabel} GST Virtual Office Document Checklist — WeeSpaces`,
+            html: `
+              <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
+                <div style="background: #0a192f; color: #ffffff; padding: 24px; border-radius: 12px 12px 0 0;">
+                  <h2 style="margin: 0; color: #f29c1f;">Your ${cityLabel} GST Compliance Checklist</h2>
+                  <p style="margin: 6px 0 0; opacity: 0.85;">WeeSpaces Virtual Office (${priceText}) · Docs issued in 48 hours</p>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px;">
+                  <p>Hi <strong>${name}</strong>,</p>
+                  <p>Here is the exact checklist of documents required for your GST registration in <strong>${cityLabel}</strong>:</p>
+                  <ul style="padding-left: 20px;">
+                    ${checklistItems.map((item) => `<li style="margin: 6px 0;">${item}</li>`).join('')}
+                  </ul>
+                  <p style="margin: 24px 0;">
+                    <a href="https://www.weespaces.in/virtual-office/${citySlug}#lead-form" style="background: #f29c1f; color: #0a192f; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; display: inline-block;">
+                      Lock ${cityLabel} Address (₹1,999 Hold or Full Plan)
+                    </a>
+                  </p>
+                  <p style="font-size: 13px; color: #475569;">Need sample NOC &amp; Rent Agreement drafts for your CA? Reply to this email or WhatsApp us at <a href="https://wa.me/919207189111">+91 92071 89111</a>.</p>
+                </div>
+              </div>
+            `
+          })
+        }).catch(err => console.error("Failed to send GST checklist email:", err))
+      );
+    }
+
     // 3. Try forwarding to Growth OS
     const coworkingOsUrl = process.env.COWORKING_OS_URL;
     const apiKey = process.env.COWORKING_OS_API_KEY;

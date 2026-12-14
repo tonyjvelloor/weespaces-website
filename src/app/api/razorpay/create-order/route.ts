@@ -38,8 +38,8 @@ export async function POST(request: Request) {
     const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
     const { plan, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
 
-    // Step 1: Capture the lead IMMEDIATELY before calling Razorpay so zero high-intent buyers are lost
-    await dispatchLeadAndOrderAlerts(
+    // Prepare lead capture promise so it runs immediately and in parallel with Razorpay order creation
+    const leadCapturePromise = dispatchLeadAndOrderAlerts(
       {
         name,
         companyName,
@@ -82,6 +82,7 @@ export async function POST(request: Request) {
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
     if (!keyId || !keySecret) {
+      await leadCapturePromise;
       console.warn('[Razorpay Create Order] RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not configured.');
       return NextResponse.json(
         {
@@ -94,37 +95,40 @@ export async function POST(request: Request) {
       );
     }
 
-    // Step 3: Create Razorpay Order via official REST API
+    // Step 3: Create Razorpay Order in parallel with lead capture to minimize modal open latency
     const prefix = paymentOption === 'booking_hold' ? 'vohold' : 'vofull';
     const receipt = `${prefix}_${plan.slug}_${Date.now()}`.slice(0, 40);
     const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
-    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${authHeader}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        amount: amountInPaise,
-        currency: 'INR',
-        receipt,
-        notes: {
-          customer_name: name,
-          company_name: companyName || 'N/A',
-          gstin: gstin || 'N/A',
-          phone: normalizedPhone,
-          email: email || 'N/A',
-          city: plan.name,
-          state: plan.state,
-          purpose,
-          payment_option: paymentOption,
-          payable_inr: String(payableInr),
-          balance_due_inr: String(balanceRemainingInr),
-          total_plan_inr: String(plan.totalPriceInr),
+    const [, rzpRes] = await Promise.all([
+      leadCapturePromise,
+      fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${authHeader}`,
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          amount: amountInPaise,
+          currency: 'INR',
+          receipt,
+          notes: {
+            customer_name: name,
+            company_name: companyName || 'N/A',
+            gstin: gstin || 'N/A',
+            phone: normalizedPhone,
+            email: email || 'N/A',
+            city: plan.name,
+            state: plan.state,
+            purpose,
+            payment_option: paymentOption,
+            payable_inr: String(payableInr),
+            balance_due_inr: String(balanceRemainingInr),
+            total_plan_inr: String(plan.totalPriceInr),
+          },
+        }),
       }),
-    });
+    ]);
 
     const rzpData = await rzpRes.json();
 

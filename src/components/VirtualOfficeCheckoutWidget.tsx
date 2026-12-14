@@ -10,6 +10,7 @@ import {
   FileText,
   Lock,
   PhoneCall,
+  Share2,
   ShieldCheck,
   Sparkles,
   MessageCircle,
@@ -531,9 +532,8 @@ export default function VirtualOfficeCheckoutWidget({
         </div>
       </div>
 
-      {/* Preview Redacted Compliance Pack Link */}
-      <div className="flex items-center justify-between gap-2 mb-4 px-1">
-        <span className="text-[11px] text-gray-500 font-medium">Unsure what docs look like?</span>
+      {/* Preview Sample Docs & Share With CA Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
         <button
           type="button"
           onClick={() => setShowSampleModal(true)}
@@ -541,6 +541,16 @@ export default function VirtualOfficeCheckoutWidget({
         >
           <Eye className="w-3.5 h-3.5" /> Preview Sample NOC &amp; Agreement
         </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(
+            `Hi, please review this WeeSpaces Virtual Office option for our ${purpose}:\n• Hub: ${activePlan.regionLabel} (${activePlan.hubSubtitle})\n• Price: ${formatINR(activePlan.basePriceInr)}/year + 18% GST (${formatINR(activePlan.totalPriceInr)} total — 18% ITC claimable)\n• Includes: Notarized Rent Agreement, Owner NOC, Commercial Electricity Bill & Physical GST Verification Support (48-hr turnaround)\n• Details: https://www.weespaces.in/virtual-office/${activePlan.slug}`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 hover:text-emerald-900 underline underline-offset-2"
+        >
+          <Share2 className="w-3.5 h-3.5" /> Share With My CA
+        </a>
       </div>
 
       <form onSubmit={handlePayOnline} className="space-y-3.5">
@@ -690,12 +700,17 @@ export default function VirtualOfficeCheckoutWidget({
             : 'Not ready to pay yet? Request a Free 15-Min Compliance Callback'}
         </button>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-[10px] text-gray-500 font-semibold">
-          <span className="flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Secured by Razorpay (UPI / Cards / Netbanking)
+        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>
+            <strong>100% GST Verification Guarantee:</strong> Compliant commercial address &amp; docs or full address-fee refund.
           </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-[10px] text-gray-500 font-semibold">
+          <span>Secured by Razorpay (UPI / Cards / Netbanking)</span>
           <span>•</span>
-          <span>100% GST Verification Guarantee</span>
+          <span>48-Hr Document Turnaround</span>
         </div>
       </form>
 
