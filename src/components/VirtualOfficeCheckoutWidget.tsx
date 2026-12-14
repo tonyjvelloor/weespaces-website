@@ -29,7 +29,9 @@ import {
 } from '@/lib/razorpay/config';
 import {
   fireGoogleAdsConversion,
+  fireMetaInitiateCheckout,
   fireRazorpayPurchaseConversion,
+  getMetaBrowserIds,
   track,
 } from '@/lib/tracking';
 
@@ -152,6 +154,16 @@ export default function VirtualOfficeCheckoutWidget({
     try {
       const normalizedPhone = `+91${phone.replace(/\D/g, '').slice(-10)}`;
       const attribution = getAttribution();
+      const metaBrowserIds = getMetaBrowserIds();
+      const checkoutEventId = `ic_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+      // Fire browser InitiateCheckout with matching eventID for CAPI deduplication
+      fireMetaInitiateCheckout({
+        eventId: checkoutEventId,
+        value: quote.payableInr,
+        city: activePlan.name,
+        purpose,
+      });
 
       // 1. Capture lead + create Razorpay order on server
       const res = await fetch('/api/razorpay/create-order', {
@@ -167,6 +179,8 @@ export default function VirtualOfficeCheckoutWidget({
           paymentOption,
           purpose,
           source,
+          metaEventId: checkoutEventId,
+          metaBrowserIds,
           attribution,
         }),
       });
@@ -247,6 +261,7 @@ export default function VirtualOfficeCheckoutWidget({
           razorpay_signature: string;
         }) => {
           try {
+            const purchaseEventId = `purchase_${response.razorpay_payment_id}`;
             const verifyRes = await fetch('/api/razorpay/verify-payment', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -260,6 +275,8 @@ export default function VirtualOfficeCheckoutWidget({
                 city: activePlan.slug,
                 paymentOption,
                 purpose,
+                metaEventId: purchaseEventId,
+                metaBrowserIds,
                 attribution,
               }),
             });
@@ -273,6 +290,7 @@ export default function VirtualOfficeCheckoutWidget({
                 value: quote.payableInr,
                 city: activePlan.name,
                 purpose,
+                metaEventId: purchaseEventId,
               });
 
               const params = new URLSearchParams({

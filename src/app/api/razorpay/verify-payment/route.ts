@@ -5,6 +5,7 @@ import {
   sendCustomerPaymentReceipt,
   verifyRazorpayPaymentSignature,
 } from '@/lib/razorpay/server';
+import { sendMetaCapiEvent } from '@/lib/meta/capi';
 
 export async function POST(request: Request) {
   try {
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
     const cityInput = String(body.city || 'kochi').trim();
     const purpose = String(body.purpose || 'GST Registration').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
+    const metaEventId = String(body.metaEventId || `purchase_${paymentId}`).trim();
+    const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
     const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
 
     const quote = calculateCheckoutQuote(cityInput, paymentOptionInput);
@@ -102,6 +105,27 @@ export async function POST(request: Request) {
         paymentOption,
         orderId,
         paymentId,
+      }),
+      sendMetaCapiEvent({
+        eventName: 'Purchase',
+        eventId: metaEventId,
+        eventSourceUrl: metaBrowserIds.eventSourceUrl,
+        userData: {
+          email,
+          phone,
+          firstName: name,
+          clientIp: request.headers.get('x-forwarded-for') || undefined,
+          userAgent: request.headers.get('user-agent') || undefined,
+          fbp: metaBrowserIds.fbp,
+          fbc: metaBrowserIds.fbc,
+        },
+        customData: {
+          value: payableInr,
+          currency: 'INR',
+          contentName: `Virtual Office ${plan.name}`,
+          contentCategory: purpose,
+          orderId,
+        },
       }),
     ]);
 

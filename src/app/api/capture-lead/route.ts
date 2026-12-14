@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sendMetaCapiEvent } from '@/lib/meta/capi';
 
 // Simple in-memory rate limiter for serverless environment
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
@@ -232,6 +233,29 @@ export async function POST(request: Request) {
     } else {
       console.log("Skipping Growth OS: Missing COWORKING_OS_URL or API KEY");
     }
+
+    // 4. Forward Lead event to Meta Conversions API (if META_CAPI_ACCESS_TOKEN is configured)
+    const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
+    promises.push(
+      sendMetaCapiEvent({
+        eventName: 'Lead',
+        eventId: body.metaEventId || undefined,
+        eventSourceUrl: metaBrowserIds.eventSourceUrl || body.pageUrl,
+        userData: {
+          email,
+          phone,
+          firstName: name,
+          clientIp: ip,
+          userAgent: request.headers.get('user-agent') || undefined,
+          fbp: metaBrowserIds.fbp,
+          fbc: metaBrowserIds.fbc,
+        },
+        customData: {
+          contentName: body.requirement || 'Workspace Enquiry',
+          contentCategory: body.location || 'Kerala',
+        },
+      })
+    );
 
     // Wait for all external requests to complete before returning response
     await Promise.allSettled(promises);

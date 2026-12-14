@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { calculateCheckoutQuote, isValidGSTIN } from '@/lib/razorpay/config';
 import { dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
+import { sendMetaCapiEvent } from '@/lib/meta/capi';
 
 export async function POST(request: Request) {
   try {
@@ -15,6 +16,8 @@ export async function POST(request: Request) {
     const purpose = String(body.purpose || 'GST Registration').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const source = String(body.source || 'Virtual Office Razorpay Checkout').trim();
+    const metaEventId = String(body.metaEventId || '').trim();
+    const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
     const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
 
     if (!name) {
@@ -100,8 +103,28 @@ export async function POST(request: Request) {
     const receipt = `${prefix}_${plan.slug}_${Date.now()}`.slice(0, 40);
     const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
-    const [, rzpRes] = await Promise.all([
+    const [, , rzpRes] = await Promise.all([
       leadCapturePromise,
+      sendMetaCapiEvent({
+        eventName: 'InitiateCheckout',
+        eventId: metaEventId || undefined,
+        eventSourceUrl: metaBrowserIds.eventSourceUrl,
+        userData: {
+          email,
+          phone: normalizedPhone,
+          firstName: name,
+          clientIp: request.headers.get('x-forwarded-for') || undefined,
+          userAgent: request.headers.get('user-agent') || undefined,
+          fbp: metaBrowserIds.fbp,
+          fbc: metaBrowserIds.fbc,
+        },
+        customData: {
+          value: payableInr,
+          currency: 'INR',
+          contentName: `Virtual Office ${plan.name}`,
+          contentCategory: purpose,
+        },
+      }),
       fetch('https://api.razorpay.com/v1/orders', {
         method: 'POST',
         headers: {

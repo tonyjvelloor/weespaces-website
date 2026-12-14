@@ -248,6 +248,54 @@ export const fireGoogleAdsConversion = (options: ConversionOptions = {}) => {
   }
 };
 
+export const getMetaBrowserIds = (): { fbp?: string; fbc?: string; eventSourceUrl?: string } => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return {};
+  const cookies = document.cookie.split(';').reduce<Record<string, string>>((acc, item) => {
+    const [k, ...v] = item.trim().split('=');
+    if (k && v.length > 0) acc[k] = decodeURIComponent(v.join('='));
+    return acc;
+  }, {});
+
+  let fbc = cookies._fbc;
+  if (!fbc && window.location.search) {
+    const fbclid = new URLSearchParams(window.location.search).get('fbclid');
+    if (fbclid) {
+      fbc = `fb.1.${Date.now()}.${fbclid}`;
+    }
+  }
+
+  return {
+    fbp: cookies._fbp || undefined,
+    fbc: fbc || undefined,
+    eventSourceUrl: window.location.href,
+  };
+};
+
+export const fireMetaInitiateCheckout = (params: {
+  eventId: string;
+  value: number;
+  city: string;
+  purpose?: string;
+}) => {
+  if (typeof window === 'undefined') return;
+  if (typeof (window as any).fbq === 'function') {
+    try {
+      (window as any).fbq(
+        'track',
+        'InitiateCheckout',
+        {
+          value: params.value,
+          currency: 'INR',
+          content_name: `Virtual Office ${params.city}`,
+          content_category: params.purpose || 'GST / MCA Registration',
+          content_type: 'product',
+        },
+        { eventID: params.eventId }
+      );
+    } catch {}
+  }
+};
+
 /**
  * Fires verified Razorpay purchase conversion events across Google Ads, GA4, GTM, and Meta Pixel.
  * Set NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO to a dedicated Google Ads Purchase conversion
@@ -259,6 +307,7 @@ export const fireRazorpayPurchaseConversion = (params: {
   value: number;
   city: string;
   purpose?: string;
+  metaEventId?: string;
 }) => {
   if (typeof window === 'undefined') return;
 
@@ -318,12 +367,17 @@ export const fireRazorpayPurchaseConversion = (params: {
 
   if (typeof (window as any).fbq === 'function') {
     try {
-      (window as any).fbq('track', 'Purchase', {
-        value: params.value,
-        currency: 'INR',
-        content_name: `Virtual Office ${params.city}`,
-        content_type: 'product',
-      });
+      (window as any).fbq(
+        'track',
+        'Purchase',
+        {
+          value: params.value,
+          currency: 'INR',
+          content_name: `Virtual Office ${params.city}`,
+          content_type: 'product',
+        },
+        { eventID: params.metaEventId || `purchase_${params.paymentId}` }
+      );
     } catch {}
   }
 };
