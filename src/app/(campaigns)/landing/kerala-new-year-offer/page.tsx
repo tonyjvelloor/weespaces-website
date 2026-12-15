@@ -6,6 +6,7 @@ import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidge
 import TrustLayer from '@/components/ui/TrustLayer';
 import VOExitIntentPopup from '@/components/VOExitIntentPopup';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
+import EvergreenOfferTimer from '@/components/EvergreenOfferTimer';
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
 import VoHowItWorks from '@/components/ui/VoHowItWorks';
 import SEOFAQ from '@/components/SEOFAQ';
@@ -53,14 +54,14 @@ export default function KeralaNewYearOfferPage() {
       <VOExitIntentPopup />
       <StickyMobileCTA priceText="₹8,999" />
 
-      {/* TOP URGENCY BAR */}
+      {/* TOP EVERGREEN URGENCY BAR */}
       <div className="bg-gradient-to-r from-amber-500 via-accent to-amber-400 text-navy py-2.5 px-4 text-center text-xs sm:text-sm font-black tracking-wide">
-        <span className="inline-flex items-center justify-center gap-1.5 flex-wrap">
+        <span className="inline-flex items-center justify-center gap-2 flex-wrap">
           <Flame className="w-4 h-4 shrink-0" />
-          NOW OR NEVER — YEAR-END &amp; NEW YEAR UPGRADE SALE (KERALA ONLY):
+          <span>PRIORITY RATE LOCK (KERALA ONLY):</span>
           <span className="line-through opacity-70 font-bold">₹10,500</span>
           <span className="bg-navy text-white px-2 py-0.5 rounded-md">₹8,999/yr + GST</span>
-          <span>· SAVE ₹1,501 + GST</span>
+          <EvergreenOfferTimer variant="bar" />
         </span>
       </div>
 
@@ -95,21 +96,23 @@ export default function KeralaNewYearOfferPage() {
                 Upgrade
               </h1>
 
-              {/* Discounted Price Callout */}
-              <div className="inline-flex flex-wrap items-baseline gap-3 bg-white/10 border border-accent/40 rounded-2xl px-5 py-3.5 mb-6">
-                <span className="text-lg sm:text-xl text-white/50 line-through font-bold">₹10,500/yr</span>
-                <span className="text-3xl sm:text-4xl font-black text-accent">₹8,999/year</span>
-                <span className="text-base sm:text-lg font-bold text-white/80">+ GST</span>
-                <span className="bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-full uppercase">
-                  Just ₹750/mo · Save ₹1,501
-                </span>
+              {/* Discounted Price Callout + Evergreen Timer */}
+              <div className="flex flex-col items-start gap-3 mb-6">
+                <EvergreenOfferTimer variant="card" />
+                <div className="inline-flex flex-wrap items-baseline gap-3 bg-white/10 border border-accent/40 rounded-2xl px-5 py-3.5">
+                  <span className="text-lg sm:text-xl text-white/50 line-through font-bold">₹10,500/yr</span>
+                  <span className="text-3xl sm:text-4xl font-black text-accent">₹8,999/year</span>
+                  <span className="text-base sm:text-lg font-bold text-white/80">+ GST</span>
+                  <span className="bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-full uppercase">
+                    Just ₹750/mo · Save ₹1,501
+                  </span>
+                </div>
               </div>
 
               <p className="text-lg md:text-xl text-gray-300 mb-7 font-light leading-relaxed max-w-2xl">
-                Lock a GST &amp; MCA-ready commercial address in{' '}
-                <strong className="text-white">Kochi, Trivandrum, or Calicut</strong> before regular{' '}
-                <span className="line-through text-gray-400">₹10,500</span> rates resume. Receive your{' '}
-                <strong className="text-white">Owner NOC, Notarized Rent Agreement &amp; Utility Bill in 48 hours</strong>.
+                <strong className="text-white">Lock the ₹8,999/yr + GST Kerala rate today</strong> before pricing resets to{' '}
+                <span className="line-through text-gray-400">₹10,500</span>. Pay in full or reserve with a{' '}
+                <strong className="text-accent">₹1,999 Priority Price-Lock Token</strong> (100% credited to your annual fee; non-refundable on buyer cancellation).
               </p>
 
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8 max-w-2xl backdrop-blur-sm">
@@ -121,8 +124,8 @@ export default function KeralaNewYearOfferPage() {
                     'Notarized Rent Agreement, Property NOC & Commercial Electricity Bill',
                     'Valid for GST Registration, Pvt Ltd / LLP Incorporation & Amazon APoB',
                     'Company Nameboard at Entrance + On-Site Verification Officer Support',
-                    'Zero Security Deposit · Lock Today for ₹1,999 Refundable Hold',
-                    '100% GST Verification Guarantee or Full Address-Fee Refund',
+                    '₹1,999 Price-Lock Token (100% Adjusted in Fee · Non-Refundable)',
+                    '100% GST Compliance Assurance with Free Doc Revision Support',
                   ].map((feature, i) => (
                     <li key={i} className="flex items-start text-sm sm:text-base">
                       <CheckCircle2 className="w-5 h-5 text-emerald-400 mr-3 flex-shrink-0 mt-0.5" />

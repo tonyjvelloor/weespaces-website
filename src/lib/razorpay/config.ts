@@ -171,7 +171,7 @@ export function calculateCheckoutQuote(
       payableInr: BOOKING_HOLD_AMOUNT_INR,
       amountInPaise: BOOKING_HOLD_AMOUNT_INR * 100,
       balanceRemainingInr: Math.max(0, termTotalInr - BOOKING_HOLD_AMOUNT_INR),
-      label: `Priority Address Hold (${termLabel})`,
+      label: `Priority Price-Lock Token (${termLabel})`,
     };
   }
 

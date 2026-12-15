@@ -245,7 +245,7 @@ export default function VirtualOfficeCheckoutWidget({
         name: 'WeeSpaces Virtual Office',
         description:
           paymentOption === 'booking_hold'
-            ? `${quote.effectiveHubLabel} Priority Address Hold (Refundable Deposit) — ${purpose}`
+            ? `${quote.effectiveHubLabel} Priority Price-Lock Token (Credited 100% to Plan) — ${purpose}`
             : `${quote.effectiveHubLabel} · ${quote.termLabel} (incl. 18% GST) — ${purpose}`,
         order_id: data.orderId,
         prefill: {
@@ -589,13 +589,13 @@ export default function VirtualOfficeCheckoutWidget({
             }`}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-black text-navy">Lock Address</span>
+              <span className="text-[11px] font-black text-navy">Lock Price Now</span>
               <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                Low Risk
+                100% Adjusted
               </span>
             </div>
             <div className="text-sm font-black text-navy mt-0.5">{formatINR(BOOKING_HOLD_AMOUNT_INR)}</div>
-            <div className="text-[10px] text-gray-500">Refundable hold deposit</div>
+            <div className="text-[10px] text-gray-500">Price-lock token · Non-refundable</div>
           </button>
         </div>
 
@@ -604,7 +604,7 @@ export default function VirtualOfficeCheckoutWidget({
             <div className="text-xs font-bold text-navy">{quote.effectiveHubLabel}</div>
             <div className="text-[11px] text-gray-500">
               {paymentOption === 'booking_hold'
-                ? `Balance ${formatINR(quote.balanceRemainingInr)} payable after sample & KYC check`
+                ? `Credited 100% to plan · Balance ${formatINR(quote.balanceRemainingInr)} due after KYC`
                 : `Base ${formatINR(quote.termBaseInr)} + 18% GST (${formatINR(quote.termGstInr)})`}
             </div>
           </div>
@@ -612,7 +612,7 @@ export default function VirtualOfficeCheckoutWidget({
             <div className="text-xl font-black text-navy">{formatINR(quote.payableInr)}</div>
             <div className="text-[10px] font-bold text-emerald-700 uppercase">
               {paymentOption === 'booking_hold'
-                ? 'Booking Hold'
+                ? 'Price-Lock Token'
                 : planTerm === 'bundle_kerala_cbe'
                 ? 'Dual-State Pack'
                 : planTerm === '2yr'
@@ -771,7 +771,7 @@ export default function VirtualOfficeCheckoutWidget({
             <>
               <Lock className="w-4 h-4" />{' '}
               {paymentOption === 'booking_hold'
-                ? `Lock ${activePlan.name} Address (${formatINR(quote.payableInr)} Hold)`
+                ? `Lock ${activePlan.name} Rate (${formatINR(quote.payableInr)} Token)`
                 : `Pay ${formatINR(quote.payableInr)} Online & Get Docs`}{' '}
               <ArrowRight className="w-4 h-4" />
             </>
@@ -794,7 +794,9 @@ export default function VirtualOfficeCheckoutWidget({
         <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>
-            <strong>100% GST Verification Guarantee:</strong> Compliant commercial address &amp; docs or full address-fee refund.
+            <strong>100% GST Compliance Assurance:</strong> {paymentOption === 'booking_hold'
+              ? '₹1,999 token is credited 100% toward your plan (non-refundable on cancellation) & includes free doc revision if queried.'
+              : 'Compliant commercial address, NOC & Rent Agreement with free compliance revision support.'}
           </span>
         </div>
 

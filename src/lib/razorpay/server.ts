@@ -156,7 +156,9 @@ export async function sendCustomerPaymentReceipt(params: {
             <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 12px 12px;">
               <p>Hi <strong>${params.name}</strong>,</p>
               <p>We have received your ${
-                isBookingHold ? 'refundable Priority Address Hold deposit' : 'annual subscription payment'
+                isBookingHold
+                  ? '₹1,999 Priority Price-Lock Token (100% adjusted into your plan · non-refundable on buyer cancellation)'
+                  : 'annual subscription payment'
               } for your <strong>${params.cityName} Virtual Office</strong> (${params.purpose}).</p>
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
                 <p style="margin: 4px 0;"><strong>Payment ID:</strong> ${params.paymentId}</p>
