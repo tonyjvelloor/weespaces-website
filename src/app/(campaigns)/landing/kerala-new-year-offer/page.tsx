@@ -16,20 +16,20 @@ import ScrollReveal from '@/components/ui/ScrollReveal';
 import MouseGlowCard from '@/components/ui/MouseGlowCard';
 
 export const metadata: Metadata = {
-  title: 'Now or Never: Kerala Virtual Office ₹8,999/Year + GST | Year-End & New Year Upgrade Sale | WeeSpaces',
+  title: 'Expand Into Kerala — Virtual Office ₹8,999/Yr + GST | Pan-India Expansion Offer | WeeSpaces',
   description:
-    'Limited Now-or-Never Year-End & New Year Upgrade Sale — Kerala Virtual Office at ₹8,999/year + GST (Regular ₹10,500). Valid for Kochi, Trivandrum & Calicut. NOC & Rent Agreement in 48 hours.',
+    'Expanding your business into Kerala from anywhere in India? Get a GST, MCA & Amazon APoB-ready Virtual Office in Kochi, Trivandrum or Calicut at ₹8,999/yr + GST (Reg. ₹10,500). 100% remote onboarding in 48 hrs.',
   robots: 'noindex, nofollow',
 };
 
 export default function KeralaNewYearOfferPage() {
   const targetAudiences = [
-    { title: 'Startups & Tech Companies', icon: 'rocket_launch' },
-    { title: 'Amazon / Flipkart Sellers', icon: 'shopping_cart' },
-    { title: 'Freelancers & Consultants', icon: 'laptop_mac' },
-    { title: 'Pvt Ltd & LLP Founders', icon: 'domain' },
-    { title: 'Remote-First Teams', icon: 'groups' },
-    { title: 'Chartered Accountants', icon: 'account_balance' },
+    { title: 'Pan-India Brands Expanding to Kerala', icon: 'rocket_launch' },
+    { title: 'Amazon / Flipkart APoB Sellers', icon: 'shopping_cart' },
+    { title: 'Remote Founders & Consultants', icon: 'laptop_mac' },
+    { title: 'Pvt Ltd, LLP & Branch Registrations', icon: 'domain' },
+    { title: 'D2C & Logistics Teams', icon: 'groups' },
+    { title: 'Chartered Accountants & Tax Advisors', icon: 'account_balance' },
   ];
 
   return (
@@ -41,7 +41,7 @@ export default function KeralaNewYearOfferPage() {
       <div className="bg-gradient-to-r from-amber-500 via-accent to-amber-400 text-navy py-2.5 px-4 text-center text-xs sm:text-sm font-black tracking-wide">
         <span className="inline-flex items-center justify-center gap-2 flex-wrap">
           <Flame className="w-4 h-4 shrink-0" />
-          <span>PRIORITY RATE LOCK (KERALA ONLY):</span>
+          <span>PAN-INDIA EXPANSION RATE LOCK · KERALA HUBS:</span>
           <span className="line-through opacity-70 font-bold">₹10,500</span>
           <span className="bg-navy text-white px-2 py-0.5 rounded-md">₹8,999/yr + GST</span>
           <EvergreenOfferTimer variant="bar" />
@@ -59,7 +59,7 @@ export default function KeralaNewYearOfferPage() {
             <div className="lg:col-span-7 text-white pt-2">
               <div className="flex flex-wrap items-center gap-3 mb-5">
                 <span className="inline-flex items-center gap-1.5 bg-red-500/20 border border-red-400/40 text-red-200 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-                  <Flame className="w-3.5 h-3.5 text-red-400" /> Now or Never Offer · Kerala Only
+                  <Flame className="w-3.5 h-3.5 text-red-400" /> Pan-India → Kerala Expansion Offer
                 </span>
                 <div className="flex items-center text-accent text-xs sm:text-sm">
                   <Star className="w-4 h-4 fill-current" />
@@ -72,11 +72,10 @@ export default function KeralaNewYearOfferPage() {
               </div>
 
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.08] tracking-tight mb-5">
-                Year-End &amp; New Year{' '}
+                Expand Into Kerala With a{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent-light">
-                  Kerala Virtual Office
-                </span>{' '}
-                Upgrade
+                  GST Business Address
+                </span>
               </h1>
 
               {/* Discounted Price Callout + Evergreen Timer */}
@@ -93,9 +92,7 @@ export default function KeralaNewYearOfferPage() {
               </div>
 
               <p className="text-lg md:text-xl text-gray-300 mb-7 font-light leading-relaxed max-w-2xl">
-                <strong className="text-white">Lock the ₹8,999/yr + GST Kerala rate today</strong> before pricing resets to{' '}
-                <span className="line-through text-gray-400">₹10,500</span>. Pay in full or reserve with a{' '}
-                <strong className="text-accent">₹1,999 Priority Price-Lock Token</strong> (100% credited to your annual fee; non-refundable on buyer cancellation).
+                Operating anywhere in India and expanding into Kerala? <strong className="text-white">Lock ₹8,999/yr + GST today</strong> for Kochi, Trivandrum, or Calicut — <strong className="text-white">100% remote onboarding with zero visit required</strong>. Reserve now with a <strong className="text-accent">₹1,999 Priority Price-Lock Token</strong> (100% credited to your plan; non-refundable on cancellation).
               </p>
 
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8 max-w-2xl backdrop-blur-sm">
@@ -120,7 +117,7 @@ export default function KeralaNewYearOfferPage() {
 
               <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-300 font-medium">
                 <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-accent" /> Kerala Hubs Only (Kochi · TVM · Calicut)
+                  <ShieldCheck className="w-4 h-4 text-accent" /> 100% Remote Setup From Anywhere in India
                 </div>
                 <div className="w-1.5 h-1.5 rounded-full bg-gray-600" />
                 <div className="flex items-center gap-1.5">
@@ -284,7 +281,7 @@ export default function KeralaNewYearOfferPage() {
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Built for Growing Kerala Businesses</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-3">Built for Pan-India Businesses Expanding Into Kerala</h2>
               <p className="text-white/60 max-w-2xl mx-auto">
                 Lock the ₹8,999/yr + GST Now-or-Never rate before pricing returns to ₹10,500/yr + GST.
               </p>
