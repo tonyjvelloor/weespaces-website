@@ -19,8 +19,10 @@ import {
 } from 'lucide-react';
 import {
   BOOKING_HOLD_AMOUNT_INR,
+  KERALA_NY_8999_BASE_INR,
   PaymentOption,
   PlanTerm,
+  PromoCode,
   VIRTUAL_OFFICE_PLANS,
   VO_PURPOSES,
   calculateCheckoutQuote,
@@ -40,6 +42,9 @@ interface VirtualOfficeCheckoutWidgetProps {
   defaultCity?: string;
   defaultPurpose?: string;
   defaultPlanTerm?: PlanTerm;
+  promoCode?: PromoCode;
+  keralaOnly?: boolean;
+  offerBannerText?: string;
   source?: string;
   compact?: boolean;
 }
@@ -78,6 +83,9 @@ export default function VirtualOfficeCheckoutWidget({
   defaultCity = 'kochi',
   defaultPurpose = VO_PURPOSES[0],
   defaultPlanTerm = '1yr',
+  promoCode,
+  keralaOnly = false,
+  offerBannerText,
   source = 'Virtual Office Page',
   compact = false,
 }: VirtualOfficeCheckoutWidgetProps) {
@@ -120,8 +128,11 @@ export default function VirtualOfficeCheckoutWidget({
     return () => window.removeEventListener('weespaces:selectVoCity', handleCityEvent);
   }, []);
 
-  const quote = calculateCheckoutQuote(selectedCity, paymentOption, planTerm);
+  const quote = calculateCheckoutQuote(selectedCity, paymentOption, planTerm, promoCode);
   const activePlan = quote.plan;
+  const displayedPlans = Object.values(VIRTUAL_OFFICE_PLANS).filter((p) =>
+    keralaOnly ? p.state === 'Kerala' : true
+  );
 
   const getAttribution = () => {
     if (typeof window === 'undefined') return {};
@@ -181,6 +192,7 @@ export default function VirtualOfficeCheckoutWidget({
           email: email.trim(),
           city: activePlan.slug,
           planTerm,
+          promoCode: quote.promoCode || '',
           paymentOption,
           purpose,
           source,
@@ -279,6 +291,7 @@ export default function VirtualOfficeCheckoutWidget({
                 email: email.trim(),
                 city: activePlan.slug,
                 planTerm,
+                promoCode: quote.promoCode || '',
                 paymentOption,
                 purpose,
                 metaEventId: purchaseEventId,
@@ -462,7 +475,8 @@ export default function VirtualOfficeCheckoutWidget({
       {/* Header */}
       <div className="mb-5">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 text-navy text-[11px] font-black uppercase tracking-wider mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-accent" /> Instant Online Booking or Callback
+          <Sparkles className="w-3.5 h-3.5 text-accent" />{' '}
+          {offerBannerText || 'Instant Online Booking or Callback'}
         </div>
         <h3 className="text-xl sm:text-2xl font-black leading-tight">
           Book Your {activePlan.name} Virtual Office
@@ -473,9 +487,13 @@ export default function VirtualOfficeCheckoutWidget({
       </div>
 
       {/* City Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-        {Object.values(VIRTUAL_OFFICE_PLANS).map((plan) => {
+      <div className={`grid gap-2 mb-4 ${keralaOnly ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
+        {displayedPlans.map((plan) => {
           const isSelected = selectedCity === plan.slug;
+          const displayBase =
+            promoCode === 'KERALA_NY_8999' && plan.state === 'Kerala'
+              ? KERALA_NY_8999_BASE_INR
+              : plan.basePriceInr;
           return (
             <button
               key={plan.slug}
@@ -489,44 +507,49 @@ export default function VirtualOfficeCheckoutWidget({
             >
               <div className="text-xs font-black leading-tight">{plan.name}</div>
               <div className={`text-[10px] font-bold mt-0.5 ${isSelected ? 'text-accent' : 'text-slate-500'}`}>
-                {formatINR(plan.basePriceInr)}/yr
+                {promoCode === 'KERALA_NY_8999' && plan.state === 'Kerala' && (
+                  <span className="line-through opacity-60 mr-1">{formatINR(plan.basePriceInr)}</span>
+                )}
+                {formatINR(displayBase)}/yr
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Plan Duration / Multi-State Bundle Selector */}
-      <div className="grid grid-cols-3 gap-1.5 mb-3">
-        {[
-          { id: '1yr', label: '1 Year', badge: 'Standard' },
-          {
-            id: '2yr',
-            label: '2 Years',
-            badge: `Save ${activePlan.slug === 'coimbatore' ? '₹4K' : '₹2K'}`,
-          },
-          { id: 'bundle_kerala_cbe', label: 'KL + CBE', badge: 'Save ₹2.5K' },
-        ].map((t) => {
-          const active = planTerm === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setPlanTerm(t.id as PlanTerm)}
-              className={`py-1.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
-                active
-                  ? 'bg-amber-50 border-accent text-navy shadow-xs'
-                  : 'bg-white border-slate-200 text-gray-600 hover:border-navy/30'
-              }`}
-            >
-              <div className="text-[11px] font-black leading-tight">{t.label}</div>
-              <div className={`text-[9px] font-bold ${active ? 'text-emerald-700' : 'text-gray-400'}`}>
-                {t.badge}
-              </div>
-            </button>
-          );
-        })}
-      </div>
+      {/* Plan Duration / Multi-State Bundle Selector (hidden on dedicated Kerala-only 8999 promo) */}
+      {!keralaOnly && (
+        <div className="grid grid-cols-3 gap-1.5 mb-3">
+          {[
+            { id: '1yr', label: '1 Year', badge: 'Standard' },
+            {
+              id: '2yr',
+              label: '2 Years',
+              badge: `Save ${activePlan.slug === 'coimbatore' ? '₹4K' : '₹2K'}`,
+            },
+            { id: 'bundle_kerala_cbe', label: 'KL + CBE', badge: 'Save ₹2.5K' },
+          ].map((t) => {
+            const active = planTerm === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setPlanTerm(t.id as PlanTerm)}
+                className={`py-1.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                  active
+                    ? 'bg-amber-50 border-accent text-navy shadow-xs'
+                    : 'bg-white border-slate-200 text-gray-600 hover:border-navy/30'
+                }`}
+              >
+                <div className="text-[11px] font-black leading-tight">{t.label}</div>
+                <div className={`text-[9px] font-bold ${active ? 'text-emerald-700' : 'text-gray-400'}`}>
+                  {t.badge}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Live Payment Mode & Price Breakdown */}
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-4 space-y-3">

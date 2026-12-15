@@ -16,6 +16,7 @@ export async function POST(request: Request) {
     const purpose = String(body.purpose || 'GST Registration').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const planTermInput = String(body.planTerm || '1yr').trim();
+    const promoCodeInput = String(body.promoCode || '').trim();
     const source = String(body.source || 'Virtual Office Razorpay Checkout').trim();
     const metaEventId = String(body.metaEventId || '').trim();
     const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
@@ -39,8 +40,8 @@ export async function POST(request: Request) {
     }
 
     // Always resolve authoritative server-side pricing
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput);
-    const { plan, planTerm, termTotalInr, termBaseInr, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput);
+    const { plan, planTerm, promoCode, termTotalInr, termBaseInr, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
 
     // Prepare lead capture promise so it runs immediately and in parallel with Razorpay order creation
     const leadCapturePromise = dispatchLeadAndOrderAlerts(
@@ -146,6 +147,7 @@ export async function POST(request: Request) {
             state: plan.state,
             purpose,
             plan_term: planTerm,
+            promo_code: promoCode || 'NONE',
             payment_option: paymentOption,
             payable_inr: String(payableInr),
             balance_due_inr: String(balanceRemainingInr),

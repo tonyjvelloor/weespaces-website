@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, Phone, MessageCircle } from 'lucide-react';
 
-export default function StickyMobileCTA() {
+export default function StickyMobileCTA({ priceText = '₹10,500' }: { priceText?: string } = {}) {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function StickyMobileCTA() {
     <div className="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 p-3 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50 md:hidden animate-in slide-in-from-bottom-full duration-300">
       <div className="flex items-center gap-2 mb-2 px-1">
         <div className="flex-grow flex items-center justify-between">
-          <div className="text-navy font-black text-lg">₹10,500<span className="text-sm font-medium text-gray-500">/yr + GST</span></div>
+          <div className="text-navy font-black text-lg">{priceText}<span className="text-sm font-medium text-gray-500">/yr + GST</span></div>
         </div>
         <div className="flex gap-2">
            <a href="tel:+919207189111" className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-navy hover:bg-gray-200">

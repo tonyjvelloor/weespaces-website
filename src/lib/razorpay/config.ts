@@ -93,8 +93,10 @@ export function getVirtualOfficePlan(cityInput?: string | null): VirtualOfficeCi
 
 export type PaymentOption = 'full' | 'booking_hold';
 export type PlanTerm = '1yr' | '2yr' | 'bundle_kerala_cbe';
+export type PromoCode = 'KERALA_NY_8999';
 
 export const BOOKING_HOLD_AMOUNT_INR = 1999;
+export const KERALA_NY_8999_BASE_INR = 8999;
 
 export function normalizePaymentOption(input?: string | null): PaymentOption {
   return (input || '').trim().toLowerCase() === 'booking_hold' ? 'booking_hold' : 'full';
@@ -107,6 +109,10 @@ export function normalizePlanTerm(input?: string | null): PlanTerm {
   return '1yr';
 }
 
+export function normalizePromoCode(input?: string | null): PromoCode | undefined {
+  return (input || '').trim().toUpperCase() === 'KERALA_NY_8999' ? 'KERALA_NY_8999' : undefined;
+}
+
 export function isValidGSTIN(gstin: string): boolean {
   const cleaned = gstin.trim().toUpperCase();
   if (!cleaned) return true;
@@ -116,15 +122,22 @@ export function isValidGSTIN(gstin: string): boolean {
 export function calculateCheckoutQuote(
   cityInput?: string | null,
   paymentOptionInput?: string | null,
-  planTermInput?: string | null
+  planTermInput?: string | null,
+  promoCodeInput?: string | null
 ) {
   const plan = getVirtualOfficePlan(cityInput);
   const paymentOption = normalizePaymentOption(paymentOptionInput);
   const planTerm = normalizePlanTerm(planTermInput);
+  const promoCode = normalizePromoCode(promoCodeInput);
 
-  let termBaseInr = plan.basePriceInr;
-  let savingsInr = 0;
-  let termLabel = '1-Year Annual Plan';
+  // Kerala-only ₹8,999/yr + GST Year-End / New Year Upgrade Sale
+  const promoApplied = promoCode === 'KERALA_NY_8999' && plan.state === 'Kerala' && planTerm === '1yr';
+
+  let termBaseInr = promoApplied ? KERALA_NY_8999_BASE_INR : plan.basePriceInr;
+  let savingsInr = promoApplied ? plan.basePriceInr - KERALA_NY_8999_BASE_INR : 0;
+  let termLabel = promoApplied
+    ? 'Kerala Now-or-Never Offer (₹8,999/yr + GST)'
+    : '1-Year Annual Plan';
   let effectiveHubLabel = plan.regionLabel;
 
   if (planTerm === '2yr') {
@@ -146,6 +159,8 @@ export function calculateCheckoutQuote(
     return {
       plan,
       planTerm,
+      promoCode: promoApplied ? promoCode : undefined,
+      promoApplied,
       termBaseInr,
       termGstInr,
       termTotalInr,
@@ -163,6 +178,8 @@ export function calculateCheckoutQuote(
   return {
     plan,
     planTerm,
+    promoCode: promoApplied ? promoCode : undefined,
+    promoApplied,
     termBaseInr,
     termGstInr,
     termTotalInr,
