@@ -1,12 +1,13 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, Flame, MapPin, ShieldCheck, Star, Zap } from 'lucide-react';
+import { CheckCircle2, Flame, Lock, ShieldCheck, Star, Zap } from 'lucide-react';
 import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import TrustLayer from '@/components/ui/TrustLayer';
 import VOExitIntentPopup from '@/components/VOExitIntentPopup';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import EvergreenOfferTimer from '@/components/EvergreenOfferTimer';
+import KeralaOfferHubGrid from '@/components/KeralaOfferHubGrid';
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
 import VoHowItWorks from '@/components/ui/VoHowItWorks';
 import SEOFAQ from '@/components/SEOFAQ';
@@ -22,24 +23,6 @@ export const metadata: Metadata = {
 };
 
 export default function KeralaNewYearOfferPage() {
-  const keralaHubs = [
-    {
-      city: 'Kochi',
-      area: 'Kadavanthra · Palarivattom · Infopark Corridor',
-      badge: 'Most Popular',
-    },
-    {
-      city: 'Trivandrum',
-      area: 'Pattom · Near Technopark',
-      badge: 'Capital Hub',
-    },
-    {
-      city: 'Calicut',
-      area: 'East Nadakkave · Cyberpark Zone',
-      badge: 'Malabar Hub',
-    },
-  ];
-
   const targetAudiences = [
     { title: 'Startups & Tech Companies', icon: 'rocket_launch' },
     { title: 'Amazon / Flipkart Sellers', icon: 'shopping_cart' },
@@ -51,7 +34,7 @@ export default function KeralaNewYearOfferPage() {
 
   return (
     <div className="bg-[#f8fafc] min-h-screen font-sans selection:bg-accent selection:text-navy">
-      <VOExitIntentPopup />
+      <VOExitIntentPopup promoCode="KERALA_NY_8999" keralaOnly />
       <StickyMobileCTA priceText="₹8,999" />
 
       {/* TOP EVERGREEN URGENCY BAR */}
@@ -182,38 +165,62 @@ export default function KeralaNewYearOfferPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {keralaHubs.map((hub) => (
-              <div
-                key={hub.city}
-                className="bg-white rounded-3xl p-7 border border-gray-200 hover:border-accent hover:shadow-xl transition-all text-center flex flex-col justify-between"
-              >
-                <div>
-                  <span className="inline-block text-[11px] font-black uppercase tracking-wider bg-navy text-accent px-3 py-1 rounded-full mb-4">
-                    {hub.badge}
-                  </span>
-                  <div className="w-14 h-14 bg-navy/5 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <MapPin className="w-7 h-7 text-navy" />
-                  </div>
-                  <h3 className="text-2xl font-black text-navy mb-1">{hub.city}</h3>
-                  <p className="text-gray-500 text-sm mb-5">{hub.area}</p>
-                </div>
+          <KeralaOfferHubGrid />
 
-                <div>
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl py-3 px-4 mb-4">
-                    <div className="text-xs text-gray-500 line-through font-bold">₹10,500/yr + GST</div>
-                    <div className="text-2xl font-black text-emerald-700">₹8,999/yr + GST</div>
-                    <div className="text-[11px] font-bold text-navy mt-0.5">₹10,619 all-incl. (or ₹1,999 Hold)</div>
-                  </div>
-                  <a
-                    href="#lead-form"
-                    className="block w-full bg-navy hover:bg-accent hover:text-navy text-white font-bold py-3 rounded-xl text-sm transition-colors"
-                  >
-                    Claim {hub.city} Offer
-                  </a>
+          {/* 3-STEP PRICE-LOCK FLOW & SAVINGS STACK */}
+          <div className="mt-14 bg-navy text-white rounded-3xl p-8 md:p-10 shadow-xl">
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 text-accent text-xs font-black uppercase tracking-wider mb-3">
+                <Lock className="w-3.5 h-3.5" /> How the ₹1,999 Price-Lock Works
+              </div>
+              <h3 className="text-2xl md:text-3xl font-black">
+                Freeze Today&apos;s ₹8,999/yr Rate in 30 Seconds
+              </h3>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6 mb-8">
+              {[
+                {
+                  step: '01',
+                  title: 'Lock ₹8,999 Rate Now',
+                  desc: 'Pay ₹8,999 + GST in full OR pay a ₹1,999 Price-Lock Token (100% credited to your plan; non-refundable on buyer cancellation).',
+                },
+                {
+                  step: '02',
+                  title: '2-Min Express KYC',
+                  desc: 'Submit your company name, PAN & Aadhaar online right after checkout so we start drafting immediately.',
+                },
+                {
+                  step: '03',
+                  title: '48-Hr Compliance Pack',
+                  desc: 'Get your Notarized Rent Agreement, Owner NOC & Utility Bill within 48 hrs — settle the ₹8,620 balance (if on Price-Lock) and file GST.',
+                },
+              ].map((s) => (
+                <div key={s.step} className="bg-white/5 border border-white/10 rounded-2xl p-5">
+                  <div className="text-accent font-mono font-black text-sm mb-2">STEP {s.step}</div>
+                  <h4 className="font-bold text-lg mb-1.5">{s.title}</h4>
+                  <p className="text-xs text-white/75 leading-relaxed">{s.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-white/10 border border-white/15 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-accent">
+                  Total Value Stack (Kerala Only)
+                </div>
+                <div className="text-sm text-white/90 mt-1">
+                  Physical Office (₹1,80,000+/yr + ₹50K Deposit) → Regular VO (₹10,500/yr + GST) →{' '}
+                  <strong className="text-white">Price-Lock Rate: ₹8,999/yr + GST (₹750/mo)</strong>
                 </div>
               </div>
-            ))}
+              <a
+                href="#lead-form"
+                className="bg-accent hover:bg-accent-light text-navy font-black px-6 py-3 rounded-xl text-sm shrink-0 transition-colors"
+              >
+                Lock ₹8,999 Rate Now →
+              </a>
+            </div>
           </div>
 
           <p className="text-center text-xs text-gray-500 mt-8">

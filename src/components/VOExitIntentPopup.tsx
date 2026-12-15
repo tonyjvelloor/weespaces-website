@@ -3,9 +3,20 @@
 import { useState, useEffect } from 'react';
 import { X, ArrowRight, ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
 import { fireGoogleAdsConversion } from '@/lib/tracking';
-import { formatINR, getVirtualOfficePlan, BOOKING_HOLD_AMOUNT_INR } from '@/lib/razorpay/config';
+import {
+  BOOKING_HOLD_AMOUNT_INR,
+  PromoCode,
+  calculateCheckoutQuote,
+  formatINR,
+} from '@/lib/razorpay/config';
 
-export default function VOExitIntentPopup() {
+export default function VOExitIntentPopup({
+  promoCode,
+  keralaOnly = false,
+}: {
+  promoCode?: PromoCode;
+  keralaOnly?: boolean;
+} = {}) {
   const [isVisible, setIsVisible] = useState(false);
   const [hasTriggered, setHasTriggered] = useState(false);
   const [city, setCity] = useState('kochi');
@@ -15,7 +26,8 @@ export default function VOExitIntentPopup() {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const selectedPlan = getVirtualOfficePlan(city);
+  const quote = calculateCheckoutQuote(city, 'full', '1yr', promoCode);
+  const selectedPlan = quote.plan;
 
   useEffect(() => {
     // Only trigger once per session
@@ -64,8 +76,8 @@ export default function VOExitIntentPopup() {
           phone,
           email,
           location: selectedPlan.name,
-          budget: `${formatINR(selectedPlan.basePriceInr)}/yr + GST`,
-          source: 'VO Virtual Office - Exit Intent',
+          budget: `${formatINR(quote.termBaseInr)}/yr + GST`,
+          source: promoCode ? 'Kerala 8999 Offer - Exit Intent' : 'VO Virtual Office - Exit Intent',
           requirement: 'Virtual Office (Callback & Sample NOC Requested)',
         }),
       });
@@ -75,7 +87,7 @@ export default function VOExitIntentPopup() {
         eventLabel: `VO Exit Intent Callback - ${selectedPlan.name}`,
         source: 'vo_exit_intent',
         city: selectedPlan.name,
-        value: selectedPlan.basePriceInr,
+        value: quote.termBaseInr,
         currency: 'INR',
       });
 
@@ -146,10 +158,10 @@ export default function VOExitIntentPopup() {
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-navy mb-3 leading-tight">
                 Lock {selectedPlan.name} at{' '}
-                <span className="text-accent">{formatINR(selectedPlan.basePriceInr)}/yr + GST</span>
+                <span className="text-accent">{formatINR(quote.termBaseInr)}/yr + GST</span>
               </h2>
               <p className="text-sm text-gray-600 mb-6">
-                Want to review our sample NOC &amp; Rent Agreement before paying, or lock your address with a refundable ₹{BOOKING_HOLD_AMOUNT_INR.toLocaleString('en-IN')} hold?
+                Want to review our sample NOC &amp; Rent Agreement before paying, or lock this rate now with a ₹{BOOKING_HOLD_AMOUNT_INR.toLocaleString('en-IN')} Price-Lock Token (100% credited to your plan)?
               </p>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -159,10 +171,16 @@ export default function VOExitIntentPopup() {
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full bg-gray-50 border border-gray-200 text-navy px-4 py-3 rounded-xl text-sm font-bold outline-none focus:border-accent"
                 >
-                  <option value="kochi">Kochi — ₹10,500/yr + GST</option>
-                  <option value="trivandrum">Trivandrum — ₹10,500/yr + GST</option>
-                  <option value="calicut">Calicut — ₹10,500/yr + GST</option>
-                  <option value="coimbatore">Coimbatore — ₹24,000/yr + GST</option>
+                  <option value="kochi">
+                    Kochi — {promoCode === 'KERALA_NY_8999' ? '₹8,999/yr + GST (Reg. ₹10,500)' : '₹10,500/yr + GST'}
+                  </option>
+                  <option value="trivandrum">
+                    Trivandrum — {promoCode === 'KERALA_NY_8999' ? '₹8,999/yr + GST (Reg. ₹10,500)' : '₹10,500/yr + GST'}
+                  </option>
+                  <option value="calicut">
+                    Calicut — {promoCode === 'KERALA_NY_8999' ? '₹8,999/yr + GST (Reg. ₹10,500)' : '₹10,500/yr + GST'}
+                  </option>
+                  {!keralaOnly && <option value="coimbatore">Coimbatore — ₹24,000/yr + GST</option>}
                 </select>
 
                 <input
@@ -206,7 +224,7 @@ export default function VOExitIntentPopup() {
                   className="w-full bg-navy/5 hover:bg-navy/10 text-navy px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Lock className="w-3.5 h-3.5 text-accent" />
-                  Or Book Directly via Razorpay (from ₹1,999 Hold)
+                  Or Lock {formatINR(quote.termBaseInr)} Rate Now (₹{BOOKING_HOLD_AMOUNT_INR.toLocaleString('en-IN')} Token)
                 </button>
               </form>
             </>
