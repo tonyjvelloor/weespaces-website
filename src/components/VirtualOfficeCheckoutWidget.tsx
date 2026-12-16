@@ -847,43 +847,58 @@ export default function VirtualOfficeCheckoutWidget({
               ))}
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 font-mono text-[11px] text-slate-700 space-y-2 leading-relaxed relative overflow-hidden">
-              <div className="absolute -right-6 top-4 rotate-12 text-navy/10 font-black text-2xl pointer-events-none select-none">
-                SAMPLE FORMAT
-              </div>
+            <div
+              onContextMenu={(e) => e.preventDefault()}
+              className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-700 relative overflow-hidden select-none"
+            >
               {sampleTab === 'noc' && (
-                <>
-                  <div className="font-bold text-navy border-b border-slate-200 pb-1">
-                    NO OBJECTION CERTIFICATE (GST / MCA COMPLIANCE)
+                <div className="space-y-2.5">
+                  <div className="max-h-[340px] overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                    <img
+                      src="/samples/sample-noc.png"
+                      alt="WeeSpaces Sample Non-Objection Certificate (Watermarked Non-Editable Preview)"
+                      draggable={false}
+                      className="w-full h-auto pointer-events-none select-none"
+                    />
                   </div>
-                  <p>
-                    To The GST Officer / Registrar of Companies ({activePlan.state}),
-                  </p>
-                  <p>
-                    We, authorized property managers at{' '}
-                    <strong>{activePlan.hubSubtitle}, {activePlan.name}</strong>, hereby state that we have no objection to{' '}
-                    <span className="bg-amber-100 px-1 rounded font-bold">[YOUR COMPANY NAME]</span> using this commercial premises as their registered / additional place of business.
-                  </p>
-                  <p className="text-slate-500">Signed &amp; Stamped: Landlord / Authorized Signatory • Verified for Physical Inspection</p>
-                </>
+                  <div className="flex items-center justify-between text-[11px] px-1">
+                    <span className="text-gray-500 font-medium">Watermarked &amp; flattened non-editable sample</span>
+                    <a
+                      href="/samples/sample-noc.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-navy underline hover:text-accent"
+                    >
+                      Open Watermarked PDF
+                    </a>
+                  </div>
+                </div>
               )}
               {sampleTab === 'agreement' && (
-                <>
-                  <div className="font-bold text-navy border-b border-slate-200 pb-1">
-                    COMMERCIAL LEAVE &amp; LICENSE / RENTAL AGREEMENT
+                <div className="space-y-2.5">
+                  <div className="max-h-[340px] overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                    <img
+                      src="/samples/sample-rent-agreement-p1.png"
+                      alt="WeeSpaces Sample Rent Agreement Page 1 (Watermarked Non-Editable Preview)"
+                      draggable={false}
+                      className="w-full h-auto pointer-events-none select-none"
+                    />
                   </div>
-                  <p>
-                    Executed between WeeSpaces Commercial Hub ({activePlan.name}) and{' '}
-                    <span className="bg-amber-100 px-1 rounded font-bold">[YOUR ENTITY NAME]</span> for 12 Months.
-                  </p>
-                  <p>
-                    Covers: Registered Commercial Desk Allocation, GST/ROC Address Rights, Courier Receipt &amp; Physical Officer Verification Desk.
-                  </p>
-                  <p className="text-slate-500">Notarized Copy + E-Stamp Included • Zero Security Deposit</p>
-                </>
+                  <div className="flex items-center justify-between text-[11px] px-1">
+                    <span className="text-gray-500 font-medium">Page 1 of 6 · Watermarked non-editable sample</span>
+                    <a
+                      href="/samples/sample-rent-agreement.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-navy underline hover:text-accent"
+                    >
+                      View Full 6-Page Watermarked PDF
+                    </a>
+                  </div>
+                </div>
               )}
               {sampleTab === 'utility' && (
-                <>
+                <div className="p-2 font-mono text-[11px] space-y-2 leading-relaxed">
                   <div className="font-bold text-navy border-b border-slate-200 pb-1">
                     LATEST COMMERCIAL UTILITY BILL + ENTRANCE SIGNAGE
                   </div>
@@ -893,7 +908,7 @@ export default function VirtualOfficeCheckoutWidget({
                   <p>
                     2. Physical Company Nameboard mounted at our {activePlan.name} reception prior to GST field verification.
                   </p>
-                </>
+                </div>
               )}
             </div>
 
