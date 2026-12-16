@@ -220,6 +220,72 @@ export async function POST(request: Request) {
       );
     }
 
+    // D. Send Automatic "Our Team Will Get In Touch" Confirmation Email to Every Enquiring / Callback Lead
+    const leadEmail = typeof body.email === 'string' ? body.email.trim() : '';
+    const alreadySentLeadMagnet =
+      body.leadMagnet === 'pricing_guide' ||
+      body.leadMagnet === 'workspace_rate_card_and_sample_noc' ||
+      body.leadMagnet === 'gst_checklist';
+    const isDropOffEvent = String(body.source || '').toLowerCase().includes('checkout drop-off');
+
+    if (resendApiKey && leadEmail.includes('@') && !alreadySentLeadMagnet && !isDropOffEvent) {
+      const rawName = String(body.name || '').trim();
+      const isGenericName =
+        !rawName ||
+        /^(quick callback lead|vo exit intent lead|exit intent warm lead|sample noc viewer|website lead)$/i.test(rawName);
+      const greetingName = isGenericName ? 'there' : rawName;
+      const cityInfo = String(body.location || 'Kerala & Coimbatore').trim();
+      const reqInfo = String(body.requirement || 'Workspace / Virtual Office Enquiry').trim();
+
+      promises.push(
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: getResendFromHeader('WeeSpaces'),
+            to: leadEmail,
+            reply_to: 'hello@weespaces.in',
+            subject: 'We’ve received your enquiry — WeeSpaces team will get in touch shortly!',
+            html: `
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
+                <div style="background: #0a192f; color: #ffffff; padding: 24px 28px; border-radius: 12px 12px 0 0;">
+                  <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fca311; margin-bottom: 6px;">Enquiry Confirmed</div>
+                  <h2 style="margin: 0; font-size: 22px; color: #ffffff;">Thank you for contacting WeeSpaces!</h2>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 26px 28px; border-radius: 0 0 12px 12px; background: #ffffff;">
+                  <p style="margin-top: 0;">Hi <strong>${greetingName}</strong>,</p>
+                  <p>We’ve received your request and our workspace &amp; compliance advisor will get in touch with you shortly (typically within <strong>15 minutes</strong> during business hours).</p>
+
+                  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin: 20px 0; font-size: 13px;">
+                    <div style="margin-bottom: 6px;"><strong>Preferred Location:</strong> ${cityInfo}</div>
+                    <div style="margin-bottom: 6px;"><strong>Enquiry:</strong> ${reqInfo}</div>
+                    ${body.phone ? `<div><strong>Callback Number:</strong> ${body.phone}</div>` : ''}
+                  </div>
+
+                  <p style="margin-bottom: 18px;">Need an immediate answer or want to view our rates right now?</p>
+
+                  <div style="margin: 22px 0;">
+                    <a href="https://wa.me/919207189111?text=${encodeURIComponent(`Hi WeeSpaces, I just submitted an enquiry for ${cityInfo}.`)}" style="background-color: #25D366; color: #ffffff; padding: 12px 20px; text-decoration: none; font-weight: 700; border-radius: 8px; display: inline-block; margin-right: 10px; margin-bottom: 10px; font-size: 13px;">Chat on WhatsApp</a>
+                    <a href="https://www.weespaces.in/pricing-guide.pdf" style="background-color: #fca311; color: #0a192f; padding: 12px 20px; text-decoration: none; font-weight: 700; border-radius: 8px; display: inline-block; margin-bottom: 10px; font-size: 13px;">Download Pricing Guide (PDF)</a>
+                  </div>
+
+                  <p style="font-size: 13px; color: #475569; margin-bottom: 0;">
+                    You can also call us directly at <strong>+91 92071 89111</strong> or simply reply to this email.<br/><br/>
+                    Warm regards,<br/>
+                    <strong>The WeeSpaces Team</strong><br/>
+                    Kochi • Trivandrum • Calicut • Coimbatore
+                  </p>
+                </div>
+              </div>
+            `
+          })
+        }).catch(err => console.error("Failed to send lead auto-reply confirmation email:", err))
+      );
+    }
+
     // 3. Try forwarding to Growth OS
     const coworkingOsUrl = process.env.COWORKING_OS_URL;
     const apiKey = process.env.COWORKING_OS_API_KEY;
