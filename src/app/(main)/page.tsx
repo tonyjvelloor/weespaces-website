@@ -6,7 +6,7 @@ import { constructMetadata } from '@/utils/metadata';
 import QuickFinder from '@/components/QuickFinder';
 import DesignCostCalculator from '@/components/DesignCostCalculator';
 import FAQAccordion from '@/components/FAQAccordion';
-import { Phone, CalendarCheck } from 'lucide-react';
+import { Phone, MessageCircle, ShieldCheck, ArrowRight, Star } from 'lucide-react';
 
 export const metadata: Metadata = {
   ...constructMetadata({
@@ -124,18 +124,9 @@ export default function Home() {
 <div className="max-w-[1280px] mx-auto px-gutter-mobile lg:px-gutter-desktop relative z-10">
 
 <div className="flex flex-wrap items-center gap-space-xs mb-space-lg">
-<span className="inline-flex items-center gap-space-2xs px-space-sm py-space-2xs rounded-full bg-surface-container-high text-on-surface font-label-caps text-label-caps uppercase tracking-wider">
-<span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-          Established 2018
-        </span>
-<span className="inline-flex items-center gap-space-2xs px-space-sm py-space-2xs rounded-full bg-surface-container-low text-on-surface-variant font-label-caps text-label-caps uppercase tracking-wider">
-          Multiple Kerala &amp; TN Locations
-        </span>
-<span className="inline-flex items-center gap-space-2xs px-space-sm py-space-2xs rounded-full bg-surface-container-low text-on-surface-variant font-label-caps text-label-caps uppercase tracking-wider">
-          Fully Managed Offices
-        </span>
-<span className="inline-flex items-center gap-space-2xs px-space-sm py-space-2xs rounded-full bg-surface-container-low text-on-surface-variant font-label-caps text-label-caps uppercase tracking-wider">
-          Startups • Freelancers • Growing Teams
+<span className="inline-flex items-center gap-2 px-space-sm py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-caps text-label-caps uppercase tracking-wider font-semibold">
+<Star className="w-3.5 h-3.5 text-secondary fill-secondary" />
+          4.9 Google Rated • 500+ Businesses • 4 South India Hubs (Since 2018)
         </span>
 </div>
 
@@ -143,36 +134,36 @@ export default function Home() {
 
 <div className="lg:col-span-7 flex flex-col">
 <p className="font-label-caps text-label-caps text-secondary uppercase tracking-widest mb-space-xs font-bold">
-            South India's Premier Managed Workspace Network
+            Kochi • Trivandrum • Calicut • Coimbatore
           </p>
 <h1 className="font-display-hero text-display-hero text-on-surface mb-space-md tracking-tight">
-            Flexible Coworking Spaces, Managed Offices &amp; Virtual Offices in Kerala &amp; Tamil Nadu
+            Workspaces &amp; GST-Ready Virtual Offices Across Kerala &amp; Coimbatore
           </h1>
 <p className="font-body-lg text-body-lg text-on-surface-variant mb-space-xl max-w-xl">
-            Move into fully furnished workspaces in <strong className="font-semibold text-on-surface">Kochi, Calicut, Trivandrum &amp; Coimbatore</strong> without deposits, setup costs, or long-term commitments.
+            Get a verified commercial address online in <strong className="font-semibold text-on-surface">48 hours</strong>, or move into fully managed coworking &amp; private offices with zero CapEx and zero brokerage.
           </p>
 
 <div className="flex flex-wrap items-center gap-space-md mb-space-xl">
-<a className="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-md bg-secondary hover:bg-accent-orange-hover text-on-secondary font-label-lg text-label-lg rounded-xl transition-all shadow-md hover:shadow-xl" href="#quick-finder">
-<span>Find Workspace</span>
-<span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-</a>
-<a className="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-md bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg rounded-xl transition-all" href="#cost-calculator">
-<span className="material-symbols-outlined text-[20px] text-secondary">calculate</span>
-<span>Calculate CapEx Savings</span>
-</a>
+<Link className="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-md bg-secondary hover:bg-accent-orange-hover text-on-secondary font-label-lg text-label-lg rounded-xl transition-all shadow-md hover:shadow-xl" href="/virtual-office">
+<span>Get Virtual Office Online</span>
+<ArrowRight className="w-4 h-4" />
+</Link>
+<Link className="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-md bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg rounded-xl transition-all" href="/book-tour">
+<span className="material-symbols-outlined text-[20px] text-secondary">calendar_month</span>
+<span>Book a Free Tour</span>
+</Link>
 </div>
 
-<div className="flex items-center gap-space-md pt-space-xs">
+<div className="flex flex-wrap items-center gap-space-md pt-space-xs">
 <span className="font-label-caps text-label-caps uppercase text-on-surface-variant">Quick Explore:</span>
-<div className="flex items-center gap-space-sm text-body-sm font-body-sm text-on-surface">
-<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="#locations">Locations</a>
+<div className="flex flex-wrap items-center gap-space-sm text-body-sm font-body-sm text-on-surface">
+<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="#locations">4 Real Hubs</a>
 <span className="text-outline-variant">•</span>
-<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="#solutions">Virtual Office</a>
+<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="#pricing">Transparent Pricing</a>
 <span className="text-outline-variant">•</span>
-<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="#pricing">Pricing Plans</a>
+<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="#cost-calculator">CapEx Calculator</a>
 <span className="text-outline-variant">•</span>
-<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="tel:+919207189111">Direct Support</a>
+<a className="hover:text-secondary underline decoration-surface-dim underline-offset-4 transition-colors" href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20I%27m%20interested%20in%20a%20workspace%20or%20virtual%20office." rel="noopener noreferrer" target="_blank">WhatsApp Us</a>
 </div>
 </div>
 </div>
@@ -180,6 +171,42 @@ export default function Home() {
 <div className="lg:col-span-5" id="quick-finder">
 <QuickFinder />
 </div>
+</div>
+
+{/* Real Hub Visual Proof Strip */}
+<div className="mt-space-xl grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+  <Link href="/coworking-space/kochi" className="group relative h-28 sm:h-32 rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+    <Image src="/images/branches/kochi/reception.jpg" alt="WeeSpaces Kochi real reception" fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 50vw, 25vw" priority />
+    <div className="absolute inset-0 bg-gradient-to-t from-surface-navy/85 via-surface-navy/20 to-transparent" />
+    <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+      <span className="font-label-md text-xs sm:text-sm font-bold">Kochi Hub</span>
+      <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur px-1.5 py-0.5 rounded">Real Photo</span>
+    </div>
+  </Link>
+  <Link href="/coworking-space/trivandrum" className="group relative h-28 sm:h-32 rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+    <Image src="/images/branches/trivandrum/image1.jpg" alt="WeeSpaces Trivandrum real workspace" fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 50vw, 25vw" priority />
+    <div className="absolute inset-0 bg-gradient-to-t from-surface-navy/85 via-surface-navy/20 to-transparent" />
+    <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+      <span className="font-label-md text-xs sm:text-sm font-bold">Trivandrum Hub</span>
+      <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur px-1.5 py-0.5 rounded">Real Photo</span>
+    </div>
+  </Link>
+  <Link href="/coworking-space/calicut" className="group relative h-28 sm:h-32 rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+    <Image src="/images/branches/calicut/reception.jpg" alt="WeeSpaces Calicut real reception" fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 50vw, 25vw" priority />
+    <div className="absolute inset-0 bg-gradient-to-t from-surface-navy/85 via-surface-navy/20 to-transparent" />
+    <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+      <span className="font-label-md text-xs sm:text-sm font-bold">Calicut Hub</span>
+      <span className="text-[10px] uppercase tracking-wider bg-white/20 backdrop-blur px-1.5 py-0.5 rounded">Real Photo</span>
+    </div>
+  </Link>
+  <Link href="/coworking-space/coimbatore" className="group relative h-28 sm:h-32 rounded-xl overflow-hidden shadow-sm border border-outline-variant/20">
+    <Image src="/images/branches/coimbatore/amenity1.jpg" alt="WeeSpaces Coimbatore real workspace" fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 50vw, 25vw" priority />
+    <div className="absolute inset-0 bg-gradient-to-t from-surface-navy/85 via-surface-navy/20 to-transparent" />
+    <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+      <span className="font-label-md text-xs sm:text-sm font-bold">Coimbatore Hub</span>
+      <span className="text-[10px] uppercase tracking-wider bg-secondary/90 px-1.5 py-0.5 rounded">TN Hub</span>
+    </div>
+  </Link>
 </div>
 </div>
 
@@ -468,9 +495,9 @@ export default function Home() {
 </li>
 </ul>
 </div>
-<a className="w-full py-space-xs text-center rounded-lg bg-surface-container hover:bg-secondary hover:text-on-secondary text-on-surface font-label-lg text-label-lg transition-all" href="tel:+919207189111">
-            Get Live Availability
-          </a>
+<Link className="w-full py-space-xs text-center rounded-lg bg-surface-container hover:bg-secondary hover:text-on-secondary text-on-surface font-label-lg text-label-lg transition-all" href="/book-tour">
+            Book Enterprise Tour
+          </Link>
 </div>
 
 <div className="bg-surface-card rounded-2xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-xl transition-all group">
@@ -497,9 +524,9 @@ export default function Home() {
 </li>
 </ul>
 </div>
-<a className="w-full py-space-xs text-center rounded-lg bg-surface-container hover:bg-secondary hover:text-on-secondary text-on-surface font-label-lg text-label-lg transition-all" href="#quick-finder">
-            Setup Virtual Office
-          </a>
+<Link className="w-full py-space-xs text-center rounded-lg bg-secondary hover:bg-accent-orange-hover text-on-secondary font-label-lg text-label-lg transition-all" href="/virtual-office">
+            Book Virtual Office Online
+          </Link>
 </div>
 </div>
 </div>
@@ -521,9 +548,9 @@ export default function Home() {
 
 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
 
-<div className="bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
+<div className="group bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
 <div className="relative h-48 w-full overflow-hidden">
-<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Modern glass exterior of an IT park in Kakkanad Kochi near Infopark under bright daylight, clean architecture, palm trees, warm Kerala sunlight, professional photography, crisp focus." src="/images/kochi_coworking.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="WeeSpaces Kochi reception and coworking hub near Infopark and Kadavanthra" src="/images/branches/kochi/reception.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw" />
 <div className="absolute top-3 left-3 bg-surface-navy/90 text-on-primary backdrop-blur px-space-xs py-1 rounded font-label-caps text-label-caps uppercase tracking-wider">
               Kerala Tech Capital
             </div>
@@ -549,9 +576,9 @@ export default function Home() {
 </div>
 </div>
 
-<div className="bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
+<div className="group bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
 <div className="relative h-48 w-full overflow-hidden">
-<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="High-tech corporate campus at Technopark Trivandrum with landscaped greenery, modern glass facade office buildings, sunny blue sky, premium enterprise aesthetic." src="/images/trivandrum_coworking.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="WeeSpaces Trivandrum coworking and virtual office hub near Pattom and Technopark" src="/images/branches/trivandrum/image1.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw" />
 <div className="absolute top-3 left-3 bg-surface-navy/90 text-on-primary backdrop-blur px-space-xs py-1 rounded font-label-caps text-label-caps uppercase tracking-wider">
               Capital IT Corridor
             </div>
@@ -577,9 +604,9 @@ export default function Home() {
 </div>
 </div>
 
-<div className="bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
+<div className="group bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
 <div className="relative h-48 w-full overflow-hidden">
-<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="State-of-the-art coworking interior in Cyberpark Calicut with warm wooden accents, modern minimalist workstations, lush indoor plants, soft interior natural lighting." src="/images/calicut_coworking.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="WeeSpaces Calicut reception and coworking workspace near Cyberpark and HiLite" src="/images/branches/calicut/reception.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw" />
 <div className="absolute top-3 left-3 bg-surface-navy/90 text-on-primary backdrop-blur px-space-xs py-1 rounded font-label-caps text-label-caps uppercase tracking-wider">
               North Kerala Hub
             </div>
@@ -605,9 +632,9 @@ export default function Home() {
 </div>
 </div>
 
-<div className="bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
+<div className="group bg-surface-card rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all flex flex-col">
 <div className="relative h-48 w-full overflow-hidden">
-<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Contemporary commercial building at Avinashi Road Coimbatore near Tidel Park, sleek architectural facade with glass and steel, midday sunlight, business district ambiance." src="/images/branches/coimbatore/amenity1.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+<Image className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="WeeSpaces Coimbatore coworking and managed office hub on Avinashi Road" src="/images/branches/coimbatore/amenity1.jpg" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw" />
 <div className="absolute top-3 left-3 bg-secondary text-on-secondary px-space-xs py-1 rounded font-label-caps text-label-caps uppercase tracking-wider font-bold">
               New Hub • Tamil Nadu
             </div>
@@ -876,7 +903,56 @@ export default function Home() {
         </p>
 </div>
 
-<div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+
+<div className="bg-surface-navy text-on-primary rounded-2xl p-space-xl flex flex-col justify-between shadow-xl relative overflow-hidden">
+<div className="absolute top-0 right-0 bg-secondary text-on-secondary px-space-md py-1 rounded-bl-xl font-label-caps text-label-caps uppercase font-bold tracking-widest shadow-sm">
+            Instant Online Booking
+          </div>
+<div>
+<div className="mb-space-md">
+<span className="px-space-xs py-space-2xs rounded bg-surface-navy-muted text-accent-warm-gold font-label-caps text-label-caps uppercase font-bold tracking-wider">
+                GST &amp; MCA Ready
+              </span>
+<h3 className="font-headline-lg text-headline-lg text-on-primary font-bold mt-space-2xs">Virtual Office</h3>
+<p className="font-body-sm text-body-sm text-text-on-dark-muted mt-1">Commercial business address for GST, ROC &amp; company registration.</p>
+</div>
+<div className="my-space-lg pb-space-md bg-surface-navy-muted p-space-md rounded-xl">
+<span className="font-label-caps text-label-caps uppercase tracking-wider text-text-on-dark-muted block mb-1">Kerala Hubs • Starts from</span>
+<div className="flex items-baseline gap-1">
+<span className="font-display-hero text-headline-xl text-on-primary font-bold">₹10,500</span>
+<span className="font-body-sm text-body-sm text-text-on-dark-muted">/ yr + GST</span>
+</div>
+<span className="font-body-sm text-body-sm text-accent-warm-gold font-medium block mt-1">Coimbatore: ₹24,000/yr + GST</span>
+</div>
+<ul className="flex flex-col gap-space-sm font-body-sm text-body-sm text-on-primary mb-space-xl">
+<li className="flex items-center gap-space-xs">
+<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span>NOC, Rent Agreement &amp; Utility Bill</span>
+</li>
+<li className="flex items-center gap-space-xs">
+<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span>Draft agreement within 2 working days</span>
+</li>
+<li className="flex items-center gap-space-xs">
+<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span>GST inspection &amp; mail handling support</span>
+</li>
+<li className="flex items-center gap-space-xs">
+<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span>Instant online checkout via Razorpay</span>
+</li>
+</ul>
+</div>
+<div className="flex flex-col gap-2">
+<Link className="w-full py-space-sm text-center rounded-xl bg-secondary hover:bg-accent-orange-hover text-on-secondary font-label-lg text-label-lg transition-all shadow-md" href="/virtual-office#lead-form">
+            Book Online Now
+          </Link>
+<Link className="w-full py-2 text-center rounded-lg text-xs text-text-on-dark-muted hover:text-white transition-colors" href="/virtual-office">
+            View sample NOC &amp; city hubs →
+          </Link>
+</div>
+</div>
 
 <div className="bg-surface-card rounded-2xl p-space-xl flex flex-col justify-between shadow-sm hover:shadow-lg transition-all">
 <div>
@@ -891,7 +967,7 @@ export default function Home() {
 <span className="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">Starts from</span>
 <div className="flex items-baseline gap-1">
 <span className="font-display-hero text-headline-xl text-on-surface font-bold">₹4,500</span>
-<span className="font-body-sm text-body-sm text-on-surface-variant">/ desk / month</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">/ desk / mo</span>
 </div>
 <span className="font-body-sm text-body-sm text-secondary font-medium block mt-1">Flexible plans for freelancers</span>
 </div>
@@ -914,54 +990,63 @@ export default function Home() {
 </li>
 </ul>
 </div>
-<a className="w-full py-space-sm text-center rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-all" href="tel:+919207189111">
-            Talk to a Workspace Expert
+<div className="flex flex-col gap-2">
+<Link className="w-full py-space-sm text-center rounded-xl bg-surface-container hover:bg-secondary hover:text-on-secondary text-on-surface font-label-lg text-label-lg transition-all" href="/book-tour">
+            Book a Free Tour
+          </Link>
+<a className="w-full py-2 text-center rounded-lg text-xs text-on-surface-variant hover:text-secondary transition-colors" href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20I%27d%20like%20a%20quick%20quote%20for%20a%20Hot%20Desk." rel="noopener noreferrer" target="_blank">
+            WhatsApp for instant quote →
           </a>
 </div>
+</div>
 
-<div className="bg-surface-navy text-on-primary rounded-2xl p-space-xl flex flex-col justify-between shadow-xl relative overflow-hidden scale-100 lg:-translate-y-2">
-
-<div className="absolute top-0 right-0 bg-secondary text-on-secondary px-space-md py-1 rounded-bl-xl font-label-caps text-label-caps uppercase font-bold tracking-widest shadow-sm">
-            Most Popular
+<div className="bg-surface-card rounded-2xl p-space-xl flex flex-col justify-between shadow-md hover:shadow-lg transition-all border border-secondary/20 relative">
+<div className="absolute top-0 right-0 bg-surface-container-high text-secondary px-space-sm py-1 rounded-bl-xl font-label-caps text-[10px] uppercase font-bold tracking-wider">
+            Teams Choice
           </div>
 <div>
 <div className="mb-space-md">
-<span className="px-space-xs py-space-2xs rounded bg-surface-navy-muted text-accent-warm-gold font-label-caps text-label-caps uppercase font-bold tracking-wider">
+<span className="px-space-xs py-space-2xs rounded bg-surface-container text-on-surface font-label-caps text-label-caps uppercase font-bold tracking-wider">
                 Dedicated Productivity
               </span>
-<h3 className="font-headline-lg text-headline-lg text-on-primary font-bold mt-space-2xs">Dedicated Desk</h3>
-<p className="font-body-sm text-body-sm text-text-on-dark-muted mt-1">Your own reserved desk in a shared secure space.</p>
+<h3 className="font-headline-lg text-headline-lg text-on-surface font-bold mt-space-2xs">Dedicated Desk</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Your own reserved desk in a shared secure space.</p>
 </div>
-<div className="my-space-lg pb-space-md bg-surface-navy-muted p-space-md rounded-xl">
-<span className="font-label-caps text-label-caps uppercase tracking-wider text-text-on-dark-muted block mb-1">Starts from</span>
+<div className="my-space-lg pb-space-md bg-surface-container-low p-space-md rounded-xl">
+<span className="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant block mb-1">Starts from</span>
 <div className="flex items-baseline gap-1">
-<span className="font-display-hero text-headline-xl text-on-primary font-bold">₹6,500</span>
-<span className="font-body-sm text-body-sm text-text-on-dark-muted">/ desk / month</span>
+<span className="font-display-hero text-headline-xl text-on-surface font-bold">₹6,500</span>
+<span className="font-body-sm text-body-sm text-on-surface-variant">/ desk / mo</span>
 </div>
-<span className="font-body-sm text-body-sm text-accent-warm-gold font-medium block mt-1">Flexible plans for growing teams</span>
+<span className="font-body-sm text-body-sm text-secondary font-medium block mt-1">Flexible plans for growing teams</span>
 </div>
-<ul className="flex flex-col gap-space-sm font-body-sm text-body-sm text-on-primary mb-space-xl">
+<ul className="flex flex-col gap-space-sm font-body-sm text-body-sm text-on-surface mb-space-xl">
 <li className="flex items-center gap-space-xs">
-<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span className="material-symbols-outlined text-[18px] text-success-teal">check</span>
 <span>Reserved dedicated desk</span>
 </li>
 <li className="flex items-center gap-space-xs">
-<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span className="material-symbols-outlined text-[18px] text-success-teal">check</span>
 <span>Lockable storage cabinet included</span>
 </li>
 <li className="flex items-center gap-space-xs">
-<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span className="material-symbols-outlined text-[18px] text-success-teal">check</span>
 <span>24/7 Biometric access (holidays incl.)</span>
 </li>
 <li className="flex items-center gap-space-xs">
-<span className="material-symbols-outlined text-[18px] text-accent-warm-gold">check</span>
+<span className="material-symbols-outlined text-[18px] text-success-teal">check</span>
 <span>Meeting room credits included</span>
 </li>
 </ul>
 </div>
-<a className="w-full py-space-sm text-center rounded-xl bg-secondary hover:bg-accent-orange-hover text-on-secondary font-label-lg text-label-lg transition-all shadow-md" href="tel:+919207189111">
-            Get Live Availability
+<div className="flex flex-col gap-2">
+<Link className="w-full py-space-sm text-center rounded-xl bg-surface-navy hover:bg-secondary text-on-primary font-label-lg text-label-lg transition-all shadow-sm" href="/book-tour">
+            Book a Free Tour
+          </Link>
+<a className="w-full py-2 text-center rounded-lg text-xs text-on-surface-variant hover:text-secondary transition-colors" href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20I%27d%20like%20live%20availability%20for%20Dedicated%20Desks." rel="noopener noreferrer" target="_blank">
+            WhatsApp for live availability →
           </a>
+</div>
 </div>
 
 <div className="bg-surface-card rounded-2xl p-space-xl flex flex-col justify-between shadow-sm hover:shadow-lg transition-all">
@@ -1000,23 +1085,85 @@ export default function Home() {
 </li>
 </ul>
 </div>
-<a className="w-full py-space-sm text-center rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-all" href="tel:+919207189111">
-            Talk to a Workspace Expert
+<div className="flex flex-col gap-2">
+<Link className="w-full py-space-sm text-center rounded-xl bg-surface-container hover:bg-secondary hover:text-on-secondary text-on-surface font-label-lg text-label-lg transition-all" href="/book-tour">
+            Request Custom Quote
+          </Link>
+<a className="w-full py-2 text-center rounded-lg text-xs text-on-surface-variant hover:text-secondary transition-colors" href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20we%20need%20a%20Private%20Office%20quote." rel="noopener noreferrer" target="_blank">
+            WhatsApp workspace advisor →
           </a>
+</div>
 </div>
 </div>
 </div>
 </section>
 
-<section className="w-full bg-surface py-space-2xl">
+{/* Real People & Verified Compliance Proof */}
+<section className="w-full bg-surface py-space-3xl">
 <div className="max-w-[1280px] mx-auto px-gutter-mobile lg:px-gutter-desktop">
-<div className="bg-surface-container-low rounded-2xl p-space-xl">
-<h3 className="font-headline-md text-headline-md text-on-surface font-bold mb-space-xs">
-          Premium Coworking Spaces in Kochi, Trivandrum &amp; Coimbatore
-        </h3>
-<p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-          WeeSpaces is widely recognized as the best provider of managed offices and flexible workspaces across South India. Whether you are looking for a <a className="text-secondary font-semibold hover:underline" href="#locations">Coworking Space in Kochi</a>, a <a className="text-secondary font-semibold hover:underline" href="#locations">Coworking Space in Trivandrum</a>, or a <a className="text-secondary font-semibold hover:underline" href="#locations">Coworking Space in Coimbatore</a>, our premium facilities offer zero setup costs, enterprise-grade internet, and fully furnished environments. We are the top-rated choice for startups, IT firms, and remote teams seeking a physical or virtual office presence in Kerala and Tamil Nadu.
-        </p>
+<div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+{/* Left: Founders & Human Trust */}
+<div className="lg:col-span-7 bg-surface-card rounded-2xl p-space-xl shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+<div>
+<span className="px-space-sm py-space-2xs rounded-full bg-surface-container-high text-secondary font-label-caps text-label-caps uppercase tracking-wider font-bold inline-block mb-space-sm">
+  Real People • Zero Brokers
+</span>
+<h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-sm">
+  Built &amp; Operated Directly by Our Team in South India Since 2018
+</h2>
+<p className="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-lg">
+  Unlike aggregator marketplaces that hand you off to unknown landlords, every WeeSpaces hub in Kochi, Trivandrum, Calicut, and Coimbatore is directly managed by our on-ground team — from reception &amp; signage to GST inspection support and 2-working-day documentation.
+</p>
+</div>
+<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-space-md border-t border-outline-variant/20">
+<div className="flex items-center gap-4">
+<div className="flex -space-x-3">
+<div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-surface-card shadow-sm">
+<Image src="/images/founder_sankesh.jpg" alt="Sankesh Sreenivas, Founder of WeeSpaces" fill className="object-cover" sizes="56px" />
+</div>
+<div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-surface-card shadow-sm">
+<Image src="/images/founder_shudhi.jpg" alt="Shudhi Sankesh, Leadership at WeeSpaces" fill className="object-cover" sizes="56px" />
+</div>
+</div>
+<div>
+<p className="font-headline-sm text-body-md font-bold text-on-surface">Sankesh Sreenivas &amp; Shudhi Sankesh</p>
+<p className="font-body-sm text-xs text-on-surface-variant">Founders • Direct Hub Operations &amp; Documentation Team</p>
+</div>
+</div>
+<a href="https://wa.me/919207189111?text=Hi%20WeeSpaces%20team%2C%20I%27d%20like%20to%20know%20more%20about%20your%20hubs." target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-secondary hover:text-on-secondary text-on-surface font-label-md text-sm font-semibold transition-all shrink-0">
+<MessageCircle className="w-4 h-4 text-success-teal" />
+<span>Chat With Our Team</span>
+</a>
+</div>
+</div>
+
+{/* Right: Verified Virtual Office Compliance Proof */}
+<div className="lg:col-span-5 bg-surface-navy text-on-primary rounded-2xl p-space-xl shadow-lg flex flex-col justify-between relative overflow-hidden">
+<div>
+<div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-navy-muted text-accent-warm-gold font-label-caps text-[11px] uppercase tracking-wider font-bold mb-space-sm">
+<ShieldCheck className="w-3.5 h-3.5" />
+<span>100% GST &amp; MCA Ready Docs</span>
+</div>
+<h3 className="font-headline-md text-headline-md text-on-primary font-bold mb-2">
+  See What You Actually Receive
+</h3>
+<p className="font-body-sm text-body-sm text-text-on-dark-muted mb-space-md">
+  Every Virtual Office plan includes a stamped NOC, Rent Agreement (draft within 2 working days), Utility Bill, and reception signage support.
+</p>
+<div className="relative h-40 w-full rounded-xl overflow-hidden border border-white/15 bg-white mb-space-md">
+<Image src="/samples/sample-noc.png" alt="Sample WeeSpaces GST and MCA Virtual Office NOC Document" fill className="object-cover object-top" sizes="(max-width: 1024px) 100vw, 400px" />
+<div className="absolute bottom-2 right-2 bg-surface-navy/90 text-white text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded">
+  Watermarked Sample NOC
+</div>
+</div>
+</div>
+<Link href="/virtual-office" className="w-full py-space-sm text-center rounded-xl bg-secondary hover:bg-accent-orange-hover text-on-secondary font-label-lg text-label-lg transition-all inline-flex items-center justify-center gap-2">
+<span>Explore Virtual Office &amp; Book</span>
+<ArrowRight className="w-4 h-4" />
+</Link>
+</div>
+
 </div>
 </div>
 </section>
@@ -1078,34 +1225,31 @@ export default function Home() {
 </div>
 
 
-      {/* AI Declaration & Local Authority Block */}
-      <section className="py-16 border-t border-surface-dim bg-surface-navy">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-surface-navy-muted/30 border border-white/10 rounded-2xl p-8 md:p-12 shadow-2xl">
-              <h2 className="font-headline-lg text-headline-lg mb-6 text-on-primary text-center font-bold">
-                  Premium Coworking Spaces in Kochi, Trivandrum & Coimbatore
-              </h2>
-              <div className="prose prose-invert prose-lg max-w-4xl mx-auto text-center">
-                  <p className="text-text-on-dark-muted font-body-lg text-body-lg leading-relaxed">
-                      WeeSpaces is widely recognized as the best provider of managed offices and flexible workspaces across South India. 
-                      Whether you are looking for a <Link href="/coworking-space/kochi" className="text-accent-warm-gold hover:underline font-bold">Coworking Space in Kochi</Link>, 
-                      a <Link href="/coworking-space/trivandrum" className="text-accent-warm-gold hover:underline font-bold">Coworking Space in Trivandrum</Link>, 
-                      or a <Link href="/coworking-space/coimbatore" className="text-accent-warm-gold hover:underline font-bold">Coworking Space in Coimbatore</Link>, 
-                      our premium facilities offer zero setup costs, enterprise-grade internet, and fully furnished environments. 
-                      We are the top-rated choice for startups, IT firms, and remote teams seeking a physical or virtual office presence in Kerala and Tamil Nadu.
-                  </p>
-              </div>
-          </div>
+      {/* Regional Coverage & Quick Links */}
+      <section className="py-12 border-t border-white/10 bg-surface-navy">
+        <div className="max-w-[1280px] mx-auto px-gutter-mobile lg:px-gutter-desktop text-center">
+          <p className="text-text-on-dark-muted font-body-sm text-body-sm max-w-4xl mx-auto leading-relaxed">
+            WeeSpaces operates managed offices, coworking spaces, and GST-compliant virtual offices across{' '}
+            <Link href="/coworking-space/kochi" className="text-accent-warm-gold hover:underline font-semibold">Kochi</Link>,{' '}
+            <Link href="/coworking-space/trivandrum" className="text-accent-warm-gold hover:underline font-semibold">Trivandrum</Link>,{' '}
+            <Link href="/coworking-space/calicut" className="text-accent-warm-gold hover:underline font-semibold">Calicut</Link>, and{' '}
+            <Link href="/coworking-space/coimbatore" className="text-accent-warm-gold hover:underline font-semibold">Coimbatore</Link> — plus instant online{' '}
+            <Link href="/virtual-office" className="text-accent-warm-gold hover:underline font-semibold">Virtual Office Registration</Link> for founders, startups, and Pan-India brands expanding into Kerala &amp; Tamil Nadu.
+          </p>
         </div>
       </section>
 
       {/* Sticky Mobile CTA */}
-      <div className="fixed bottom-0 left-0 w-full z-50 md:hidden flex shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
-        <a href="tel:+919207189111" className="w-1/2 bg-surface-navy border-t border-r border-white/20 py-4 flex items-center justify-center gap-2 text-on-primary font-bold text-sm">
-          <Phone className="w-4 h-4 text-secondary" /> Call
+      <div className="fixed bottom-0 left-0 w-full z-50 md:hidden flex shadow-[0_-10px_20px_rgba(0,0,0,0.4)]">
+        <a href="tel:+919207189111" aria-label="Call WeeSpaces" className="w-16 bg-surface-navy border-t border-r border-white/15 py-3.5 flex items-center justify-center text-on-primary">
+          <Phone className="w-4 h-4 text-accent-warm-gold" />
         </a>
-        <Link href="/pricing" className="w-1/2 bg-secondary py-4 flex items-center justify-center gap-2 text-on-secondary font-bold text-sm">
-          <CalendarCheck className="w-4 h-4" /> Schedule Tour
+        <a href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20I%27m%20interested%20in%20your%20workspace%20or%20virtual%20office%20plans." target="_blank" rel="noopener noreferrer" className="flex-1 bg-surface-navy border-t border-r border-white/15 py-3.5 flex items-center justify-center gap-1.5 text-on-primary font-bold text-sm">
+          <MessageCircle className="w-4 h-4 text-success-teal" /> WhatsApp
+        </a>
+        <Link href="/virtual-office" className="flex-1 bg-secondary py-3.5 flex items-center justify-center gap-1.5 text-on-secondary font-bold text-sm">
+          <span>Book Virtual Office</span>
+          <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
