@@ -172,10 +172,10 @@ export async function sendCustomerPaymentReceipt(params: {
                     : ''
                 }
               </div>
-              <h3 style="margin-bottom: 8px;">Next Step: 48-Hour Document Issuance</h3>
-              <p style="margin-top: 0;">Our compliance onboarding team will reach out shortly via WhatsApp/Call (+91 92071 89111) to collect your KYC documents (PAN, Aadhaar, COI if incorporated) and issue your Notarized Rent Agreement, Property NOC &amp; Commercial Electricity Bill within 48 hours.</p>
-              <p>Need faster assistance? Message our priority desk directly at <a href="https://wa.me/919207189111">+91 92071 89111</a>.</p>
-              <p>Warm regards,<br/><strong>WeeSpaces Compliance &amp; Onboarding Team</strong></p>
+              <h3 style="margin-bottom: 8px;">Next Step: 2-Working-Day Draft Agreement</h3>
+              <p style="margin-top: 0;">Please submit your official name, registered company name (or Not Registered), designation, address proof, core services, and payment screenshot on the confirmation page. Our Documentation Department will provide your draft agreement for approval within <strong>2 working days</strong> after receiving your details.</p>
+              <p>For Documentation &amp; Agreement support, call or WhatsApp our Documentation Department directly at <a href="tel:+919946446333">+91 99464 46333</a> / <a href="https://wa.me/919946446333">WhatsApp +91 99464 46333</a>.</p>
+              <p>Warm regards,<br/><strong>WeeSpaces Documentation &amp; Onboarding Team</strong></p>
             </div>
           </div>
         `,
