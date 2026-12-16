@@ -135,7 +135,11 @@ export async function POST(request: Request) {
     }
     
     // B. Send Automated Nurture Email to the Lead (if they requested a guide)
-    if (resendApiKey && body.leadMagnet === 'pricing_guide' && body.email) {
+    if (
+      resendApiKey &&
+      (body.leadMagnet === 'pricing_guide' || body.leadMagnet === 'workspace_rate_card_and_sample_noc') &&
+      body.email
+    ) {
       promises.push(
         fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -153,10 +157,10 @@ export async function POST(request: Request) {
                 <p>Thanks for requesting the <strong>South India Workspace Pricing Guide</strong>.</p>
                 <p>As promised, here is the direct link to download your copy:</p>
                 <div style="margin: 30px 0;">
-                  <a href="https://weespaces.in/pricing-guide.pdf" style="background-color: #fca311; color: #14213d; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px;">Download The Guide (PDF)</a>
+                  <a href="https://www.weespaces.in/pricing-guide.pdf" style="background-color: #fca311; color: #14213d; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px;">Download The Guide (PDF)</a>
                 </div>
-                <p>Inside, you'll find the exact per-seat breakdown for Kochi, Trivandrum, Calicut, and Coimbatore, plus hidden fees to watch out for.</p>
-                <p>If you're ready to explore spaces, just reply directly to this email or <a href="https://weespaces.in/">book a tour online</a>.</p>
+                <p>Inside, you'll find the exact per-seat and Virtual Office breakdown for Kochi, Trivandrum, Calicut, and Coimbatore, plus hidden fees to watch out for.</p>
+                <p>If you're ready to explore spaces, just reply directly to this email or <a href="https://www.weespaces.in/book-tour">book a tour online</a>.</p>
                 <p>Best,<br>The WeeSpaces Team</p>
               </div>
             `
