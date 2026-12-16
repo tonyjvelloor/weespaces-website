@@ -541,25 +541,55 @@ export default function VirtualOfficeCheckoutWidget({
           <strong>+91 {phone}</strong> within 15 minutes with sample Rent Agreement &amp; NOC drafts.
         </p>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 text-left text-xs space-y-1.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4 text-left text-xs space-y-1.5">
           <div className="flex justify-between">
             <span className="text-gray-500">Selected Hub:</span>
             <span className="font-bold text-navy">{activePlan.name} ({activePlan.state})</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-gray-500">Annual Subscription:</span>
-            <span className="font-bold text-navy">{formatINR(quote.termBaseInr)} + 18% GST ({formatINR(quote.termTotalInr)})</span>
-          </div>
+          {quote.promoApplied ? (
+            <>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Offline / Callback Rate:</span>
+                <span className="font-bold text-gray-600">{formatINR(activePlan.basePriceInr)} + 18% GST ({formatINR(activePlan.totalPriceInr)})</span>
+              </div>
+              <div className="flex justify-between pt-1 border-t border-slate-200">
+                <span className="text-emerald-700 font-bold">Digital-Only Online Rate:</span>
+                <span className="font-black text-emerald-700">{formatINR(quote.termBaseInr)} + 18% GST (Save ₹1,771)</span>
+              </div>
+            </>
+          ) : (
+            <div className="flex justify-between">
+              <span className="text-gray-500">Annual Subscription:</span>
+              <span className="font-bold text-navy">{formatINR(quote.termBaseInr)} + 18% GST ({formatINR(quote.termTotalInr)})</span>
+            </div>
+          )}
         </div>
+
+        {quote.promoApplied && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-left text-[11px] text-amber-950 leading-snug">
+            <strong>Don&apos;t lose the ₹8,999/yr Digital-Only Offer!</strong> Lock this rate right now with a <strong>₹1,999 partial token</strong> (100% credited to your plan, balance due after CA/KYC review) before pricing reverts to ₹10,500/yr offline.
+          </div>
+        )}
 
         <button
           type="button"
           onClick={() => {
+            if (quote.promoApplied) {
+              setWidgetMode('book');
+              setPaymentOption('booking_hold');
+            }
             setCallbackSuccess(false);
           }}
-          className="w-full bg-navy hover:bg-navy/90 text-white font-bold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2 mb-3 cursor-pointer"
+          className={`w-full font-black py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2 mb-3 cursor-pointer shadow-md transition-all ${
+            quote.promoApplied
+              ? 'bg-accent hover:bg-accent-light text-navy'
+              : 'bg-navy hover:bg-navy/90 text-white'
+          }`}
         >
-          <CreditCard className="w-4 h-4 text-accent" /> Want Instant 48-Hr Activation? Pay Online Now
+          <CreditCard className={`w-4 h-4 ${quote.promoApplied ? 'text-navy' : 'text-accent'}`} />{' '}
+          {quote.promoApplied
+            ? `Lock ₹8,999 Digital-Only Rate Now (${formatINR(BOOKING_HOLD_AMOUNT_INR)} Token)`
+            : 'Want Instant 48-Hr Activation? Pay Online Now'}
         </button>
         <a
           href={waUrl}
@@ -608,13 +638,13 @@ export default function VirtualOfficeCheckoutWidget({
             setWidgetMode('book');
             setStatusMessage(null);
           }}
-          className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`py-2 px-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             widgetMode === 'book'
               ? 'bg-navy text-white shadow-sm'
               : 'text-slate-600 hover:text-navy'
           }`}
         >
-          <Lock className="w-3.5 h-3.5" /> Book Online Now
+          <Lock className="w-3.5 h-3.5" /> {quote.promoApplied ? 'Lock ₹8,999 Online' : 'Book Online Now'}
         </button>
         <button
           type="button"
@@ -622,15 +652,34 @@ export default function VirtualOfficeCheckoutWidget({
             setWidgetMode('enquire');
             setStatusMessage(null);
           }}
-          className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`py-2 px-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             widgetMode === 'enquire'
               ? 'bg-navy text-white shadow-sm'
               : 'text-slate-600 hover:text-navy'
           }`}
         >
-          <PhoneCall className="w-3.5 h-3.5" /> Free Callback &amp; Quote
+          <PhoneCall className="w-3.5 h-3.5" /> {quote.promoApplied ? 'Callback (₹10,500)' : 'Free Callback & Quote'}
         </button>
       </div>
+
+      {/* Digital-Only Rate Notice when user switches to Offline Callback on ₹8,999 Offer */}
+      {quote.promoApplied && widgetMode === 'enquire' && (
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 mb-4 text-[11px] text-amber-950 space-y-2">
+          <div className="leading-snug">
+            <strong>Digital-Only Offer Notice:</strong> The discounted <strong>₹8,999/yr + GST</strong> rate is strictly for online bookings (full payment or <strong>₹1,999 partial price-lock token</strong>). Offline callback bookings revert to standard <strong>₹10,500/yr + GST</strong>.
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setWidgetMode('book');
+              setPaymentOption('booking_hold');
+            }}
+            className="inline-flex items-center gap-1 font-black text-navy underline underline-offset-2 hover:text-amber-700 cursor-pointer"
+          >
+            Lock ₹8,999 online now with ₹1,999 token (100% adjusted) →
+          </button>
+        </div>
+      )}
 
       {/* City Tabs */}
       <div className={`grid gap-2 mb-4 ${keralaOnly ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
@@ -1019,6 +1068,8 @@ export default function VirtualOfficeCheckoutWidget({
               <PhoneCall className="w-3.5 h-3.5 text-navy" />
               {isSubmittingLead
                 ? 'Saving Enquiry...'
+                : quote.promoApplied
+                ? 'Prefer offline callback? Request Callback (Standard ₹10,500/yr + GST applies)'
                 : 'Not ready to pay yet? Request a Free 15-Min Compliance Callback'}
             </button>
 
