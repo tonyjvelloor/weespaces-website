@@ -10,6 +10,7 @@ export default function CampaignLeadForm({ branch = "Campaign Default", defaultC
     name: '',
     companyName: '',
     phone: '',
+    email: '',
     city: defaultCity,
     businessType: 'Private Limited (Pvt Ltd)'
   });
@@ -33,6 +34,12 @@ export default function CampaignLeadForm({ branch = "Campaign Default", defaultC
       return;
     }
 
+    if (!formData.email.trim() || !formData.email.includes('@')) {
+      setError('Please enter a valid email address.');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const pageUrl = typeof window !== 'undefined' ? window.location.href : 'Unknown URL';
       const source = `${branch} (City: ${formData.city}, Business Type: ${formData.businessType}) - URL: ${pageUrl}`;
@@ -45,7 +52,8 @@ export default function CampaignLeadForm({ branch = "Campaign Default", defaultC
         body: JSON.stringify({ 
           name: formData.name, 
           companyName: formData.companyName,
-          phone, 
+          phone,
+          email: formData.email.trim(),
           source, 
           location: formData.city,
           requirement: 'Virtual Office (Campaign)',
@@ -109,7 +117,7 @@ export default function CampaignLeadForm({ branch = "Campaign Default", defaultC
       </div>
 
       <div>
-        <label className="block text-white/60 text-xs font-bold uppercase tracking-wider mb-2">Mobile Number</label>
+        <label className="block text-white/60 text-xs font-bold uppercase tracking-wider mb-2">Mobile Number *</label>
         <div className="relative">
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40">+91</span>
           <input 
@@ -121,6 +129,18 @@ export default function CampaignLeadForm({ branch = "Campaign Default", defaultC
             placeholder="10-digit number"
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-white/60 text-xs font-bold uppercase tracking-wider mb-2">Email Address *</label>
+        <input 
+          type="email" 
+          required
+          value={formData.email}
+          onChange={(e) => setFormData({...formData, email: e.target.value})}
+          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/20 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
+          placeholder="you@company.com"
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-4">

@@ -111,6 +111,7 @@ export default function VirtualOfficeCheckoutWidget({
   const [sampleTab, setSampleTab] = useState<'noc' | 'agreement' | 'utility'>('noc');
   const [sampleUnlocked, setSampleUnlocked] = useState(false);
   const [samplePhone, setSamplePhone] = useState('');
+  const [sampleEmail, setSampleEmail] = useState('');
   const [isUnlockingSample, setIsUnlockingSample] = useState(false);
 
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'error' | 'info' | 'success' } | null>(null);
@@ -406,7 +407,7 @@ export default function VirtualOfficeCheckoutWidget({
   // Secondary Conversion Path: Capture Lead for 15-Min Compliance Callback (zero paywall)
   const handleRequestCallback = async () => {
     setStatusMessage(null);
-    const validationError = validateFields(false);
+    const validationError = validateFields(true);
     if (validationError) {
       setStatusMessage({ text: validationError, type: 'error' });
       return;
@@ -470,7 +471,8 @@ export default function VirtualOfficeCheckoutWidget({
   const handleUnlockSample = async (e: React.FormEvent) => {
     e.preventDefault();
     const digits = samplePhone.replace(/\D/g, '');
-    if (digits.length !== 10 || isUnlockingSample) return;
+    const cleanedSampleEmail = sampleEmail.trim();
+    if (digits.length !== 10 || !cleanedSampleEmail.includes('@') || isUnlockingSample) return;
 
     setIsUnlockingSample(true);
     try {
@@ -485,7 +487,7 @@ export default function VirtualOfficeCheckoutWidget({
           name: name.trim() || 'Sample NOC Viewer',
           companyName: companyName.trim(),
           phone: normalizedPhone,
-          email: email.trim(),
+          email: cleanedSampleEmail,
           location: `${activePlan.name} (${activePlan.state})`,
           budget: `${formatINR(quote.termBaseInr)}/yr + GST`,
           source: `${source} — Sample NOC Unlock`,
@@ -511,6 +513,7 @@ export default function VirtualOfficeCheckoutWidget({
       });
 
       if (!phone) setPhone(digits);
+      if (!email) setEmail(cleanedSampleEmail);
       setSampleUnlocked(true);
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('voSampleUnlocked', 'true');
@@ -851,7 +854,8 @@ export default function VirtualOfficeCheckoutWidget({
           </div>
           <input
             type="email"
-            placeholder="Email (for Tax Invoice)"
+            required
+            placeholder="Email Address *"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-slate-50 text-navy text-sm font-medium focus:bg-white focus:border-navy outline-none"
@@ -1089,7 +1093,7 @@ export default function VirtualOfficeCheckoutWidget({
                     Unlock Full Sample NOC &amp; 6-Page Rent Agreement
                   </h5>
                   <p className="text-[11px] text-gray-600 mb-3 max-w-xs">
-                    Enter your WhatsApp / mobile number for instant access to the watermarked GST &amp; MCA compliance samples.
+                    Enter your mobile number and email for instant access to the watermarked GST &amp; MCA compliance samples.
                   </p>
                   <form onSubmit={handleUnlockSample} className="w-full max-w-xs space-y-2">
                     <div className="flex">
@@ -1106,9 +1110,17 @@ export default function VirtualOfficeCheckoutWidget({
                         className="w-full px-3 py-2.5 rounded-r-xl border border-gray-300 bg-white text-navy text-sm font-semibold focus:border-navy outline-none"
                       />
                     </div>
+                    <input
+                      type="email"
+                      required
+                      placeholder="Email Address *"
+                      value={sampleEmail}
+                      onChange={(e) => setSampleEmail(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-navy text-sm font-semibold focus:border-navy outline-none"
+                    />
                     <button
                       type="submit"
-                      disabled={isUnlockingSample || samplePhone.replace(/\D/g, '').length !== 10}
+                      disabled={isUnlockingSample || samplePhone.replace(/\D/g, '').length !== 10 || !sampleEmail.includes('@')}
                       className="w-full bg-accent hover:bg-accent-light text-navy font-black py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       {isUnlockingSample ? (

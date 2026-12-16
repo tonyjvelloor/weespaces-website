@@ -62,7 +62,7 @@ export default function VOExitIntentPopup({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone || isSubmitting) return;
+    if (!phone || !email.trim().includes('@') || isSubmitting) return;
 
     setIsSubmitting(true);
 
@@ -213,9 +213,10 @@ export default function VOExitIntentPopup({
                   />
                   <input
                     type="email"
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email (for sample NOC)"
+                    placeholder="Email Address *"
                     className="w-full bg-gray-50 border border-gray-200 text-navy px-4 py-3 rounded-xl text-sm font-medium outline-none focus:border-accent"
                   />
                 </div>

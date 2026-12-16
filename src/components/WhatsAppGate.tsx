@@ -16,6 +16,7 @@ export default function WhatsAppGate({ isOpen, onClose, context, pageUrl }: What
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
+    email: '',
     city: context.city || 'Kochi',
     service: context.service || ''
   });
@@ -86,6 +87,12 @@ export default function WhatsAppGate({ isOpen, onClose, context, pageUrl }: What
       return;
     }
 
+    if (!formData.email.trim() || !formData.email.includes('@')) {
+      setError('Please enter a valid email address.');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const source = `WhatsApp Gate - ${formData.service || context.service || 'Unknown'} - URL: ${pageUrl}`;
       const phoneRaw = formData.phone;
@@ -99,7 +106,8 @@ export default function WhatsAppGate({ isOpen, onClose, context, pageUrl }: What
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           name: formData.name, 
-          phone, 
+          phone,
+          email: formData.email.trim(),
           source, 
           location: formData.city,
           requirement: formData.service || context.service || 'WhatsApp Inquiry',
@@ -196,7 +204,7 @@ export default function WhatsAppGate({ isOpen, onClose, context, pageUrl }: What
             </div>
             
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Phone Number</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1">Phone Number *</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">+91</span>
                 <input 
@@ -209,6 +217,19 @@ export default function WhatsAppGate({ isOpen, onClose, context, pageUrl }: What
                   className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#25D366]/20 focus:border-[#25D366] transition-all outline-none text-navy"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1">Email Address *</label>
+              <input 
+                type="email" 
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                placeholder="you@company.com"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#25D366]/20 focus:border-[#25D366] transition-all outline-none text-navy"
+              />
               {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
             </div>
 

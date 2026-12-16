@@ -255,9 +255,10 @@ export default function QuickFinder() {
             </div>
 
             <div>
-              <label className="block font-label-sm text-label-sm font-bold text-on-surface mb-1">Email Address <span className="font-normal text-on-surface-variant">(Optional)</span></label>
+              <label className="block font-label-sm text-label-sm font-bold text-on-surface mb-1">Email Address *</label>
               <input 
                 type="email" 
+                required
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 className="w-full h-12 px-space-sm rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white text-on-surface font-body-md transition-all outline-none" 

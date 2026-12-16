@@ -229,10 +229,11 @@ export default function PartnerLeadForm() {
 
         <div>
           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
-            Email Address (Optional — for PDF Proposal)
+            Email Address *
           </label>
           <input
             type="email"
+            required
             placeholder="owner@company.com"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}

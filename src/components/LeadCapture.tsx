@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 
 export default function LeadCapture() {
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -10,7 +11,15 @@ export default function LeadCapture() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length !== 10) {
+      setErrorMsg('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
 
     setIsSubmitting(true);
     setErrorMsg('');
@@ -21,10 +30,12 @@ export default function LeadCapture() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email,
+          phone: `+91${digits}`,
+          email: email.trim(),
           name: 'Report Download Lead',
           requirement: '2026 Kerala Office Cost Report',
           source: 'Lead Magnet Banner',
+          leadMagnet: 'pricing_guide',
           pageUrl,
         }),
       });
@@ -74,10 +85,24 @@ export default function LeadCapture() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-space-sm max-w-md mx-auto">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-space-sm max-w-2xl mx-auto">
+          <div className="flex flex-1">
+            <span className="inline-flex items-center px-3 rounded-l-xl bg-surface-card/90 border-r border-outline-variant/20 text-on-surface-variant font-bold text-sm">
+              +91
+            </span>
+            <input 
+              type="tel"
+              inputMode="tel"
+              placeholder="10-digit mobile *"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              className="w-full px-space-md py-space-md rounded-r-xl bg-surface-card text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/50 placeholder:text-on-surface-variant/50"
+              required
+            />
+          </div>
           <input 
             type="email" 
-            placeholder="Enter your work email" 
+            placeholder="Work email *" 
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="flex-1 px-space-md py-space-md rounded-xl bg-surface-card text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/50 placeholder:text-on-surface-variant/50"

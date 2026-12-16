@@ -26,7 +26,8 @@ export default function LeadForm({ branch = "", source: defaultSource, hidePrici
     timeline: '',
     name: '',
     companyName: '',
-    phone: ''
+    phone: '',
+    email: ''
   });
 
   const allSteps = [
@@ -330,6 +331,18 @@ export default function LeadForm({ branch = "", source: defaultSource, hidePrici
                   />
                   <label htmlFor="phone" className="absolute left-4 top-4 text-white/50 text-sm transition-all peer-focus:text-xs peer-focus:top-2 peer-focus:text-accent peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-white/70 pointer-events-none">Phone Number *</label>
                 </div>
+              </div>
+              <div className="relative">
+                <input
+                  id="lead-email"
+                  value={formDataState.email}
+                  onChange={(e) => setFormDataState({ ...formDataState, email: e.target.value })}
+                  className="peer w-full bg-navy-dark/50 border border-white/10 rounded-xl px-4 pt-6 pb-2 text-white focus:border-accent focus:ring-1 focus:ring-accent focus:bg-white/5 transition-all outline-none"
+                  placeholder=" "
+                  type="email"
+                  required
+                />
+                <label htmlFor="lead-email" className="absolute left-4 top-4 text-white/50 text-sm transition-all peer-focus:text-xs peer-focus:top-2 peer-focus:text-accent peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-white/70 pointer-events-none">Email Address *</label>
               </div>
               <div className="flex flex-wrap gap-2 pt-2">
                 {[formDataState.requirement, formDataState.teamSize, formDataState.location].filter(Boolean).map((val) => (

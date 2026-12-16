@@ -9,6 +9,7 @@ export default function ExitIntentPopup() {
   const [hasTriggered, setHasTriggered] = useState(false);
   const [city, setCity] = useState('Kochi');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,7 +53,7 @@ export default function ExitIntentPopup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const digits = phone.replace(/\D/g, '');
-    if (digits.length !== 10 || isSubmitting) return;
+    if (digits.length !== 10 || !email.trim().includes('@') || isSubmitting) return;
 
     setIsSubmitting(true);
 
@@ -67,6 +68,7 @@ export default function ExitIntentPopup() {
         body: JSON.stringify({
           name: 'Exit Intent Warm Lead',
           phone: normalizedPhone,
+          email: email.trim(),
           location: city,
           requirement: 'Requested Rate Card, Hub Addresses & Sample NOC on WhatsApp',
           source: 'Main Site Exit Intent Popup',
@@ -206,7 +208,7 @@ export default function ExitIntentPopup() {
                   <input
                     type="tel"
                     inputMode="tel"
-                    placeholder="Enter 10-digit WhatsApp / Mobile *"
+                    placeholder="10-Digit WhatsApp / Mobile *"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
@@ -214,9 +216,18 @@ export default function ExitIntentPopup() {
                   />
                 </div>
 
+                <input
+                  type="email"
+                  placeholder="Work Email Address *"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-white border border-gray-200 text-navy px-4 py-3.5 rounded-xl outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all font-semibold text-sm"
+                />
+
                 <button
                   type="submit"
-                  disabled={isSubmitting || phone.replace(/\D/g, '').length !== 10}
+                  disabled={isSubmitting || phone.replace(/\D/g, '').length !== 10 || !email.includes('@')}
                   className="w-full bg-accent hover:bg-accent/90 text-navy px-5 py-3.5 rounded-xl font-black text-sm transition-all flex items-center justify-center gap-2 group shadow-lg disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? 'Sending...' : `Send ${city} Rate Card & Sample NOC`}

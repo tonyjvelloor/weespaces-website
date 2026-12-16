@@ -25,6 +25,7 @@ export default function WarmCallbackStrip({
 
   const [city, setCity] = useState(cities[0]);
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -34,6 +35,10 @@ export default function WarmCallbackStrip({
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 10) {
       setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please enter a valid email address.');
       return;
     }
 
@@ -50,6 +55,7 @@ export default function WarmCallbackStrip({
         body: JSON.stringify({
           name: 'Quick Callback Lead',
           phone: normalizedPhone,
+          email: email.trim(),
           location: city,
           requirement,
           source,
@@ -145,8 +151,8 @@ export default function WarmCallbackStrip({
                   ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <div className="flex flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="flex">
                     <span className="inline-flex items-center px-3 rounded-l-xl bg-white/15 border border-r-0 border-white/20 text-white/90 text-xs font-bold">
                       +91
                     </span>
@@ -154,28 +160,36 @@ export default function WarmCallbackStrip({
                       type="tel"
                       required
                       inputMode="tel"
-                      placeholder="Enter 10-digit mobile number"
+                      placeholder="10-digit mobile *"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       className="w-full px-3.5 py-3 rounded-r-xl bg-white text-slate-900 text-sm font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-secondary"
                     />
                   </div>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-5 py-3 rounded-xl bg-secondary hover:bg-accent-orange-hover text-on-secondary font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer disabled:opacity-60 shadow-md"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> Sending...
-                      </>
-                    ) : (
-                      <>
-                        Call Me Back <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
+                  <input
+                    type="email"
+                    required
+                    placeholder="Email address *"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-3 rounded-xl bg-white text-slate-900 text-sm font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-secondary"
+                  />
                 </div>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full px-5 py-3 rounded-xl bg-secondary hover:bg-accent-orange-hover text-on-secondary font-bold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 shadow-md"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      Call Me Back &amp; Email Details <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
 
                 {error && <p className="text-xs text-red-300 font-semibold">{error}</p>}
               </form>
