@@ -50,7 +50,7 @@ export default function KeralaNewYearOfferPage() {
 
       {/* HERO SECTION */}
       <section className="relative pt-10 pb-20 overflow-hidden bg-navy">
-        <div className="absolute inset-0 bg-[url('/images/kochi_coworking.jpg')] opacity-[0.15] mix-blend-overlay bg-cover bg-center" />
+        <div className="absolute inset-0 bg-[url('/images/branches/kochi/reception.jpg')] opacity-[0.15] mix-blend-overlay bg-cover bg-center" />
         <div className="absolute inset-0 bg-gradient-to-b from-navy/60 to-navy" />
 
         <div className="container relative z-10 mx-auto px-4 max-w-7xl">
@@ -241,27 +241,27 @@ export default function KeralaNewYearOfferPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 h-auto md:h-[380px]">
             <div className="relative rounded-3xl overflow-hidden h-[260px] md:h-full">
-              <Image src="/images/exterior.jpg" alt="WeeSpaces Commercial Building" fill className="object-cover" />
+              <Image src="/images/branches/kochi/reception.jpg" alt="WeeSpaces Kochi Branded Reception" fill className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 text-white">
-                <h3 className="font-bold text-lg">Prime Commercial Hubs</h3>
-                <p className="text-xs text-gray-200">GST &amp; MCA Verified Door Numbers</p>
+                <h3 className="font-bold text-lg">Kochi Branded Reception</h3>
+                <p className="text-xs text-gray-200">Staffed front desk &amp; GST verification</p>
               </div>
             </div>
             <div className="relative rounded-3xl overflow-hidden h-[260px] md:h-full">
-              <Image src="/images/kochi_coworking.jpg" alt="Kochi Reception" fill className="object-cover" />
+              <Image src="/images/branches/calicut/reception.jpg" alt="WeeSpaces Calicut Reception & Biometric Entry" fill className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 text-white">
-                <h3 className="font-bold text-lg">Staffed Front-Desk Reception</h3>
-                <p className="text-xs text-gray-200">Handles courier &amp; officer inspections</p>
+                <h3 className="font-bold text-lg">Calicut Hub Reception</h3>
+                <p className="text-xs text-gray-200">Courier logging &amp; biometric access</p>
               </div>
             </div>
             <div className="relative rounded-3xl overflow-hidden h-[260px] md:h-full">
-              <Image src="/images/calicut_coworking.jpg" alt="Calicut Workspace" fill className="object-cover" />
+              <Image src="/images/branches/trivandrum/image1.jpg" alt="WeeSpaces Trivandrum Conference Room" fill className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 text-white">
-                <h3 className="font-bold text-lg">On-Demand Meeting Rooms</h3>
-                <p className="text-xs text-gray-200">Available whenever you host clients</p>
+                <h3 className="font-bold text-lg">Trivandrum Meeting Rooms</h3>
+                <p className="text-xs text-gray-200">On-demand rooms when hosting clients</p>
               </div>
             </div>
           </div>

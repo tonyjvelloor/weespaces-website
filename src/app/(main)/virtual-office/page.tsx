@@ -115,7 +115,7 @@ export default function VirtualOfficeHub() {
       {/* 1. HERO SECTION */}
       <section className="relative pt-32 pb-40 bg-navy overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <Image src="/images/exterior.jpg" alt="WeeSpaces Premium Office" fill className="object-cover opacity-20" priority />
+          <Image src="/images/branches/kochi/reception.jpg" alt="WeeSpaces Branded Virtual Office Reception" fill className="object-cover opacity-20" priority />
           <div className="absolute inset-0 bg-gradient-to-b from-navy/80 via-navy/95 to-navy"></div>
         </div>
         

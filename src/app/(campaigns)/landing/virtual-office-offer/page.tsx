@@ -40,7 +40,7 @@ export default function VirtualOfficeOfferPage() {
 
       {/* HERO SECTION */}
       <section className="relative pt-12 pb-20 overflow-hidden bg-navy">
-        <div className="absolute inset-0 bg-[url('/images/kochi_coworking.jpg')] opacity-[0.15] mix-blend-overlay bg-cover bg-center" />
+        <div className="absolute inset-0 bg-[url('/images/branches/kochi/reception.jpg')] opacity-[0.15] mix-blend-overlay bg-cover bg-center" />
         <div className="absolute inset-0 bg-gradient-to-b from-navy/60 to-navy" />
 
         <div className="container relative z-10 mx-auto px-4 max-w-7xl">
@@ -133,43 +133,43 @@ export default function VirtualOfficeOfferPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-auto md:h-[500px]">
             <div className="relative rounded-3xl overflow-hidden group h-[300px] md:h-full">
               <Image
-                src="/images/exterior.jpg"
-                alt="Premium Building Exterior"
+                src="/images/branches/kochi/reception.jpg"
+                alt="WeeSpaces Kochi Branded Reception"
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
               <div className="absolute bottom-6 left-6 text-white">
-                <h3 className="text-xl font-bold">Grade-A IT Parks</h3>
-                <p className="text-gray-300 text-sm">Impressive infrastructure</p>
+                <h3 className="text-xl font-bold">Kochi Branded Reception</h3>
+                <p className="text-gray-300 text-sm">Staffed front desk &amp; GST inspection support</p>
               </div>
             </div>
 
             <div className="grid grid-rows-2 gap-4 h-[600px] md:h-full">
               <div className="relative rounded-3xl overflow-hidden group">
                 <Image
-                  src="/images/kochi_coworking.jpg"
-                  alt="Modern Reception Area"
+                  src="/images/branches/calicut/reception.jpg"
+                  alt="WeeSpaces Calicut Reception"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 text-white">
-                  <h3 className="text-xl font-bold">Professional Receptions</h3>
+                  <h3 className="text-xl font-bold">Calicut Hub Reception</h3>
                   <p className="text-gray-300 text-sm">We handle your mail and guests</p>
                 </div>
               </div>
               <div className="relative rounded-3xl overflow-hidden group">
                 <Image
-                  src="/images/calicut_coworking.jpg"
-                  alt="Premium Workspaces"
+                  src="/images/branches/trivandrum/image1.jpg"
+                  alt="WeeSpaces Trivandrum Meeting Room"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 text-white">
-                  <h3 className="text-xl font-bold">Modern Interiors</h3>
-                  <p className="text-gray-300 text-sm">Fully furnished layouts</p>
+                  <h3 className="text-xl font-bold">Trivandrum Meeting Rooms</h3>
+                  <p className="text-gray-300 text-sm">On-demand client meeting access</p>
                 </div>
               </div>
             </div>
