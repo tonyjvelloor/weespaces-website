@@ -177,6 +177,7 @@ export async function sendCustomerPaymentReceipt(params: {
       body: JSON.stringify({
         from: 'WeeSpaces Onboarding <hello@weespaces.in>',
         to: params.email,
+        reply_to: getLeadNotificationRecipients(),
         subject: `${isBookingHold ? 'Priority Address Reserved' : 'Payment Confirmed'}: WeeSpaces ${params.cityName} Virtual Office (${params.orderId})`,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">

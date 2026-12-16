@@ -150,6 +150,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             from: 'WeeSpaces <hello@weespaces.in>',
             to: body.email,
+            reply_to: notificationRecipients,
             subject: 'Your 2026 Workspace Pricing Guide is here!',
             html: `
               <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #1a202c;">
@@ -193,6 +194,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             from: 'WeeSpaces Compliance <hello@weespaces.in>',
             to: body.email,
+            reply_to: notificationRecipients,
             subject: `Your ${cityLabel} GST Virtual Office Document Checklist — WeeSpaces`,
             html: `
               <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
@@ -247,7 +249,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             from: getResendFromHeader('WeeSpaces'),
             to: leadEmail,
-            reply_to: 'hello@weespaces.in',
+            reply_to: notificationRecipients,
             subject: 'We’ve received your enquiry — WeeSpaces team will get in touch shortly!',
             html: `
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
