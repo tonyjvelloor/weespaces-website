@@ -286,6 +286,80 @@ export async function POST(request: Request) {
           })
         }).catch(err => console.error("Failed to send lead auto-reply confirmation email:", err))
       );
+
+      // E. Schedule +24h & +70h Automated Follow-Up Emails via Resend scheduled_at (within 72h Resend window)
+      const followUp24h = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      const followUp70h = new Date(Date.now() + 70 * 60 * 60 * 1000).toISOString();
+
+      promises.push(
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: getResendFromHeader('WeeSpaces Compliance'),
+            to: leadEmail,
+            reply_to: notificationRecipients,
+            scheduled_at: followUp24h,
+            subject: `For your CA: WeeSpaces ${cityInfo} Sample NOC & Rent Agreement`,
+            html: `
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
+                <div style="background: #0a192f; color: #ffffff; padding: 22px 26px; border-radius: 12px 12px 0 0;">
+                  <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fca311; margin-bottom: 6px;">CA &amp; Compliance Review Pack</div>
+                  <h2 style="margin: 0; font-size: 20px; color: #ffffff;">Share these sample documents with your CA</h2>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px 26px; border-radius: 0 0 12px 12px; background: #ffffff;">
+                  <p style="margin-top: 0;">Hi <strong>${greetingName}</strong>,</p>
+                  <p>Checking in on your <strong>${cityInfo}</strong> enquiry! Most founders like to share our sample GST &amp; MCA compliance documents with their CA before booking — here are the direct links:</p>
+                  <ul style="padding-left: 18px; margin: 16px 0;">
+                    <li style="margin-bottom: 8px;"><a href="https://www.weespaces.in/samples/sample-noc.pdf" style="color: #0a192f; font-weight: 700;">Download Sample Owner NOC (PDF)</a></li>
+                    <li style="margin-bottom: 8px;"><a href="https://www.weespaces.in/samples/sample-rent-agreement.pdf" style="color: #0a192f; font-weight: 700;">Download Sample 6-Page Rent Agreement (PDF)</a></li>
+                    <li style="margin-bottom: 8px;"><a href="https://www.weespaces.in/pricing-guide.pdf" style="color: #0a192f; font-weight: 700;">Download 2026–27 Workspace Pricing Guide (PDF)</a></li>
+                  </ul>
+                  <p>If your CA has any questions about GST field verification, door numbers, or signage, just reply directly to this email or WhatsApp us at <a href="https://wa.me/919207189111" style="color: #059669; font-weight: 700;">+91 92071 89111</a>.</p>
+                  <p style="font-size: 13px; color: #475569; margin-bottom: 0;">Best regards,<br/><strong>The WeeSpaces Team</strong></p>
+                </div>
+              </div>
+            `
+          })
+        }).catch(err => console.error("Failed to schedule 24h follow-up email:", err))
+      );
+
+      promises.push(
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: getResendFromHeader('WeeSpaces'),
+            to: leadEmail,
+            reply_to: notificationRecipients,
+            scheduled_at: followUp70h,
+            subject: `Still need a ${cityInfo} office address? Lock it online in 2 mins`,
+            html: `
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
+                <div style="background: #0a192f; color: #ffffff; padding: 22px 26px; border-radius: 12px 12px 0 0;">
+                  <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fca311; margin-bottom: 6px;">Quick Reminder</div>
+                  <h2 style="margin: 0; font-size: 20px; color: #ffffff;">Your ${cityInfo} workspace &amp; GST docs in 48 hours</h2>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px 26px; border-radius: 0 0 12px 12px; background: #ffffff;">
+                  <p style="margin-top: 0;">Hi <strong>${greetingName}</strong>,</p>
+                  <p>Just a quick follow-up in case you're still finalizing your <strong>${cityInfo}</strong> Virtual Office or workspace. You can complete your booking online in 2 minutes (or reserve your rate with a <strong>₹1,999 Price-Lock Token</strong> credited 100% toward your plan).</p>
+                  <div style="margin: 22px 0;">
+                    <a href="https://www.weespaces.in/virtual-office#lead-form" style="background-color: #fca311; color: #0a192f; padding: 12px 22px; text-decoration: none; font-weight: 700; border-radius: 8px; display: inline-block; margin-right: 10px; margin-bottom: 10px; font-size: 13px;">Book Online Now</a>
+                    <a href="https://wa.me/919207189111?text=${encodeURIComponent(`Hi WeeSpaces, I'd like to finalize my ${cityInfo} booking.`)}" style="background-color: #25D366; color: #ffffff; padding: 12px 22px; text-decoration: none; font-weight: 700; border-radius: 8px; display: inline-block; margin-bottom: 10px; font-size: 13px;">Message on WhatsApp</a>
+                  </div>
+                  <p style="font-size: 13px; color: #475569; margin-bottom: 0;">Already booked or spoke with our team? Simply ignore this note.<br/><br/>Warm regards,<br/><strong>The WeeSpaces Team</strong> • +91 92071 89111</p>
+                </div>
+              </div>
+            `
+          })
+        }).catch(err => console.error("Failed to schedule 70h follow-up email:", err))
+      );
     }
 
     // 3. Try forwarding to Growth OS

@@ -41,12 +41,13 @@ export async function POST(request: Request) {
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const planTermInput = String(body.planTerm || '1yr').trim();
     const promoCodeInput = String(body.promoCode || '').trim();
+    const addonsInput = Array.isArray(body.addons) ? body.addons : [];
     const metaEventId = String(body.metaEventId || `purchase_${paymentId}`).trim();
     const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
     const attribution = typeof body.attribution === 'object' && body.attribution ? body.attribution : {};
 
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput);
-    const { plan, planTerm, promoCode, termBaseInr, effectiveHubLabel, paymentOption, payableInr, balanceRemainingInr } = quote;
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput, addonsInput);
+    const { plan, planTerm, promoCode, addonsSummary, termBaseInr, effectiveHubLabel, paymentOption, payableInr, balanceRemainingInr } = quote;
 
     // Notify CRM, Google Sheets, Admin & Customer
     await Promise.allSettled([
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
           phone,
           email,
           source: `RAZORPAY PAID (${paymentOption === 'booking_hold' ? 'HOLD DEPOSIT' : promoCode || planTerm.toUpperCase()}) — ${effectiveHubLabel}`,
-          requirement: `PAID: Virtual Office (${planTerm}) — ${purpose}`,
+          requirement: `PAID: Virtual Office (${planTerm}${addonsSummary ? ` + ${addonsSummary}` : ''}) — ${purpose}`,
           location: effectiveHubLabel,
           budget:
             paymentOption === 'booking_hold'

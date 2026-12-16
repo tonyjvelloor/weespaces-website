@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import {
   BOOKING_HOLD_AMOUNT_INR,
+  CHECKOUT_ADDONS,
+  CheckoutAddonId,
   KERALA_NY_8999_BASE_INR,
   PaymentOption,
   PlanTerm,
@@ -97,6 +99,7 @@ export default function VirtualOfficeCheckoutWidget({
   const [selectedCity, setSelectedCity] = useState<string>(initialPlan.slug);
   const [planTerm, setPlanTerm] = useState<PlanTerm>(defaultPlanTerm);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>('full');
+  const [selectedAddons, setSelectedAddons] = useState<CheckoutAddonId[]>([]);
   const [purpose, setPurpose] = useState<string>(defaultPurpose);
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -139,7 +142,11 @@ export default function VirtualOfficeCheckoutWidget({
     return () => window.removeEventListener('weespaces:selectVoCity', handleCityEvent);
   }, []);
 
-  const quote = calculateCheckoutQuote(selectedCity, paymentOption, planTerm, promoCode);
+  const toggleAddon = (id: CheckoutAddonId) => {
+    setSelectedAddons((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const quote = calculateCheckoutQuote(selectedCity, paymentOption, planTerm, promoCode, selectedAddons);
   const activePlan = quote.plan;
   const displayedPlans = Object.values(VIRTUAL_OFFICE_PLANS).filter((p) =>
     keralaOnly ? p.state === 'Kerala' : true
@@ -204,6 +211,7 @@ export default function VirtualOfficeCheckoutWidget({
           city: activePlan.slug,
           planTerm,
           promoCode: quote.promoCode || '',
+          addons: selectedAddons,
           paymentOption,
           purpose,
           source,
@@ -269,6 +277,7 @@ export default function VirtualOfficeCheckoutWidget({
           companyName: companyName.trim(),
           gstin: gstin.trim().toUpperCase(),
           paymentOption,
+          addons: quote.addonsSummary || 'None',
           purpose,
         },
         theme: {
@@ -320,6 +329,7 @@ export default function VirtualOfficeCheckoutWidget({
                 city: activePlan.slug,
                 planTerm,
                 promoCode: quote.promoCode || '',
+                addons: selectedAddons,
                 paymentOption,
                 purpose,
                 metaEventId: purchaseEventId,
@@ -513,7 +523,7 @@ export default function VirtualOfficeCheckoutWidget({
   };
 
   const waUrl = `https://wa.me/919207189111?text=${encodeURIComponent(
-    `Hi WeeSpaces, I want to book the ${activePlan.name} Virtual Office (${formatINR(activePlan.basePriceInr)}/yr + GST) for ${purpose}. Name: ${name || 'Interested Buyer'}`
+    `Hi WeeSpaces, I want to book the ${activePlan.name} Virtual Office (${formatINR(quote.termBaseInr)}/yr + GST) for ${purpose}. Name: ${name || 'Interested Buyer'}`
   )}`;
 
   if (callbackSuccess) {
@@ -535,7 +545,7 @@ export default function VirtualOfficeCheckoutWidget({
           </div>
           <div className="flex justify-between">
             <span className="text-gray-500">Annual Subscription:</span>
-            <span className="font-bold text-navy">{formatINR(activePlan.basePriceInr)} + 18% GST ({formatINR(activePlan.totalPriceInr)})</span>
+            <span className="font-bold text-navy">{formatINR(quote.termBaseInr)} + 18% GST ({formatINR(quote.termTotalInr)})</span>
           </div>
         </div>
 
@@ -769,7 +779,7 @@ export default function VirtualOfficeCheckoutWidget({
         </button>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(
-            `Hi, please review this WeeSpaces Virtual Office option for our ${purpose}:\n• Hub: ${activePlan.regionLabel} (${activePlan.hubSubtitle})\n• Price: ${formatINR(activePlan.basePriceInr)}/year + 18% GST (${formatINR(activePlan.totalPriceInr)} total — 18% ITC claimable)\n• Includes: Notarized Rent Agreement, Owner NOC, Commercial Electricity Bill & Physical GST Verification Support (48-hr turnaround)\n• Details: https://www.weespaces.in/virtual-office/${activePlan.slug}`
+            `Hi, please review this WeeSpaces Virtual Office option for our ${purpose}:\n• Hub: ${activePlan.regionLabel} (${activePlan.hubSubtitle})\n• Price: ${formatINR(quote.termBaseInr)}/year + 18% GST (${formatINR(quote.termTotalInr)} total — 18% ITC claimable)\n• Includes: Notarized Rent Agreement, Owner NOC, Commercial Electricity Bill & Physical GST Verification Support (48-hr turnaround)\n• Details: https://www.weespaces.in/virtual-office/${activePlan.slug}`
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -847,6 +857,50 @@ export default function VirtualOfficeCheckoutWidget({
             className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-slate-50 text-navy text-sm font-medium focus:bg-white focus:border-navy outline-none"
           />
         </div>
+
+        {/* Optional High-Margin Power Add-Ons (Book mode only) */}
+        {widgetMode === 'book' && (
+          <div className="space-y-2">
+            <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+              Optional Priority Add-Ons
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              {CHECKOUT_ADDONS.map((addon) => {
+                const checked = selectedAddons.includes(addon.id);
+                return (
+                  <label
+                    key={addon.id}
+                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ${
+                      checked
+                        ? 'bg-amber-50/70 border-accent shadow-xs'
+                        : 'bg-slate-50/80 border-slate-200 hover:border-navy/30'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleAddon(addon.id)}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-navy accent-navy cursor-pointer shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-navy leading-tight">
+                          {addon.title}
+                        </span>
+                        <span className="text-xs font-black text-emerald-700 whitespace-nowrap">
+                          +{formatINR(addon.priceInr)}
+                        </span>
+                      </div>
+                      <p className="text-[10.5px] text-gray-500 leading-snug mt-0.5">
+                        {addon.subtitle}
+                      </p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Optional B2B GSTIN Input for 18% ITC (Book mode only) */}
         {widgetMode === 'book' && (

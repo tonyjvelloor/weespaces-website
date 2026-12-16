@@ -94,9 +94,46 @@ export function getVirtualOfficePlan(cityInput?: string | null): VirtualOfficeCi
 export type PaymentOption = 'full' | 'booking_hold';
 export type PlanTerm = '1yr' | '2yr' | 'bundle_kerala_cbe';
 export type PromoCode = 'KERALA_NY_8999';
+export type CheckoutAddonId = 'express_docs' | 'mail_forwarding';
+
+export interface CheckoutAddon {
+  id: CheckoutAddonId;
+  title: string;
+  subtitle: string;
+  priceInr: number;
+  badge: string;
+}
+
+export const CHECKOUT_ADDONS: CheckoutAddon[] = [
+  {
+    id: 'express_docs',
+    title: 'Express 24-Hr Priority Docs',
+    subtitle: 'Jump the queue — draft NOC & Agreement within 24 working hours',
+    priceInr: 1500,
+    badge: 'Fastest',
+  },
+  {
+    id: 'mail_forwarding',
+    title: 'Mail Forwarding & Call Alert Pack',
+    subtitle: '1-year courier forwarding & instant WhatsApp/call reception alerts',
+    priceInr: 2500,
+    badge: 'Remote Friendly',
+  },
+];
 
 export const BOOKING_HOLD_AMOUNT_INR = 1999;
 export const KERALA_NY_8999_BASE_INR = 8999;
+
+export function normalizeAddons(input?: unknown): CheckoutAddonId[] {
+  if (!Array.isArray(input)) return [];
+  const validIds = new Set<string>(CHECKOUT_ADDONS.map((a) => a.id));
+  const unique = new Set<CheckoutAddonId>();
+  for (const item of input) {
+    const cleaned = String(item || '').trim().toLowerCase();
+    if (validIds.has(cleaned)) unique.add(cleaned as CheckoutAddonId);
+  }
+  return Array.from(unique);
+}
 
 export function normalizePaymentOption(input?: string | null): PaymentOption {
   return (input || '').trim().toLowerCase() === 'booking_hold' ? 'booking_hold' : 'full';
@@ -123,17 +160,21 @@ export function calculateCheckoutQuote(
   cityInput?: string | null,
   paymentOptionInput?: string | null,
   planTermInput?: string | null,
-  promoCodeInput?: string | null
+  promoCodeInput?: string | null,
+  addonsInput?: unknown
 ) {
   const plan = getVirtualOfficePlan(cityInput);
   const paymentOption = normalizePaymentOption(paymentOptionInput);
   const planTerm = normalizePlanTerm(planTermInput);
   const promoCode = normalizePromoCode(promoCodeInput);
+  const selectedAddonIds = normalizeAddons(addonsInput);
+  const selectedAddons = CHECKOUT_ADDONS.filter((a) => selectedAddonIds.includes(a.id));
+  const addonsBaseInr = selectedAddons.reduce((sum, a) => sum + a.priceInr, 0);
 
   // Kerala-only ₹8,999/yr + GST Year-End / New Year Upgrade Sale
   const promoApplied = promoCode === 'KERALA_NY_8999' && plan.state === 'Kerala' && planTerm === '1yr';
 
-  let termBaseInr = promoApplied ? KERALA_NY_8999_BASE_INR : plan.basePriceInr;
+  let planBaseInr = promoApplied ? KERALA_NY_8999_BASE_INR : plan.basePriceInr;
   let savingsInr = promoApplied ? plan.basePriceInr - KERALA_NY_8999_BASE_INR : 0;
   let termLabel = promoApplied
     ? 'Kerala Now-or-Never Offer (₹8,999/yr + GST)'
@@ -143,17 +184,19 @@ export function calculateCheckoutQuote(
   if (planTerm === '2yr') {
     const isCoimbatore = plan.slug === 'coimbatore';
     savingsInr = isCoimbatore ? 4000 : 2000;
-    termBaseInr = plan.basePriceInr * 2 - savingsInr;
+    planBaseInr = plan.basePriceInr * 2 - savingsInr;
     termLabel = `2-Year Multi-Year Plan (Save ${formatINR(savingsInr)})`;
   } else if (planTerm === 'bundle_kerala_cbe') {
     savingsInr = 2500;
-    termBaseInr = 10500 + 24000 - savingsInr; // 32000
+    planBaseInr = 10500 + 24000 - savingsInr; // 32000
     termLabel = `Kerala (${plan.slug === 'coimbatore' ? 'Kochi' : plan.name}) + Coimbatore Dual-State Bundle`;
     effectiveHubLabel = `${plan.slug === 'coimbatore' ? 'Kochi' : plan.name} (KL) + Coimbatore (TN)`;
   }
 
+  const termBaseInr = planBaseInr + addonsBaseInr;
   const termGstInr = Math.round(termBaseInr * 0.18);
   const termTotalInr = termBaseInr + termGstInr;
+  const addonsSummary = selectedAddons.map((a) => a.title).join(', ');
 
   if (paymentOption === 'booking_hold') {
     return {
@@ -161,6 +204,10 @@ export function calculateCheckoutQuote(
       planTerm,
       promoCode: promoApplied ? promoCode : undefined,
       promoApplied,
+      selectedAddonIds,
+      selectedAddons,
+      addonsBaseInr,
+      addonsSummary,
       termBaseInr,
       termGstInr,
       termTotalInr,
@@ -180,6 +227,10 @@ export function calculateCheckoutQuote(
     planTerm,
     promoCode: promoApplied ? promoCode : undefined,
     promoApplied,
+    selectedAddonIds,
+    selectedAddons,
+    addonsBaseInr,
+    addonsSummary,
     termBaseInr,
     termGstInr,
     termTotalInr,
@@ -190,7 +241,7 @@ export function calculateCheckoutQuote(
     payableInr: termTotalInr,
     amountInPaise: termTotalInr * 100,
     balanceRemainingInr: 0,
-    label: `${termLabel} (incl. 18% GST)`,
+    label: `${termLabel}${addonsSummary ? ` + ${addonsSummary}` : ''} (incl. 18% GST)`,
   };
 }
 

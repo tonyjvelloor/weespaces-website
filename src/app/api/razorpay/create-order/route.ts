@@ -17,6 +17,7 @@ export async function POST(request: Request) {
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const planTermInput = String(body.planTerm || '1yr').trim();
     const promoCodeInput = String(body.promoCode || '').trim();
+    const addonsInput = Array.isArray(body.addons) ? body.addons : [];
     const source = String(body.source || 'Virtual Office Razorpay Checkout').trim();
     const metaEventId = String(body.metaEventId || '').trim();
     const metaBrowserIds = typeof body.metaBrowserIds === 'object' && body.metaBrowserIds ? body.metaBrowserIds : {};
@@ -40,8 +41,8 @@ export async function POST(request: Request) {
     }
 
     // Always resolve authoritative server-side pricing
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput);
-    const { plan, planTerm, promoCode, termTotalInr, termBaseInr, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput, addonsInput);
+    const { plan, planTerm, promoCode, addonsSummary, termTotalInr, termBaseInr, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
 
     // Prepare lead capture promise so it runs immediately and in parallel with Razorpay order creation
     const leadCapturePromise = dispatchLeadAndOrderAlerts(
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
         phone: normalizedPhone,
         email,
         source: `${source} (${paymentOption === 'booking_hold' ? 'Booking Hold Init' : 'Full Checkout Init'})`,
-        requirement: `Virtual Office (${planTerm}) — ${purpose}`,
+        requirement: `Virtual Office (${planTerm}${addonsSummary ? ` + ${addonsSummary}` : ''}) — ${purpose}`,
         location: effectiveHubLabel,
         budget:
           paymentOption === 'booking_hold'
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
         <p><strong>Email:</strong> ${email || 'N/A'}</p>
         <p><strong>City Hub:</strong> ${plan.name} (${plan.state})</p>
         <p><strong>Purpose:</strong> ${purpose}</p>
+        ${addonsSummary ? `<p><strong>Selected Add-Ons:</strong> ${addonsSummary}</p>` : ''}
         <p><strong>Checkout Mode:</strong> ${quote.label}</p>
         <p><strong>Payable Now:</strong> ₹${payableInr.toLocaleString('en-IN')}${
           balanceRemainingInr > 0 ? ` (Remaining ₹${balanceRemainingInr.toLocaleString('en-IN')} on final KYC)` : ''
