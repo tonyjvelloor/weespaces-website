@@ -7,16 +7,30 @@ const DEFAULT_LEAD_RECIPIENTS = [
   'sankesh@weespaces.co.in',
   'Shudhi@weespaces.co.in',
   'BDM@weespaces.co.in',
+  'weespacescoworkingads@gmail.com',
 ];
+
+const ALWAYS_COPY_RECIPIENTS = ['weespacescoworkingads@gmail.com'];
 
 export function getLeadNotificationRecipients(): string[] {
   const raw = process.env.LEAD_NOTIFICATION_EMAIL;
-  if (!raw || !raw.trim()) return DEFAULT_LEAD_RECIPIENTS;
-  const parsed = raw
-    .split(/[\s,;]+/)
-    .map((e) => e.trim())
-    .filter((e) => e.includes('@'));
-  return parsed.length > 0 ? parsed : DEFAULT_LEAD_RECIPIENTS;
+  const base =
+    !raw || !raw.trim()
+      ? DEFAULT_LEAD_RECIPIENTS
+      : raw
+          .split(/[\s,;]+/)
+          .map((e) => e.trim())
+          .filter((e) => e.includes('@'));
+
+  const list = base.length > 0 ? [...base] : [...DEFAULT_LEAD_RECIPIENTS];
+  const seen = new Set(list.map((e) => e.toLowerCase()));
+  for (const extra of ALWAYS_COPY_RECIPIENTS) {
+    if (!seen.has(extra.toLowerCase())) {
+      list.push(extra);
+      seen.add(extra.toLowerCase());
+    }
+  }
+  return list;
 }
 
 export function getResendFromHeader(displayName: string): string {
