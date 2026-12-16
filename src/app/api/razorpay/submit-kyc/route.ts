@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { createRazorpayPaymentLink, dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
+import {
+  createRazorpayPaymentLink,
+  dispatchLeadAndOrderAlerts,
+  getLeadNotificationRecipients,
+  getResendFromHeader,
+} from '@/lib/razorpay/server';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB per document
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
@@ -114,8 +119,8 @@ export async function POST(request: Request) {
 
     // Deliver attached Address Proof + Payment Screenshot directly to Documentation Dept inbox
     const resendApiKey = process.env.RESEND_API_KEY;
-    const notificationEmail = process.env.LEAD_NOTIFICATION_EMAIL;
-    if (resendApiKey && notificationEmail) {
+    const notificationRecipients = getLeadNotificationRecipients();
+    if (resendApiKey && notificationRecipients.length > 0) {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -123,8 +128,8 @@ export async function POST(request: Request) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'WeeSpaces Onboarding <onboarding@resend.dev>',
-          to: notificationEmail,
+          from: getResendFromHeader('WeeSpaces Onboarding'),
+          to: notificationRecipients,
           subject: `📄 VO Documentation Received: ${signatoryName} — ${legalEntityName} (${city})`,
           html: `
             <h2>Paid Virtual Office Documentation Details</h2>

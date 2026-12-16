@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendMetaCapiEvent } from '@/lib/meta/capi';
+import { getLeadNotificationRecipients, getResendFromHeader } from '@/lib/razorpay/server';
 
 // Simple in-memory rate limiter for serverless environment
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
@@ -97,11 +98,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Send Email Notification
+    // 2. Send Email Notification (supports multiple recipients)
     const resendApiKey = process.env.RESEND_API_KEY;
-    const notificationEmail = process.env.LEAD_NOTIFICATION_EMAIL;
+    const notificationRecipients = getLeadNotificationRecipients();
 
-    if (resendApiKey && notificationEmail) {
+    if (resendApiKey && notificationRecipients.length > 0) {
       promises.push(
         fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -110,8 +111,8 @@ export async function POST(request: Request) {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            from: 'WeeSpaces Leads <onboarding@resend.dev>',
-            to: notificationEmail,
+            from: getResendFromHeader('WeeSpaces Leads'),
+            to: notificationRecipients,
             subject: `New Lead: ${body.name} ${body.companyName ? `(${body.companyName})` : ''} - ${body.source}`,
             html: `
               <h2>New Lead Captured!</h2>

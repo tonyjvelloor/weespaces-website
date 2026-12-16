@@ -3,6 +3,27 @@ import crypto from 'crypto';
 const DEFAULT_SHEETS_WEBHOOK =
   'https://script.google.com/macros/s/AKfycbw_5a5IhlPBZvP3e4vCOoaBmLGpDXnKBx7QWogRmwn3rd_dsBlLTlwziFXPkzay9vpD/exec';
 
+const DEFAULT_LEAD_RECIPIENTS = [
+  'sankesh@weespaces.co.in',
+  'Shudhi@weespaces.co.in',
+  'BDM@weespaces.co.in',
+];
+
+export function getLeadNotificationRecipients(): string[] {
+  const raw = process.env.LEAD_NOTIFICATION_EMAIL;
+  if (!raw || !raw.trim()) return DEFAULT_LEAD_RECIPIENTS;
+  const parsed = raw
+    .split(/[\s,;]+/)
+    .map((e) => e.trim())
+    .filter((e) => e.includes('@'));
+  return parsed.length > 0 ? parsed : DEFAULT_LEAD_RECIPIENTS;
+}
+
+export function getResendFromHeader(displayName: string): string {
+  const email = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+  return `${displayName} <${email}>`;
+}
+
 export interface LeadDispatchPayload {
   name: string;
   companyName?: string;
@@ -55,10 +76,10 @@ export async function dispatchLeadAndOrderAlerts(
     );
   }
 
-  // 2. Resend Notification Email
+  // 2. Resend Notification Email (supports multiple comma-separated recipients)
   const resendApiKey = process.env.RESEND_API_KEY;
-  const notificationEmail = process.env.LEAD_NOTIFICATION_EMAIL;
-  if (resendApiKey && notificationEmail && emailSubject && emailHtml) {
+  const notificationRecipients = getLeadNotificationRecipients();
+  if (resendApiKey && notificationRecipients.length > 0 && emailSubject && emailHtml) {
     tasks.push(
       fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -67,8 +88,8 @@ export async function dispatchLeadAndOrderAlerts(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'WeeSpaces Virtual Office <onboarding@resend.dev>',
-          to: notificationEmail,
+          from: getResendFromHeader('WeeSpaces Virtual Office'),
+          to: notificationRecipients,
           subject: emailSubject,
           html: emailHtml,
         }),
