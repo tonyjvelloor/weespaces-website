@@ -52,7 +52,7 @@ export default function VOExitIntentPopup({
         setHasTriggered(true);
         sessionStorage.setItem('voExitIntentTriggered', 'true');
       }
-    }, 30000);
+    }, 20000);
 
     return () => {
       document.removeEventListener('mouseleave', mouseEvent);

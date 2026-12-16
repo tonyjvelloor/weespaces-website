@@ -6,6 +6,7 @@ import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidge
 import TrustLayer from '@/components/ui/TrustLayer';
 import VOExitIntentPopup from '@/components/VOExitIntentPopup';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
+import WarmCallbackStrip from '@/components/WarmCallbackStrip';
 import EvergreenOfferTimer from '@/components/EvergreenOfferTimer';
 import KeralaOfferHubGrid from '@/components/KeralaOfferHubGrid';
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
@@ -301,6 +302,15 @@ export default function KeralaNewYearOfferPage() {
           </div>
         </div>
       </section>
+
+      {/* 1-Field Warm Lead Callback Strip */}
+      <WarmCallbackStrip
+        keralaOnly
+        source="Kerala 8999 Offer — 5-Min Callback Strip"
+        heading="Checking with your CA before locking ₹8,999/yr?"
+        subheading="Enter your number — our Kerala compliance advisor will call you in 5 minutes and send the Sample NOC + GST quote on WhatsApp."
+        requirement="Warm Lead — Kerala 8999 Offer 5-Min Callback"
+      />
 
       {/* FAQ */}
       <div className="bg-white pb-20">

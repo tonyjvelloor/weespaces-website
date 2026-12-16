@@ -6,6 +6,7 @@ import { constructMetadata } from '@/utils/metadata';
 import QuickFinder from '@/components/QuickFinder';
 import DesignCostCalculator from '@/components/DesignCostCalculator';
 import FAQAccordion from '@/components/FAQAccordion';
+import WarmCallbackStrip from '@/components/WarmCallbackStrip';
 import { Phone, MessageCircle, ShieldCheck, ArrowRight, Star } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -1097,6 +1098,9 @@ export default function Home() {
 </div>
 </div>
 </section>
+
+{/* 1-Field Warm Lead Callback Strip */}
+<WarmCallbackStrip source="Homepage — 5-Min Callback Strip" />
 
 {/* Real People & Verified Compliance Proof */}
 <section className="w-full bg-surface py-space-3xl">

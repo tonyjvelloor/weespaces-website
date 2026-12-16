@@ -93,6 +93,7 @@ export default function VirtualOfficeCheckoutWidget({
   const router = useRouter();
   const initialPlan = getVirtualOfficePlan(defaultCity);
 
+  const [widgetMode, setWidgetMode] = useState<'book' | 'enquire'>('book');
   const [selectedCity, setSelectedCity] = useState<string>(initialPlan.slug);
   const [planTerm, setPlanTerm] = useState<PlanTerm>(defaultPlanTerm);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>('full');
@@ -105,6 +106,9 @@ export default function VirtualOfficeCheckoutWidget({
   const [email, setEmail] = useState('');
   const [showSampleModal, setShowSampleModal] = useState(false);
   const [sampleTab, setSampleTab] = useState<'noc' | 'agreement' | 'utility'>('noc');
+  const [sampleUnlocked, setSampleUnlocked] = useState(false);
+  const [samplePhone, setSamplePhone] = useState('');
+  const [isUnlockingSample, setIsUnlockingSample] = useState(false);
 
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'error' | 'info' | 'success' } | null>(null);
   const [isProcessingPay, setIsProcessingPay] = useState(false);
@@ -114,6 +118,12 @@ export default function VirtualOfficeCheckoutWidget({
   useEffect(() => {
     setSelectedCity(getVirtualOfficePlan(defaultCity).slug);
   }, [defaultCity]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && sessionStorage.getItem('voSampleUnlocked') === 'true') {
+      setSampleUnlocked(true);
+    }
+  }, []);
 
   useEffect(() => {
     const handleCityEvent = (event: Event) => {
@@ -271,6 +281,23 @@ export default function VirtualOfficeCheckoutWidget({
               text: 'Payment cancelled — don’t worry, your enquiry is saved! Click Pay Online anytime or request a 15-min callback below.',
               type: 'info',
             });
+            // Notify BDM team immediately of warm checkout drop-off
+            fetch('/api/capture-lead', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: name.trim(),
+                companyName: companyName.trim(),
+                phone: normalizedPhone,
+                email: email.trim(),
+                location: `${quote.effectiveHubLabel} (${activePlan.state})`,
+                budget: `${formatINR(quote.payableInr)} (${paymentOption === 'booking_hold' ? 'Price-Lock Token' : quote.termLabel})`,
+                source: `${source} — Warm Checkout Drop-off`,
+                requirement: `Opened Razorpay & closed without paying (${purpose}) — Call within 10 mins`,
+                landing: typeof window !== 'undefined' ? window.location.href : '',
+                ...attribution,
+              }),
+            }).catch(() => {});
           },
         },
         handler: async (response: {
@@ -430,6 +457,61 @@ export default function VirtualOfficeCheckoutWidget({
     }
   };
 
+  const handleUnlockSample = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = samplePhone.replace(/\D/g, '');
+    if (digits.length !== 10 || isUnlockingSample) return;
+
+    setIsUnlockingSample(true);
+    try {
+      const normalizedPhone = `+91${digits}`;
+      const metaBrowserIds = getMetaBrowserIds();
+      const leadEventId = `lead_sample_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+      await fetch('/api/capture-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim() || 'Sample NOC Viewer',
+          companyName: companyName.trim(),
+          phone: normalizedPhone,
+          email: email.trim(),
+          location: `${activePlan.name} (${activePlan.state})`,
+          budget: `${formatINR(quote.termBaseInr)}/yr + GST`,
+          source: `${source} — Sample NOC Unlock`,
+          requirement: `Warm Lead — Unlocked Sample NOC & Agreement (${purpose})`,
+          landing: typeof window !== 'undefined' ? window.location.href : '',
+          metaEventId: leadEventId,
+          metaBrowserIds,
+          ...getAttribution(),
+        }),
+      });
+
+      fireMetaLead({
+        eventId: leadEventId,
+        city: activePlan.name,
+        purpose: 'Sample NOC Unlock',
+        value: quote.termBaseInr,
+      });
+
+      fireGoogleAdsConversion({
+        eventLabel: `VO Sample NOC Unlocked - ${activePlan.name}`,
+        source: 'sample_noc_unlock',
+        city: activePlan.name,
+      });
+
+      if (!phone) setPhone(digits);
+      setSampleUnlocked(true);
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('voSampleUnlocked', 'true');
+      }
+    } catch {
+      setSampleUnlocked(true);
+    } finally {
+      setIsUnlockingSample(false);
+    }
+  };
+
   const waUrl = `https://wa.me/919207189111?text=${encodeURIComponent(
     `Hi WeeSpaces, I want to book the ${activePlan.name} Virtual Office (${formatINR(activePlan.basePriceInr)}/yr + GST) for ${purpose}. Name: ${name || 'Interested Buyer'}`
   )}`;
@@ -488,17 +570,53 @@ export default function VirtualOfficeCheckoutWidget({
       <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-navy via-accent to-emerald-500" />
 
       {/* Header */}
-      <div className="mb-5">
+      <div className="mb-4">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 text-navy text-[11px] font-black uppercase tracking-wider mb-2">
           <Sparkles className="w-3.5 h-3.5 text-accent" />{' '}
-          {offerBannerText || 'Instant Online Booking or Callback'}
+          {offerBannerText || 'Instant Online Booking or Free Callback'}
         </div>
         <h3 className="text-xl sm:text-2xl font-black leading-tight">
-          Book Your {activePlan.name} Virtual Office
+          {widgetMode === 'enquire'
+            ? `Get ${activePlan.name} Quote & Sample Docs`
+            : `Book Your ${activePlan.name} Virtual Office`}
         </h3>
         <p className="text-xs text-gray-500 mt-1">
-          NOC, Rent Agreement &amp; Electricity Bill issued within 48 hours.
+          {widgetMode === 'enquire'
+            ? 'Not ready to pay yet? Get exact address, sample NOC & pricing in 15 mins.'
+            : 'NOC, Rent Agreement & Electricity Bill issued within 48 hours.'}
         </p>
+      </div>
+
+      {/* Dual-Mode Toggle: Book Online vs Just Exploring (Warm Lead Capture) */}
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4">
+        <button
+          type="button"
+          onClick={() => {
+            setWidgetMode('book');
+            setStatusMessage(null);
+          }}
+          className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            widgetMode === 'book'
+              ? 'bg-navy text-white shadow-sm'
+              : 'text-slate-600 hover:text-navy'
+          }`}
+        >
+          <Lock className="w-3.5 h-3.5" /> Book Online Now
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setWidgetMode('enquire');
+            setStatusMessage(null);
+          }}
+          className={`py-2 px-3 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            widgetMode === 'enquire'
+              ? 'bg-navy text-white shadow-sm'
+              : 'text-slate-600 hover:text-navy'
+          }`}
+        >
+          <PhoneCall className="w-3.5 h-3.5" /> Free Callback &amp; Quote
+        </button>
       </div>
 
       {/* City Tabs */}
@@ -532,8 +650,8 @@ export default function VirtualOfficeCheckoutWidget({
         })}
       </div>
 
-      {/* Plan Duration / Multi-State Bundle Selector (hidden on dedicated Kerala-only 8999 promo) */}
-      {!keralaOnly && (
+      {/* Plan Duration / Multi-State Bundle Selector (only in Book mode, hidden on dedicated Kerala-only 8999 promo) */}
+      {widgetMode === 'book' && !keralaOnly && (
         <div className="grid grid-cols-3 gap-1.5 mb-3">
           {[
             { id: '1yr', label: '1 Year', badge: 'Standard' },
@@ -566,7 +684,8 @@ export default function VirtualOfficeCheckoutWidget({
         </div>
       )}
 
-      {/* Live Payment Mode & Price Breakdown */}
+      {/* Live Payment Mode & Price Breakdown (only in Book mode) */}
+      {widgetMode === 'book' && (
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-4 space-y-3">
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -637,6 +756,7 @@ export default function VirtualOfficeCheckoutWidget({
           </div>
         </div>
       </div>
+      )}
 
       {/* Preview Sample Docs & Share With CA Row */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
@@ -659,7 +779,17 @@ export default function VirtualOfficeCheckoutWidget({
         </a>
       </div>
 
-      <form onSubmit={handlePayOnline} className="space-y-3.5">
+      <form
+        onSubmit={(e) => {
+          if (widgetMode === 'enquire') {
+            e.preventDefault();
+            handleRequestCallback();
+          } else {
+            handlePayOnline(e);
+          }
+        }}
+        className="space-y-3.5"
+      >
         <div>
           <select
             value={purpose}
@@ -718,7 +848,8 @@ export default function VirtualOfficeCheckoutWidget({
           />
         </div>
 
-        {/* Optional B2B GSTIN Input for 18% ITC */}
+        {/* Optional B2B GSTIN Input for 18% ITC (Book mode only) */}
+        {widgetMode === 'book' && (
         <div>
           {!showGstinField ? (
             <button
@@ -757,6 +888,7 @@ export default function VirtualOfficeCheckoutWidget({
             </div>
           )}
         </div>
+        )}
 
         {statusMessage && (
           <div
@@ -772,54 +904,82 @@ export default function VirtualOfficeCheckoutWidget({
           </div>
         )}
 
-        {/* Primary CTA: Razorpay Online Checkout */}
-        <button
-          type="submit"
-          disabled={isProcessingPay || isSubmittingLead}
-          className="w-full bg-accent hover:bg-accent-light text-navy font-black py-3.5 px-5 rounded-xl text-sm sm:text-base shadow-lg shadow-accent/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-        >
-          {isProcessingPay ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" /> Opening Razorpay Checkout...
-            </>
-          ) : (
-            <>
-              <Lock className="w-4 h-4" />{' '}
-              {paymentOption === 'booking_hold'
-                ? `Lock ${activePlan.name} Rate (${formatINR(quote.payableInr)} Token)`
-                : `Pay ${formatINR(quote.payableInr)} Online & Get Docs`}{' '}
-              <ArrowRight className="w-4 h-4" />
-            </>
-          )}
-        </button>
+        {widgetMode === 'enquire' ? (
+          <>
+            <button
+              type="submit"
+              disabled={isSubmittingLead}
+              className="w-full bg-navy hover:bg-navy/90 text-white font-black py-3.5 px-5 rounded-xl text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            >
+              {isSubmittingLead ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Sending Details...
+                </>
+              ) : (
+                <>
+                  <PhoneCall className="w-4 h-4 text-accent" /> Get Free Callback + Sample NOC &amp; Quote <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+            <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                <strong>Zero Payment Required:</strong> Our {activePlan.name} compliance advisor calls within 15 mins with exact address, sample NOC &amp; CA-ready PDF quote.
+              </span>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Primary CTA: Razorpay Online Checkout */}
+            <button
+              type="submit"
+              disabled={isProcessingPay || isSubmittingLead}
+              className="w-full bg-accent hover:bg-accent-light text-navy font-black py-3.5 px-5 rounded-xl text-sm sm:text-base shadow-lg shadow-accent/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            >
+              {isProcessingPay ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Opening Razorpay Checkout...
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />{' '}
+                  {paymentOption === 'booking_hold'
+                    ? `Lock ${activePlan.name} Rate (${formatINR(quote.payableInr)} Token)`
+                    : `Pay ${formatINR(quote.payableInr)} Online & Get Docs`}{' '}
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
 
-        {/* Secondary CTA: Lead Capture Without Paying Immediately */}
-        <button
-          type="button"
-          onClick={handleRequestCallback}
-          disabled={isProcessingPay || isSubmittingLead}
-          className="w-full bg-slate-100 hover:bg-slate-200 text-navy font-bold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
-        >
-          <PhoneCall className="w-3.5 h-3.5 text-navy" />
-          {isSubmittingLead
-            ? 'Saving Enquiry...'
-            : 'Not ready to pay yet? Request a Free 15-Min Compliance Callback'}
-        </button>
+            {/* Secondary CTA: Lead Capture Without Paying Immediately */}
+            <button
+              type="button"
+              onClick={handleRequestCallback}
+              disabled={isProcessingPay || isSubmittingLead}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-navy font-bold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-navy" />
+              {isSubmittingLead
+                ? 'Saving Enquiry...'
+                : 'Not ready to pay yet? Request a Free 15-Min Compliance Callback'}
+            </button>
 
-        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>
-            <strong>100% GST Compliance Assurance:</strong> {paymentOption === 'booking_hold'
-              ? '₹1,999 token is credited 100% toward your plan (non-refundable on cancellation) & includes free doc revision if queried.'
-              : 'Compliant commercial address, NOC & Rent Agreement with free compliance revision support.'}
-          </span>
-        </div>
+            <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                <strong>100% GST Compliance Assurance:</strong> {paymentOption === 'booking_hold'
+                  ? '₹1,999 token is credited 100% toward your plan (non-refundable on cancellation) & includes free doc revision if queried.'
+                  : 'Compliant commercial address, NOC & Rent Agreement with free compliance revision support.'}
+              </span>
+            </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-[10px] text-gray-500 font-semibold">
-          <span>Secured by Razorpay (UPI / Cards / Netbanking)</span>
-          <span>•</span>
-          <span>48-Hr Document Turnaround</span>
-        </div>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-[10px] text-gray-500 font-semibold">
+              <span>Secured by Razorpay (UPI / Cards / Netbanking)</span>
+              <span>•</span>
+              <span>48-Hr Document Turnaround</span>
+            </div>
+          </>
+        )}
       </form>
 
       {/* Sample NOC & Rent Agreement Preview Modal */}
@@ -866,6 +1026,50 @@ export default function VirtualOfficeCheckoutWidget({
               onContextMenu={(e) => e.preventDefault()}
               className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-700 relative overflow-hidden select-none"
             >
+              {!sampleUnlocked && (
+                <div className="absolute inset-0 z-20 bg-white/90 backdrop-blur-[3px] flex flex-col items-center justify-center p-5 text-center">
+                  <div className="w-11 h-11 rounded-full bg-navy/10 text-navy flex items-center justify-center mb-2.5">
+                    <Lock className="w-5 h-5" />
+                  </div>
+                  <h5 className="text-sm font-black text-navy mb-1">
+                    Unlock Full Sample NOC &amp; 6-Page Rent Agreement
+                  </h5>
+                  <p className="text-[11px] text-gray-600 mb-3 max-w-xs">
+                    Enter your WhatsApp / mobile number for instant access to the watermarked GST &amp; MCA compliance samples.
+                  </p>
+                  <form onSubmit={handleUnlockSample} className="w-full max-w-xs space-y-2">
+                    <div className="flex">
+                      <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-gray-300 bg-gray-100 text-gray-700 text-xs font-bold">
+                        +91
+                      </span>
+                      <input
+                        type="tel"
+                        required
+                        inputMode="tel"
+                        placeholder="10-Digit WhatsApp / Mobile *"
+                        value={samplePhone}
+                        onChange={(e) => setSamplePhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                        className="w-full px-3 py-2.5 rounded-r-xl border border-gray-300 bg-white text-navy text-sm font-semibold focus:border-navy outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isUnlockingSample || samplePhone.replace(/\D/g, '').length !== 10}
+                      className="w-full bg-accent hover:bg-accent-light text-navy font-black py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      {isUnlockingSample ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Unlocking Samples...
+                        </>
+                      ) : (
+                        <>
+                          View Sample NOC &amp; Agreement Now <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </div>
+              )}
               {sampleTab === 'noc' && (
                 <div className="space-y-2.5">
                   <div className="max-h-[340px] overflow-y-auto rounded-xl border border-slate-200 bg-white">

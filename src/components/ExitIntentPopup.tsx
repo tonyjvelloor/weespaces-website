@@ -1,41 +1,47 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, FileText, ArrowRight, Sparkles } from 'lucide-react';
-import Image from 'next/image';
+import { X, FileText, ArrowRight, Sparkles, CheckCircle2, MessageCircle } from 'lucide-react';
+import { fireGoogleAdsConversion, fireMetaLead, getMetaBrowserIds } from '@/lib/tracking';
 
 export default function ExitIntentPopup() {
   const [isVisible, setIsVisible] = useState(false);
   const [hasTriggered, setHasTriggered] = useState(false);
-  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('Kochi');
+  const [phone, setPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const cities = ['Kochi', 'Trivandrum', 'Calicut', 'Coimbatore'];
 
   useEffect(() => {
-    // Check if they've already seen it in this session
     if (sessionStorage.getItem('exitIntentTriggered')) {
       setHasTriggered(true);
       return;
     }
 
-    const mouseEvent = (e: MouseEvent) => {
-      // Trigger if mouse moves quickly up towards the address bar
-      if (!hasTriggered && e.clientY < 20 && e.movementY < -10) {
+    const triggerPopup = () => {
+      if (!hasTriggered) {
         setIsVisible(true);
         setHasTriggered(true);
         sessionStorage.setItem('exitIntentTriggered', 'true');
       }
     };
 
-    document.addEventListener('mouseleave', mouseEvent);
-    
-    // Fallback for mobile (trigger after 45 seconds if no exit intent possible)
-    const mobileTimer = setTimeout(() => {
-      if (!hasTriggered && window.innerWidth < 768) {
-        setIsVisible(true);
-        setHasTriggered(true);
-        sessionStorage.setItem('exitIntentTriggered', 'true');
+    const mouseEvent = (e: MouseEvent) => {
+      if (e.clientY < 20 && e.movementY < -10) {
+        triggerPopup();
       }
-    }, 45000);
+    };
+
+    document.addEventListener('mouseleave', mouseEvent);
+
+    // Faster mobile trigger (18s) so warm visitors see it before bouncing
+    const mobileTimer = setTimeout(() => {
+      if (window.innerWidth < 768) {
+        triggerPopup();
+      }
+    }, 18000);
 
     return () => {
       document.removeEventListener('mouseleave', mouseEvent);
@@ -43,40 +49,53 @@ export default function ExitIntentPopup() {
     };
   }, [hasTriggered]);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || isSubmitting) return;
-    
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length !== 10 || isSubmitting) return;
+
     setIsSubmitting(true);
-    
+
     try {
+      const normalizedPhone = `+91${digits}`;
+      const metaBrowserIds = getMetaBrowserIds();
+      const leadEventId = `lead_exit_main_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
       await fetch('/api/capture-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: email,
-          name: 'Exit Intent Lead',
-          source: 'Exit Intent Popup',
-          leadMagnet: 'pricing_guide'
-        })
+          name: 'Exit Intent Warm Lead',
+          phone: normalizedPhone,
+          location: city,
+          requirement: 'Requested Rate Card, Hub Addresses & Sample NOC on WhatsApp',
+          source: 'Main Site Exit Intent Popup',
+          leadMagnet: 'workspace_rate_card_and_sample_noc',
+          landing: typeof window !== 'undefined' ? window.location.href : '',
+          metaEventId: leadEventId,
+          metaBrowserIds,
+        }),
       });
+
+      fireMetaLead({
+        eventId: leadEventId,
+        city,
+        purpose: 'Exit Intent Rate Card & Sample NOC',
+        value: city === 'Coimbatore' ? 24000 : 10500,
+      });
+
+      fireGoogleAdsConversion({
+        eventLabel: `Main Exit Intent Lead - ${city}`,
+        source: 'main_exit_intent',
+        city,
+      });
+
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      // Fallback success to not block user experience
       setSubmitted(true);
     } finally {
       setIsSubmitting(false);
-    }
-    
-    // Fire pixel event for Lead Magnet
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', 'generate_lead', {
-        event_category: 'engagement',
-        event_label: 'Exit Intent Cost Guide'
-      });
     }
   };
 
@@ -86,87 +105,125 @@ export default function ExitIntentPopup() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-navy/80 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="bg-white rounded-2xl w-full max-w-4xl flex flex-col md:flex-row overflow-hidden shadow-2xl relative animate-in zoom-in-95 duration-500">
-        
+      <div className="bg-white rounded-2xl w-full max-w-4xl flex flex-col md:flex-row overflow-hidden shadow-2xl relative animate-in zoom-in-95 duration-300">
         {/* Close Button */}
-        <button 
+        <button
           onClick={closePopup}
-          className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-500 rounded-full transition-colors"
+          aria-label="Close popup"
+          className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Left Side: Graphic */}
-        <div className="w-full md:w-5/12 bg-navy relative min-h-[200px] md:min-h-[400px] flex flex-col justify-center p-8">
-          <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay"></div>
+        {/* Left Side */}
+        <div className="w-full md:w-5/12 bg-navy relative flex flex-col justify-center p-7 md:p-8">
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-accent text-sm font-bold tracking-wider mb-6">
-              <Sparkles className="w-4 h-4" /> 2026 EDITION
+            <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-accent text-xs font-bold tracking-wider mb-5">
+              <Sparkles className="w-3.5 h-3.5" /> FREE WHATSAPP PACK
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 leading-tight">
-              Wait! Don't overpay for office space.
+            <h2 className="text-2xl md:text-3xl font-bold text-white mb-3 leading-tight">
+              Not ready to book yet? Get our Rate Card &amp; Sample NOC.
             </h2>
-            <p className="text-white/80 leading-relaxed mb-6">
-              Get our exclusive <strong>South India Workspace Pricing Guide</strong> before you sign any lease.
+            <p className="text-white/80 text-sm leading-relaxed">
+              Receive exact hub addresses, real office photos, Virtual Office pricing &amp; Sample GST NOC directly on WhatsApp.
             </p>
           </div>
         </div>
 
         {/* Right Side: Form */}
-        <div className="w-full md:w-7/12 p-8 md:p-12 flex flex-col justify-center bg-gray-50">
+        <div className="w-full md:w-7/12 p-7 md:p-10 flex flex-col justify-center bg-gray-50">
           {submitted ? (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle2 className="w-8 h-8 text-green-600" />
+            <div className="text-center py-6">
+              <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600" />
               </div>
-              <h3 className="text-2xl font-bold text-navy mb-4">Guide Sent!</h3>
-              <p className="text-gray-600 mb-8">
-                Check your inbox for the definitive guide to commercial real estate costs in Kerala and Tamil Nadu.
+              <h3 className="text-2xl font-bold text-navy mb-2">Request Received!</h3>
+              <p className="text-sm text-gray-600 mb-6">
+                Our <strong>{city}</strong> advisor will share the Rate Card &amp; Sample NOC to{' '}
+                <strong>+91 {phone}</strong> shortly.
               </p>
-              <button 
-                onClick={closePopup}
-                className="bg-navy hover:bg-navy-light text-white px-8 py-3 rounded-xl font-bold transition-all w-full md:w-auto"
-              >
-                Return to Website
-              </button>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <a
+                  href={`https://wa.me/919207189111?text=${encodeURIComponent(
+                    `Hi WeeSpaces, please share the ${city} workspace rate card and sample Virtual Office NOC.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#25D366] hover:bg-[#1ebe5d] text-white px-6 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" /> Get It Immediately on WhatsApp
+                </a>
+                <button
+                  onClick={closePopup}
+                  className="bg-navy hover:bg-navy/90 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer"
+                >
+                  Back to Site
+                </button>
+              </div>
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-3 mb-6 text-navy font-bold">
-                <FileText className="w-6 h-6 text-accent" />
-                <span>What's inside the guide?</span>
+              <div className="flex items-center gap-2.5 mb-4 text-navy font-bold text-sm">
+                <FileText className="w-5 h-5 text-accent" />
+                <span>What we&apos;ll send you (100% free):</span>
               </div>
-              
-              <ul className="space-y-3 mb-8">
-                {['Hidden costs in traditional leases', 'Actual per-seat costs in Kochi, Calicut & Trivandrum', 'How to negotiate a flexible workspace contract'].map((item, i) => (
-                  <li key={i} className="flex items-start text-gray-600">
-                    <CheckCircle2 className="w-5 h-5 text-green-500 mr-3 flex-shrink-0 mt-0.5" />
+
+              <ul className="space-y-2.5 mb-6 text-sm">
+                {[
+                  'Exact hub addresses & real photos across Kerala & Coimbatore',
+                  'Sample GST & MCA Virtual Office NOC + Rent Agreement',
+                  'Transparent coworking, private cabin & virtual office rate card',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start text-gray-700">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 mr-2.5 flex-shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                <div className="relative">
-                  <input 
-                    type="email" 
-                    placeholder="Enter your work email"
+                <div className="grid grid-cols-4 gap-1.5">
+                  {cities.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCity(c)}
+                      className={`py-2 px-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                        city === c
+                          ? 'bg-navy text-white border-navy'
+                          : 'bg-white text-gray-700 border-gray-200 hover:border-navy/40'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex">
+                  <span className="inline-flex items-center px-3.5 rounded-l-xl border border-r-0 border-gray-200 bg-gray-100 text-gray-700 text-sm font-bold">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="Enter 10-digit WhatsApp / Mobile *"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-white border border-gray-200 text-navy px-5 py-4 rounded-xl outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all font-medium"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    className="w-full bg-white border border-gray-200 text-navy px-4 py-3.5 rounded-r-xl outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all font-semibold text-sm"
                   />
                 </div>
-                <button 
-                  type="submit" 
-                  disabled={isSubmitting}
-                  className="w-full bg-accent hover:bg-accent/90 text-navy px-5 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 group shadow-lg hover:shadow-accent/30 disabled:opacity-70"
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting || phone.replace(/\D/g, '').length !== 10}
+                  className="w-full bg-accent hover:bg-accent/90 text-navy px-5 py-3.5 rounded-xl font-black text-sm transition-all flex items-center justify-center gap-2 group shadow-lg disabled:opacity-60 cursor-pointer"
                 >
-                  {isSubmitting ? 'Sending...' : 'Send Me The Guide'}
-                  {!isSubmitting && <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
+                  {isSubmitting ? 'Sending...' : `Send ${city} Rate Card & Sample NOC`}
+                  {!isSubmitting && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
                 </button>
-                <p className="text-center text-xs text-gray-400 mt-3">
-                  100% free. No spam. Unsubscribe anytime.
+                <p className="text-center text-xs text-gray-400">
+                  Zero payment required • Instant callback option • No spam
                 </p>
               </form>
             </>
@@ -174,15 +231,5 @@ export default function ExitIntentPopup() {
         </div>
       </div>
     </div>
-  );
-}
-
-// Temporary Lucide icon fix to avoid missing exports
-function CheckCircle2(props: any) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-      <path d="m9 12 2 2 4-4"/>
-    </svg>
   );
 }
