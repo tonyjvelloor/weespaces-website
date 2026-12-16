@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useCustomerJourney } from '@/hooks/useCustomerJourney';
 import { CheckCircle2, ArrowRight, ShieldCheck, Mail } from 'lucide-react';
 import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
-import { fireGoogleAdsConversion } from '@/lib/tracking';
+import { fireGoogleAdsConversion, fireMetaLead, getMetaBrowserIds } from '@/lib/tracking';
 
 export default function GSTChecker() {
   const { updateJourney, logEvent } = useCustomerJourney();
@@ -66,6 +66,9 @@ export default function GSTChecker() {
 
     // Send to Lead Capture API (triggers CRM sync + instant buyer checklist email)
     try {
+      const metaBrowserIds = getMetaBrowserIds();
+      const leadEventId = `lead_gst_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
       await fetch('/api/capture-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -79,7 +82,15 @@ export default function GSTChecker() {
           source: 'GST Checker Tool',
           leadMagnet: 'gst_checklist',
           checklist: getChecklist(),
+          metaEventId: leadEventId,
+          metaBrowserIds,
         })
+      });
+
+      fireMetaLead({
+        eventId: leadEventId,
+        value: formData.city === 'Coimbatore' ? 24000 : 10500,
+        city: formData.city || 'Kochi',
       });
 
       fireGoogleAdsConversion({

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, ArrowRight, ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
-import { fireGoogleAdsConversion } from '@/lib/tracking';
+import { fireGoogleAdsConversion, fireMetaLead, getMetaBrowserIds } from '@/lib/tracking';
 import {
   BOOKING_HOLD_AMOUNT_INR,
   PromoCode,
@@ -67,6 +67,9 @@ export default function VOExitIntentPopup({
     setIsSubmitting(true);
 
     try {
+      const metaBrowserIds = getMetaBrowserIds();
+      const leadEventId = `lead_exit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
       await fetch('/api/capture-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -79,9 +82,17 @@ export default function VOExitIntentPopup({
           budget: `${formatINR(quote.termBaseInr)}/yr + GST`,
           source: promoCode ? 'Kerala 8999 Offer - Exit Intent' : 'VO Virtual Office - Exit Intent',
           requirement: 'Virtual Office (Callback & Sample NOC Requested)',
+          metaEventId: leadEventId,
+          metaBrowserIds,
         }),
       });
       setSubmitted(true);
+
+      fireMetaLead({
+        eventId: leadEventId,
+        value: quote.termBaseInr,
+        city: selectedPlan.name,
+      });
 
       fireGoogleAdsConversion({
         eventLabel: `VO Exit Intent Callback - ${selectedPlan.name}`,

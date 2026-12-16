@@ -296,6 +296,29 @@ export const fireMetaInitiateCheckout = (params: {
   }
 };
 
+export const fireMetaLead = (params: {
+  eventId: string;
+  value?: number;
+  city: string;
+  purpose?: string;
+}) => {
+  if (typeof window === 'undefined') return;
+  if (typeof (window as any).fbq === 'function') {
+    try {
+      (window as any).fbq(
+        'track',
+        'Lead',
+        {
+          ...(typeof params.value === 'number' ? { value: params.value, currency: 'INR' } : {}),
+          content_name: `Virtual Office ${params.city}`,
+          content_category: params.purpose || 'GST / MCA Registration',
+        },
+        { eventID: params.eventId }
+      );
+    } catch {}
+  }
+};
+
 /**
  * Fires verified Razorpay purchase conversion events across Google Ads, GA4, GTM, and Meta Pixel.
  * Set NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO to a dedicated Google Ads Purchase conversion

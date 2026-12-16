@@ -33,6 +33,7 @@ import {
 import {
   fireGoogleAdsConversion,
   fireMetaInitiateCheckout,
+  fireMetaLead,
   fireRazorpayPurchaseConversion,
   getMetaBrowserIds,
   track,
@@ -375,6 +376,8 @@ export default function VirtualOfficeCheckoutWidget({
     try {
       const normalizedPhone = `+91${phone.replace(/\D/g, '').slice(-10)}`;
       const attribution = getAttribution();
+      const metaBrowserIds = getMetaBrowserIds();
+      const leadEventId = `lead_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
       const res = await fetch('/api/capture-lead', {
         method: 'POST',
@@ -388,18 +391,27 @@ export default function VirtualOfficeCheckoutWidget({
           email: email.trim(),
           location: activePlan.name,
           requirement: `Virtual Office — ${purpose}`,
-          budget: `${formatINR(activePlan.basePriceInr)}/yr + GST`,
+          budget: `${formatINR(quote.termBaseInr)}/yr + GST`,
           source: `${source} (Callback Request)`,
+          metaEventId: leadEventId,
+          metaBrowserIds,
           attribution,
         }),
       });
 
       if (!res.ok) throw new Error('Lead submit failed');
 
+      fireMetaLead({
+        eventId: leadEventId,
+        value: quote.termBaseInr,
+        city: activePlan.name,
+        purpose,
+      });
+
       fireGoogleAdsConversion({
         eventLabel: `VO Callback Requested - ${activePlan.name}`,
         source: 'vo_callback_form',
-        value: activePlan.basePriceInr,
+        value: quote.termBaseInr,
         currency: 'INR',
         city: activePlan.name,
       });

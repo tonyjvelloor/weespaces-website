@@ -24,8 +24,18 @@ const KERALA_HUBS = [
 ];
 
 export default function KeralaOfferHubGrid() {
-  const handleSelectCity = (slug: string) => {
+  const handleSelectCity = (slug: string, city: string) => {
     if (typeof window !== 'undefined') {
+      if (typeof (window as any).fbq === 'function') {
+        try {
+          (window as any).fbq('track', 'ViewContent', {
+            value: 8999,
+            currency: 'INR',
+            content_name: `Kerala Offer - ${city}`,
+            content_type: 'product',
+          });
+        } catch {}
+      }
       window.dispatchEvent(new CustomEvent('weespaces:selectVoCity', { detail: { city: slug } }));
       document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -59,7 +69,7 @@ export default function KeralaOfferHubGrid() {
             </div>
             <button
               type="button"
-              onClick={() => handleSelectCity(hub.slug)}
+              onClick={() => handleSelectCity(hub.slug, hub.city)}
               className="w-full bg-navy hover:bg-accent hover:text-navy text-white font-bold py-3 rounded-xl text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5" /> Lock {hub.city} @ ₹8,999
