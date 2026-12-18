@@ -92,21 +92,39 @@ export default function KeralaNewYearOfferPage() {
                 </div>
               </div>
 
-              <p className="text-lg md:text-xl text-gray-300 mb-7 font-light leading-relaxed max-w-2xl">
-                Operating anywhere in India and expanding into Kerala? <strong className="text-white">Lock ₹8,999/yr + GST today</strong> for Kochi, Trivandrum, or Calicut — <strong className="text-white">100% remote onboarding with zero visit required</strong>. Reserve now with a <strong className="text-accent">₹1,999 Priority Price-Lock Token</strong> (100% credited to your plan; non-refundable on cancellation).
+              <p className="text-base sm:text-xl text-gray-300 mb-5 font-light leading-relaxed max-w-2xl">
+                Operating anywhere in India and expanding into Kerala? <strong className="text-white">Lock ₹8,999/yr + GST today</strong> for Kochi, Trivandrum, or Calicut — <strong className="text-white">100% remote onboarding in 48 hours</strong>. Start with just a <strong className="text-accent">₹1,999 Price-Lock Token</strong> (100% credited to your plan).
               </p>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8 max-w-2xl backdrop-blur-sm">
-                <h2 className="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2">
+              {/* Immediate Above-The-Fold Mobile & Desktop CTAs */}
+              <div className="flex flex-col sm:flex-row gap-3 mb-7 lg:hidden">
+                <a
+                  href="#lead-form"
+                  className="w-full bg-accent hover:bg-accent-light text-navy font-black py-3.5 px-5 rounded-xl text-center text-sm shadow-lg flex items-center justify-center gap-2"
+                >
+                  <Lock className="w-4 h-4" /> Lock ₹8,999 Now (₹1,999 UPI Token)
+                </a>
+                <a
+                  href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20I%27m%20checking%20the%20Kerala%20%E2%82%B98%2C999%20Virtual%20Office%20offer."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold py-3 px-5 rounded-xl text-center text-sm flex items-center justify-center gap-2"
+                >
+                  Ask Advisor on WhatsApp
+                </a>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-6 mb-7 max-w-2xl backdrop-blur-sm">
+                <h2 className="text-base sm:text-lg font-bold text-white mb-3.5 flex items-center gap-2">
                   <Zap className="w-5 h-5 text-accent" /> What&apos;s Included in This ₹8,999/yr + GST Kerala Offer
                 </h2>
-                <ul className="space-y-3">
+                <ul className="space-y-2.5 sm:space-y-3">
                   {[
                     'Notarized Rent Agreement, Property NOC & Commercial Electricity Bill',
                     'Valid for GST Registration, Pvt Ltd / LLP Incorporation & Amazon APoB',
                     'Company Nameboard at Entrance + On-Site Verification Officer Support',
-                    '₹1,999 Price-Lock Token (100% Adjusted in Fee · Non-Refundable)',
-                    '100% GST Compliance Assurance with Free Doc Revision Support',
+                    'Lock Rate for Just ₹1,999 Today (100% Adjusted — Pay Balance After KYC)',
+                    '100% GST Compliance Assurance with Free Unlimited Doc Revisions',
                   ].map((feature, i) => (
                     <li key={i} className="flex items-start text-sm sm:text-base">
                       <CheckCircle2 className="w-5 h-5 text-emerald-400 mr-3 flex-shrink-0 mt-0.5" />
@@ -137,6 +155,7 @@ export default function KeralaNewYearOfferPage() {
               <div className="relative">
                 <VirtualOfficeCheckoutWidget
                   defaultCity="kochi"
+                  defaultPaymentOption="booking_hold"
                   promoCode="KERALA_NY_8999"
                   keralaOnly
                   offerBannerText="🔥 NOW OR NEVER · SAVE ₹1,501 + GST"

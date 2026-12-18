@@ -45,6 +45,7 @@ interface VirtualOfficeCheckoutWidgetProps {
   defaultCity?: string;
   defaultPurpose?: string;
   defaultPlanTerm?: PlanTerm;
+  defaultPaymentOption?: PaymentOption;
   promoCode?: PromoCode;
   keralaOnly?: boolean;
   offerBannerText?: string;
@@ -86,6 +87,7 @@ export default function VirtualOfficeCheckoutWidget({
   defaultCity = 'kochi',
   defaultPurpose = VO_PURPOSES[0],
   defaultPlanTerm = '1yr',
+  defaultPaymentOption = 'full',
   promoCode,
   keralaOnly = false,
   offerBannerText,
@@ -98,8 +100,9 @@ export default function VirtualOfficeCheckoutWidget({
   const [widgetMode, setWidgetMode] = useState<'book' | 'enquire'>('book');
   const [selectedCity, setSelectedCity] = useState<string>(initialPlan.slug);
   const [planTerm, setPlanTerm] = useState<PlanTerm>(defaultPlanTerm);
-  const [paymentOption, setPaymentOption] = useState<PaymentOption>('full');
+  const [paymentOption, setPaymentOption] = useState<PaymentOption>(defaultPaymentOption);
   const [selectedAddons, setSelectedAddons] = useState<CheckoutAddonId[]>([]);
+  const [showAddons, setShowAddons] = useState(false);
   const [purpose, setPurpose] = useState<string>(defaultPurpose);
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -109,10 +112,6 @@ export default function VirtualOfficeCheckoutWidget({
   const [email, setEmail] = useState('');
   const [showSampleModal, setShowSampleModal] = useState(false);
   const [sampleTab, setSampleTab] = useState<'noc' | 'agreement' | 'utility'>('noc');
-  const [sampleUnlocked, setSampleUnlocked] = useState(false);
-  const [samplePhone, setSamplePhone] = useState('');
-  const [sampleEmail, setSampleEmail] = useState('');
-  const [isUnlockingSample, setIsUnlockingSample] = useState(false);
 
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'error' | 'info' | 'success' } | null>(null);
   const [isProcessingPay, setIsProcessingPay] = useState(false);
@@ -122,12 +121,6 @@ export default function VirtualOfficeCheckoutWidget({
   useEffect(() => {
     setSelectedCity(getVirtualOfficePlan(defaultCity).slug);
   }, [defaultCity]);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && sessionStorage.getItem('voSampleUnlocked') === 'true') {
-      setSampleUnlocked(true);
-    }
-  }, []);
 
   useEffect(() => {
     const handleCityEvent = (event: Event) => {
@@ -468,63 +461,6 @@ export default function VirtualOfficeCheckoutWidget({
     }
   };
 
-  const handleUnlockSample = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const digits = samplePhone.replace(/\D/g, '');
-    const cleanedSampleEmail = sampleEmail.trim();
-    if (digits.length !== 10 || !cleanedSampleEmail.includes('@') || isUnlockingSample) return;
-
-    setIsUnlockingSample(true);
-    try {
-      const normalizedPhone = `+91${digits}`;
-      const metaBrowserIds = getMetaBrowserIds();
-      const leadEventId = `lead_sample_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
-      await fetch('/api/capture-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim() || 'Sample NOC Viewer',
-          companyName: companyName.trim(),
-          phone: normalizedPhone,
-          email: cleanedSampleEmail,
-          location: `${activePlan.name} (${activePlan.state})`,
-          budget: `${formatINR(quote.termBaseInr)}/yr + GST`,
-          source: `${source} — Sample NOC Unlock`,
-          requirement: `Warm Lead — Unlocked Sample NOC & Agreement (${purpose})`,
-          landing: typeof window !== 'undefined' ? window.location.href : '',
-          metaEventId: leadEventId,
-          metaBrowserIds,
-          ...getAttribution(),
-        }),
-      });
-
-      fireMetaLead({
-        eventId: leadEventId,
-        city: activePlan.name,
-        purpose: 'Sample NOC Unlock',
-        value: quote.termBaseInr,
-      });
-
-      fireGoogleAdsConversion({
-        eventLabel: `VO Sample NOC Unlocked - ${activePlan.name}`,
-        source: 'sample_noc_unlock',
-        city: activePlan.name,
-      });
-
-      if (!phone) setPhone(digits);
-      if (!email) setEmail(cleanedSampleEmail);
-      setSampleUnlocked(true);
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('voSampleUnlocked', 'true');
-      }
-    } catch {
-      setSampleUnlocked(true);
-    } finally {
-      setIsUnlockingSample(false);
-    }
-  };
-
   const waUrl = `https://wa.me/919207189111?text=${encodeURIComponent(
     `Hi WeeSpaces, I want to book the ${activePlan.name} Virtual Office (${formatINR(quote.termBaseInr)}/yr + GST) for ${purpose}. Name: ${name || 'Interested Buyer'}`
   )}`;
@@ -785,13 +721,13 @@ export default function VirtualOfficeCheckoutWidget({
             }`}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-black text-navy">Lock Price Now</span>
+              <span className="text-[11px] font-black text-navy">Lock ₹{promoCode === 'KERALA_NY_8999' ? '8,999' : 'Rate'} Token</span>
               <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
                 100% Adjusted
               </span>
             </div>
             <div className="text-sm font-black text-navy mt-0.5">{formatINR(BOOKING_HOLD_AMOUNT_INR)}</div>
-            <div className="text-[10px] text-gray-500">Price-lock token · Non-refundable</div>
+            <div className="text-[10px] text-gray-500">Pay balance after KYC review</div>
           </button>
         </div>
 
@@ -911,47 +847,69 @@ export default function VirtualOfficeCheckoutWidget({
           />
         </div>
 
-        {/* Optional High-Margin Power Add-Ons (Book mode only) */}
+        {/* Optional High-Margin Power Add-Ons (collapsed by default to keep checkout frictionless) */}
         {widgetMode === 'book' && (
-          <div className="space-y-2">
-            <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">
-              Optional Priority Add-Ons
-            </div>
-            <div className="grid grid-cols-1 gap-2">
-              {CHECKOUT_ADDONS.map((addon) => {
-                const checked = selectedAddons.includes(addon.id);
-                return (
-                  <label
-                    key={addon.id}
-                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ${
-                      checked
-                        ? 'bg-amber-50/70 border-accent shadow-xs'
-                        : 'bg-slate-50/80 border-slate-200 hover:border-navy/30'
-                    }`}
+          <div>
+            {!showAddons && selectedAddons.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowAddons(true)}
+                className="text-[11px] font-bold text-navy/75 hover:text-navy flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-accent" />
+                Need 24-hr priority docs or mail forwarding? <span className="underline">Optional add-ons (+)</span>
+              </button>
+            ) : (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                    Optional Priority Add-Ons
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddons(false)}
+                    className="text-[10px] font-bold text-gray-400 hover:text-navy cursor-pointer"
                   >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleAddon(addon.id)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-navy accent-navy cursor-pointer shrink-0"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-navy leading-tight">
-                          {addon.title}
-                        </span>
-                        <span className="text-xs font-black text-emerald-700 whitespace-nowrap">
-                          +{formatINR(addon.priceInr)}
-                        </span>
-                      </div>
-                      <p className="text-[10.5px] text-gray-500 leading-snug mt-0.5">
-                        {addon.subtitle}
-                      </p>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
+                    Hide
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {CHECKOUT_ADDONS.map((addon) => {
+                    const checked = selectedAddons.includes(addon.id);
+                    return (
+                      <label
+                        key={addon.id}
+                        className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ${
+                          checked
+                            ? 'bg-amber-50/70 border-accent shadow-xs'
+                            : 'bg-slate-50/80 border-slate-200 hover:border-navy/30'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleAddon(addon.id)}
+                          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-navy accent-navy cursor-pointer shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-navy leading-tight">
+                              {addon.title}
+                            </span>
+                            <span className="text-xs font-black text-emerald-700 whitespace-nowrap">
+                              +{formatINR(addon.priceInr)}
+                            </span>
+                          </div>
+                          <p className="text-[10.5px] text-gray-500 leading-snug mt-0.5">
+                            {addon.subtitle}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -1135,58 +1093,6 @@ export default function VirtualOfficeCheckoutWidget({
               onContextMenu={(e) => e.preventDefault()}
               className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-700 relative overflow-hidden select-none"
             >
-              {!sampleUnlocked && (
-                <div className="absolute inset-0 z-20 bg-white/90 backdrop-blur-[3px] flex flex-col items-center justify-center p-5 text-center">
-                  <div className="w-11 h-11 rounded-full bg-navy/10 text-navy flex items-center justify-center mb-2.5">
-                    <Lock className="w-5 h-5" />
-                  </div>
-                  <h5 className="text-sm font-black text-navy mb-1">
-                    Unlock Full Sample NOC &amp; 6-Page Rent Agreement
-                  </h5>
-                  <p className="text-[11px] text-gray-600 mb-3 max-w-xs">
-                    Enter your mobile number and email for instant access to the watermarked GST &amp; MCA compliance samples.
-                  </p>
-                  <form onSubmit={handleUnlockSample} className="w-full max-w-xs space-y-2">
-                    <div className="flex">
-                      <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-gray-300 bg-gray-100 text-gray-700 text-xs font-bold">
-                        +91
-                      </span>
-                      <input
-                        type="tel"
-                        required
-                        inputMode="tel"
-                        placeholder="10-Digit WhatsApp / Mobile *"
-                        value={samplePhone}
-                        onChange={(e) => setSamplePhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        className="w-full px-3 py-2.5 rounded-r-xl border border-gray-300 bg-white text-navy text-sm font-semibold focus:border-navy outline-none"
-                      />
-                    </div>
-                    <input
-                      type="email"
-                      required
-                      placeholder="Email Address *"
-                      value={sampleEmail}
-                      onChange={(e) => setSampleEmail(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-white text-navy text-sm font-semibold focus:border-navy outline-none"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isUnlockingSample || samplePhone.replace(/\D/g, '').length !== 10 || !sampleEmail.includes('@')}
-                      className="w-full bg-accent hover:bg-accent-light text-navy font-black py-2.5 px-4 rounded-xl text-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      {isUnlockingSample ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Unlocking Samples...
-                        </>
-                      ) : (
-                        <>
-                          View Sample NOC &amp; Agreement Now <ArrowRight className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </form>
-                </div>
-              )}
               {sampleTab === 'noc' && (
                 <div className="space-y-2.5">
                   <div className="max-h-[340px] overflow-y-auto rounded-xl border border-slate-200 bg-white">

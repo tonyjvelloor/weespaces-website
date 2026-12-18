@@ -5,7 +5,7 @@ export default function CampaignsLayout({ children }: { children: React.ReactNod
   return (
     <>
       <CampaignHeader />
-      <main className="flex-grow">
+      <main className="flex-grow pt-20">
         {children}
       </main>
       <CampaignFooter />

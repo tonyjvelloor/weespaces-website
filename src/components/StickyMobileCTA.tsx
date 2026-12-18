@@ -8,8 +8,8 @@ export default function StickyMobileCTA({ priceText = '₹10,500' }: { priceText
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show when scrolled down 600px (past the hero form on mobile)
-      if (window.scrollY > 600) {
+      // Show when scrolled past hero intro on mobile
+      if (window.scrollY > 220) {
         setIsVisible(true);
       } else {
         setIsVisible(false);
