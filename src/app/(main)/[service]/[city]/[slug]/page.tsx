@@ -182,9 +182,40 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
               {service.name} <span className="text-gold">in {neighborhood.name}</span>
             </h1>
-            <p className="text-xl text-gray-300 mb-10 leading-relaxed">
+            <p className="text-xl text-gray-300 mb-8 leading-relaxed">
               {service.shortDesc} Strategically located for businesses in {neighborhood.name}, offering enterprise-grade amenities and seamless connectivity.
             </p>
+            {service.slug === 'virtual-office' && (
+              <div className="space-y-4">
+                <div className="inline-flex flex-wrap items-center gap-3 bg-white/10 border border-accent/40 rounded-2xl px-4 py-3 text-white">
+                  <span className="text-2xl font-black text-accent">
+                    {city.slug === 'coimbatore' ? '₹24,000/yr' : '₹10,500/yr'}
+                  </span>
+                  <span className="text-sm font-bold text-white/80">+ GST</span>
+                  <span className="text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+                    Lock Today with ₹1,999 Token · 48-Hr Docs
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href="#lead-form"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-light text-navy font-black text-sm sm:text-base shadow-lg transition-all"
+                  >
+                    Book Online or Lock for ₹1,999 →
+                  </a>
+                  <a
+                    href={`https://wa.me/919207189111?text=${encodeURIComponent(
+                      `Hi WeeSpaces, I need a Virtual Office in ${neighborhood.name}, ${city.name}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm transition-all"
+                  >
+                    WhatsApp Advisor
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -239,7 +270,7 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
       {/* Main Content & Lead Form */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col lg:flex-row gap-16">
+          <div className={`flex gap-16 ${service.slug === 'virtual-office' ? 'flex-col-reverse lg:flex-row' : 'flex-col lg:flex-row'}`}>
             <div className="lg:w-2/3">
               <h2 className="text-3xl font-bold text-navy mb-6">Why Businesses in {neighborhood.name} Choose WeeSpaces</h2>
               <div className="prose prose-lg text-gray-600 max-w-none mb-12">
@@ -286,6 +317,7 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
                 {service.slug === 'virtual-office' ? (
                   <VirtualOfficeCheckoutWidget
                     defaultCity={city.slug}
+                    defaultPaymentOption="booking_hold"
                     source={`Virtual Office - ${neighborhood.name}, ${city.name}`}
                     compact
                   />

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { fireRazorpayPurchaseConversion } from '@/lib/tracking';
 import {
   CheckCircle2,
   ArrowRight,
@@ -65,6 +66,18 @@ export default function ThankYouContent() {
   const [kycSubmitted, setKycSubmitted] = useState(false);
   const [balancePaymentUrl, setBalancePaymentUrl] = useState('');
   const [kycError, setKycError] = useState('');
+
+  useEffect(() => {
+    if (!isPaid || !paymentId) return;
+    const numericAmount = Number(amount) || (isBookingHold ? 1999 : 12390);
+    fireRazorpayPurchaseConversion({
+      orderId: orderId || paymentId,
+      paymentId,
+      value: numericAmount,
+      city,
+      purpose,
+    });
+  }, [isPaid, orderId, paymentId, amount, isBookingHold, city, purpose]);
 
   const docsWhatsappMsg = encodeURIComponent(
     `Hi WeeSpaces Documentation Department,\n\nI have completed my Virtual Office payment!\n• 1. Official Name: ${signatoryName || 'Client'}\n• 2. Company Name: ${notRegisteredYet ? 'Not Registered' : legalEntityName || 'Not Registered'}\n• 3. Designation: ${designation}\n• 4. Address Proof: ${addressProofType}\n• 5. Email: ${kycEmail || 'N/A'}\n• 6. Mobile: ${kycPhone || 'N/A'}\n• 7. Core Services: ${coreServices || purpose}\n• Hub: ${city}\n• Payment ID: ${paymentId}\n• Order ID: ${orderId}\n\nAttaching my Address Proof & Payment Screenshot for NDC & Agreement drafting.`

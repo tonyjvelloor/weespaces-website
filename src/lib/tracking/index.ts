@@ -334,6 +334,17 @@ export const fireRazorpayPurchaseConversion = (params: {
 }) => {
   if (typeof window === 'undefined') return;
 
+  // Deduplicate across inline Razorpay handler and /landing/thank-you backup hook
+  const dedupKey = `vo_purchase_fired_${params.paymentId}`;
+  try {
+    if (params.paymentId && sessionStorage.getItem(dedupKey) === '1') {
+      return;
+    }
+    if (params.paymentId) {
+      sessionStorage.setItem(dedupKey, '1');
+    }
+  } catch {}
+
   const purchaseSendTo = process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO || '';
 
   (window as any).dataLayer = (window as any).dataLayer || [];
@@ -343,8 +354,7 @@ export const fireRazorpayPurchaseConversion = (params: {
     };
   }
 
-  // Only fire Google Ads conversion event when a dedicated Purchase send_to label is configured,
-  // avoiding double-counting against the checkout_init / WhatsApp lead label (9J3rCNmWrIsZEJy7gOEq).
+  // 1. Direct Google Ads Purchase conversion (if dedicated AW-11477720476/LABEL env var is configured)
   if (purchaseSendTo) {
     try {
       (window as any).gtag('event', 'conversion', {
@@ -358,8 +368,10 @@ export const fireRazorpayPurchaseConversion = (params: {
     }
   }
 
+  // 2. GA4 G-89N19DEH2N standard purchase event (feeds Google Ads imported conversion action 7639735190)
   try {
     (window as any).gtag('event', 'purchase', {
+      send_to: 'G-89N19DEH2N',
       transaction_id: params.paymentId,
       value: params.value,
       currency: 'INR',
@@ -377,6 +389,7 @@ export const fireRazorpayPurchaseConversion = (params: {
     console.error('Failed to dispatch GA4 purchase event:', err);
   }
 
+  // 3. Push to GTM dataLayer (GTM-N4W8NLQW)
   (window as any).dataLayer.push({
     event: 'vo_purchase_complete',
     purchase_conversion_send_to: purchaseSendTo || undefined,
@@ -388,6 +401,7 @@ export const fireRazorpayPurchaseConversion = (params: {
     purpose: params.purpose,
   });
 
+  // 4. Meta Pixel Purchase fallback (deduplicated with CAPI via eventID)
   if (typeof (window as any).fbq === 'function') {
     try {
       (window as any).fbq(
