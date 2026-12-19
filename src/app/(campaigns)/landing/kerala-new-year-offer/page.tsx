@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, Flame, Lock, ShieldCheck, Star, Zap } from 'lucide-react';
+import { CheckCircle2, Flame, Lock, ShieldCheck, Star, Zap, MapPin } from 'lucide-react';
+import { branchData } from '@/data/branches';
 import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import TrustLayer from '@/components/ui/TrustLayer';
 import VOExitIntentPopup from '@/components/VOExitIntentPopup';
@@ -134,7 +135,7 @@ export default function KeralaNewYearOfferPage() {
                 </ul>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-300 font-medium">
+              <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-300 font-medium mb-5">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-accent" /> 100% Remote Setup From Anywhere in India
                 </div>
@@ -146,6 +147,28 @@ export default function KeralaNewYearOfferPage() {
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-accent" /> 18% GST Input Credit Eligible
                 </div>
+              </div>
+
+              {/* Verify Real Kerala Buildings on Google Maps */}
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-white/70 font-semibold flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-accent" /> Verify Real Hubs on Google Maps:
+                </span>
+                {[
+                  { label: 'Kochi (MG Rd)', url: branchData.ernakulam.mapUrl },
+                  { label: 'Trivandrum (Pattom)', url: branchData.trivandrum.mapUrl },
+                  { label: 'Calicut (Nadakkave)', url: branchData.calicut.mapUrl },
+                ].map((hub) => (
+                  <a
+                    key={hub.label}
+                    href={hub.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold transition-colors"
+                  >
+                    {hub.label} ↗
+                  </a>
+                ))}
               </div>
             </div>
 

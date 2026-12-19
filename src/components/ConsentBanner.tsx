@@ -3,20 +3,28 @@
 import { useCustomerJourney } from '@/hooks/useCustomerJourney';
 import { X } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function ConsentBanner() {
+  const pathname = usePathname();
   const { journey, isLoaded, acceptConsent } = useCustomerJourney();
   const [show, setShow] = useState(false);
 
+  const isLandingPage = pathname?.startsWith('/landing');
+
   useEffect(() => {
+    if (isLandingPage) {
+      setShow(false);
+      return;
+    }
     if (isLoaded && !journey.hasConsented) {
       // Small delay so it doesn't immediately flash on load
       const timer = setTimeout(() => setShow(true), 1000);
       return () => clearTimeout(timer);
     }
-  }, [isLoaded, journey.hasConsented]);
+  }, [isLoaded, journey.hasConsented, isLandingPage]);
 
-  if (!show) return null;
+  if (!show || isLandingPage) return null;
 
   const handleAccept = () => {
     acceptConsent();
@@ -28,7 +36,7 @@ export default function ConsentBanner() {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-6 pointer-events-none">
+    <div className="fixed bottom-24 md:bottom-0 left-0 right-0 z-40 p-3 sm:p-6 pointer-events-none">
       <div className="max-w-3xl mx-auto bg-navy/95 backdrop-blur-md text-white rounded-xl shadow-2xl p-4 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pointer-events-auto relative overflow-hidden">
         <div className="flex-grow pr-8 relative z-10">
           <p className="text-white/80 text-xs leading-tight">

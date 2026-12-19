@@ -5,7 +5,6 @@ import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidge
 
 import TrustLayer from '@/components/ui/TrustLayer';
 import VOExitIntentPopup from '@/components/VOExitIntentPopup';
-import LiveSignupToast from '@/components/LiveSignupToast';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 
 import VoDocumentChecklist from '@/components/ui/VoDocumentChecklist';
@@ -35,7 +34,6 @@ export default function VirtualOfficeOfferPage() {
   return (
     <div className="bg-[#f8fafc] min-h-screen font-sans selection:bg-accent selection:text-navy">
       <VOExitIntentPopup />
-      <LiveSignupToast />
       <StickyMobileCTA />
 
       {/* HERO SECTION */}

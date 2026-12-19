@@ -47,12 +47,14 @@ export default function VOExitIntentPopup({
     document.addEventListener('mouseleave', mouseEvent);
 
     const mobileTimer = setTimeout(() => {
-      if (!hasTriggered && window.innerWidth < 768) {
+      const activeTag = document.activeElement?.tagName?.toUpperCase() || '';
+      const isTypingInForm = activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA';
+      if (!hasTriggered && !isTypingInForm && window.innerWidth < 768) {
         setIsVisible(true);
         setHasTriggered(true);
         sessionStorage.setItem('voExitIntentTriggered', 'true');
       }
-    }, 20000);
+    }, 45000);
 
     return () => {
       document.removeEventListener('mouseleave', mouseEvent);

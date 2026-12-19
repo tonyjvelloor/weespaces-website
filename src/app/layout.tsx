@@ -118,7 +118,7 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body suppressHydrationWarning className="antialiased selection:bg-accent selection:text-navy font-sans bg-navy min-h-screen flex flex-col pt-24 pb-[4.5rem] md:pb-0 relative">
+      <body suppressHydrationWarning className="antialiased selection:bg-accent selection:text-navy font-sans bg-navy min-h-screen flex flex-col relative">
         <noscript>
           <iframe 
             src="https://www.googletagmanager.com/ns.html?id=GTM-N4W8NLQW"

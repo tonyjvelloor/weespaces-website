@@ -18,6 +18,9 @@ export default function FloatingWhatsAppWidget() {
     }
   }, [pathname]);
 
+  const isLandingPage = pathname?.startsWith('/landing');
+  const isVirtualOfficePath = pathname?.includes('/virtual-office') || isLandingPage;
+
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     
@@ -27,10 +30,11 @@ export default function FloatingWhatsAppWidget() {
       hasGated = sessionStorage.getItem('weespaces_whatsapp_gated') === 'true';
     } catch {}
 
-    // Fire Google Ads Conversion Event immediately on floating button click for Smart Bidding
+    // Track WhatsApp tap cleanly WITHOUT inflating Google Ads Primary lead/purchase conversion
     fireGoogleAdsConversion({
       eventLabel: 'Floating WhatsApp Widget Click',
       source: 'floating_widget',
+      skipGoogleAdsLead: true,
       intent: context.intent,
       page_url: typeof window !== 'undefined' ? window.location.href : '',
     });
@@ -38,11 +42,13 @@ export default function FloatingWhatsAppWidget() {
     // Track click
     track.cta('whatsapp_click', 'floating_widget', { button_position: 'floating_widget', intent: context.intent });
 
-    if (context.intent === 'high' && !hasGated) {
+    // On Virtual Office & campaign landing pages, open WhatsApp directly so buyers asking pre-purchase questions face zero gate friction
+    if (context.intent === 'high' && !hasGated && !isVirtualOfficePath) {
       setIsGateOpen(true);
     } else {
-      // Direct open
-      const waUrl = "https://wa.me/919207189111";
+      const cityMsg = context.city ? ` in ${context.city}` : '';
+      const waText = encodeURIComponent(`Hi WeeSpaces, I have a quick question about a Virtual Office${cityMsg}.`);
+      const waUrl = `https://wa.me/919207189111?text=${waText}`;
       track.cta(EventNames.WHATSAPP_REDIRECT, waUrl, { context, type: 'direct' });
       window.open(waUrl, '_blank');
     }
@@ -53,7 +59,7 @@ export default function FloatingWhatsAppWidget() {
       <a 
         href="https://wa.me/919207189111" 
         onClick={handleClick}
-        className="fixed bottom-24 md:bottom-6 right-6 z-50 bg-[#25D366] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_14px_0_rgba(37,211,102,0.39)] hover:shadow-[0_6px_20px_rgba(37,211,102,0.23)] hover:scale-110 transition-all duration-300"
+        className={`fixed bottom-24 md:bottom-6 right-5 z-40 bg-[#25D366] text-white w-14 h-14 rounded-full items-center justify-center shadow-[0_4px_14px_0_rgba(37,211,102,0.39)] hover:shadow-[0_6px_20px_rgba(37,211,102,0.23)] hover:scale-110 transition-all duration-300 ${isLandingPage ? 'hidden md:flex' : 'flex'}`}
         aria-label="Chat with us on WhatsApp"
       >
         <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="fill-current">

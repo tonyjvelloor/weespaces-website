@@ -9,6 +9,7 @@ import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidge
 import SEOFAQ from '@/components/SEOFAQ';
 import LocalBusinessSchema from '@/components/LocalBusinessSchema';
 import { services, cities } from '@/data/locations';
+import { branchData } from '@/data/branches';
 import { virtualOfficeContent } from '@/data/virtualOfficeContent';
 import VirtualOfficeLandingTemplate from '@/components/templates/VirtualOfficeLandingTemplate';
 import GSTRegistrationTemplate from '@/components/templates/GSTRegistrationTemplate';
@@ -134,7 +135,7 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
       />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-navy">
+      <section className="relative pt-10 pb-14 lg:pt-14 lg:pb-20 overflow-hidden bg-navy">
         <div className="absolute inset-0 z-0">
           <Image 
             src={neighborhood.gallery[0] || city.gallery[0]}
@@ -213,6 +214,21 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
                   >
                     WhatsApp Advisor
                   </a>
+                  {(() => {
+                    const branchKey = city.slug === 'kochi' ? 'ernakulam' : city.slug;
+                    const verifiedBranch = branchData[branchKey];
+                    if (!verifiedBranch?.mapUrl) return null;
+                    return (
+                      <a
+                        href={verifiedBranch.mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-xl bg-white/5 hover:bg-white/15 text-white/90 border border-white/15 font-semibold text-xs sm:text-sm transition-all"
+                      >
+                        <MapPin className="w-4 h-4 text-accent" /> Verify on Google Maps ↗
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             )}

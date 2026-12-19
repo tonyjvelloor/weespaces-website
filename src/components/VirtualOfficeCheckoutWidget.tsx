@@ -122,6 +122,15 @@ export default function VirtualOfficeCheckoutWidget({
     setSelectedCity(getVirtualOfficePlan(defaultCity).slug);
   }, [defaultCity]);
 
+  // Preload Razorpay Checkout JS in the background so tapping Pay opens the modal instantly (<0.5s)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = window.setTimeout(() => {
+      loadRazorpaySdk().catch(() => {});
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const handleCityEvent = (event: Event) => {
       const customEvent = event as CustomEvent<{ city?: string; purpose?: string }>;
@@ -736,7 +745,7 @@ export default function VirtualOfficeCheckoutWidget({
             <div className="text-xs font-bold text-navy">{quote.effectiveHubLabel}</div>
             <div className="text-[11px] text-gray-500">
               {paymentOption === 'booking_hold'
-                ? `Credited 100% to plan · Balance ${formatINR(quote.balanceRemainingInr)} due after KYC`
+                ? `100% adjusted · Balance ${formatINR(quote.balanceRemainingInr)} after draft approval`
                 : `Base ${formatINR(quote.termBaseInr)} + 18% GST (${formatINR(quote.termGstInr)})`}
             </div>
           </div>
@@ -744,7 +753,7 @@ export default function VirtualOfficeCheckoutWidget({
             <div className="text-xl font-black text-navy">{formatINR(quote.payableInr)}</div>
             <div className="text-[10px] font-bold text-emerald-700 uppercase">
               {paymentOption === 'booking_hold'
-                ? 'Price-Lock Token'
+                ? 'Pay Today'
                 : planTerm === 'bundle_kerala_cbe'
                 ? 'Dual-State Pack'
                 : planTerm === '2yr'
@@ -815,7 +824,7 @@ export default function VirtualOfficeCheckoutWidget({
           />
           <input
             type="text"
-            placeholder="Company / Brand Name"
+            placeholder="Company / Brand (Optional)"
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-slate-50 text-navy text-sm font-medium focus:bg-white focus:border-navy outline-none"
@@ -1009,26 +1018,11 @@ export default function VirtualOfficeCheckoutWidget({
                 <>
                   <Lock className="w-4 h-4" />{' '}
                   {paymentOption === 'booking_hold'
-                    ? `Lock ${activePlan.name} Rate (${formatINR(quote.payableInr)} Token)`
+                    ? `Lock ${activePlan.name} Rate (${formatINR(quote.payableInr)} Today)`
                     : `Pay ${formatINR(quote.payableInr)} Online & Get Docs`}{' '}
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </button>
-
-            {/* Secondary CTA: Lead Capture Without Paying Immediately */}
-            <button
-              type="button"
-              onClick={handleRequestCallback}
-              disabled={isProcessingPay || isSubmittingLead}
-              className="w-full bg-slate-100 hover:bg-slate-200 text-navy font-bold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
-            >
-              <PhoneCall className="w-3.5 h-3.5 text-navy" />
-              {isSubmittingLead
-                ? 'Saving Enquiry...'
-                : quote.promoApplied
-                ? 'Prefer offline callback? Request Callback (Standard ₹10,500/yr + GST applies)'
-                : 'Not ready to pay yet? Request a Free 15-Min Compliance Callback'}
             </button>
 
             <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">

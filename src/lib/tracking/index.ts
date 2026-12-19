@@ -170,12 +170,14 @@ export interface ConversionOptions {
   source?: string;
   value?: number;
   currency?: string;
+  skipGoogleAdsLead?: boolean;
   [key: string]: any;
 }
 
 /**
- * Fires the Google Ads conversion event for Smart Bidding and lead tracking.
- * Includes client-side 2-second debounce to avoid accidental double-counting on quick taps.
+ * Fires conversion events cleanly across Google Ads, GA4, GTM, and Meta Pixel.
+ * Casual button taps (floating WhatsApp / tel clicks) should pass skipGoogleAdsLead: true
+ * so Google Smart Bidding optimizes for real form leads & purchases, not free clicks.
  */
 export const fireGoogleAdsConversion = (options: ConversionOptions = {}) => {
   if (typeof window === 'undefined') return;
@@ -191,6 +193,7 @@ export const fireGoogleAdsConversion = (options: ConversionOptions = {}) => {
     source = 'whatsapp_click',
     value = 1.0,
     currency = 'INR',
+    skipGoogleAdsLead = false,
     ...rest
   } = options;
 
@@ -204,7 +207,36 @@ export const fireGoogleAdsConversion = (options: ConversionOptions = {}) => {
     };
   }
 
-  // 1. Google Ads Conversion Event for Smart Bidding
+  const isLowIntentTap =
+    skipGoogleAdsLead ||
+    source === 'floating_widget' ||
+    source === 'whatsapp_click' ||
+    eventLabel === 'whatsapp_click';
+
+  if (isLowIntentTap) {
+    // Log engagement event without polluting Google Ads Primary lead/purchase Smart Bidding
+    try {
+      (window as any).gtag('event', 'whatsapp_click', {
+        event_category: 'Engagement',
+        event_label: eventLabel,
+        source,
+        ...rest,
+      });
+    } catch {}
+    (window as any).dataLayer.push({
+      event: 'whatsapp_click',
+      event_label: eventLabel,
+      source,
+    });
+    if (typeof (window as any).fbq === 'function') {
+      try {
+        (window as any).fbq('track', 'Contact', { content_name: eventLabel });
+      } catch {}
+    }
+    return;
+  }
+
+  // 1. Google Ads Conversion Event for Smart Bidding (verified lead / callback / checkout)
   try {
     (window as any).gtag('event', 'conversion', {
       send_to: 'AW-11477720476/9J3rCNmWrIsZEJy7gOEq',
@@ -453,7 +485,7 @@ export const track = {
       content: { ...contentContext, ctaName, destinationUrl } 
     });
 
-    // If it's a WhatsApp action, also trigger the Google Ads conversion event
+    // Route casual WhatsApp clicks to engagement tracking; only actual gate submits count as Google Ads leads
     if (
       ctaName === 'whatsapp_click' ||
       ctaName === EventNames.WHATSAPP_REDIRECT ||
@@ -463,6 +495,7 @@ export const track = {
       fireGoogleAdsConversion({
         eventLabel: ctaName,
         source: contentContext?.button_position || 'whatsapp_cta',
+        skipGoogleAdsLead: ctaName !== EventNames.WHATSAPP_GATE_SUBMIT,
         ...contentContext,
       });
     }

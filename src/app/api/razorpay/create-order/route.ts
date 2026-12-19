@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { calculateCheckoutQuote, isValidGSTIN } from '@/lib/razorpay/config';
 import { dispatchLeadAndOrderAlerts } from '@/lib/razorpay/server';
 import { sendMetaCapiEvent } from '@/lib/meta/capi';
@@ -44,52 +44,53 @@ export async function POST(request: Request) {
     const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput, addonsInput);
     const { plan, planTerm, promoCode, addonsSummary, termTotalInr, termBaseInr, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
 
-    // Prepare lead capture promise so it runs immediately and in parallel with Razorpay order creation
-    const leadCapturePromise = dispatchLeadAndOrderAlerts(
-      {
-        name,
-        companyName,
-        gstin,
-        phone: normalizedPhone,
-        email,
-        source: `${source} (${paymentOption === 'booking_hold' ? 'Booking Hold Init' : 'Full Checkout Init'})`,
-        requirement: `Virtual Office (${planTerm}${addonsSummary ? ` + ${addonsSummary}` : ''}) — ${purpose}`,
-        location: effectiveHubLabel,
-        budget:
-          paymentOption === 'booking_hold'
-            ? `₹${payableInr.toLocaleString('en-IN')} Priority Hold (Plan ₹${termTotalInr.toLocaleString('en-IN')})`
-            : `₹${termBaseInr.toLocaleString('en-IN')} + GST (Total ₹${termTotalInr.toLocaleString('en-IN')})`,
-        timeline: 'Checkout Initiated — Ready to Buy',
-        status: 'CHECKOUT_INITIATED',
-        paymentOption,
-        attribution,
-      },
-      `🔥 Checkout Started: ${name} (${plan.name} VO - ${paymentOption === 'booking_hold' ? '₹1,999 Hold' : `₹${payableInr.toLocaleString('en-IN')}`})`,
-      `
-        <h2>High-Intent Virtual Office Checkout Started!</h2>
-        <p>This buyer clicked <strong>Proceed to Pay</strong> for a Virtual Office plan.</p>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Company:</strong> ${companyName || 'N/A'}</p>
-        ${gstin ? `<p><strong>GSTIN (B2B ITC):</strong> ${gstin}</p>` : ''}
-        <p><strong>Phone:</strong> ${normalizedPhone}</p>
-        <p><strong>Email:</strong> ${email || 'N/A'}</p>
-        <p><strong>City Hub:</strong> ${plan.name} (${plan.state})</p>
-        <p><strong>Purpose:</strong> ${purpose}</p>
-        ${addonsSummary ? `<p><strong>Selected Add-Ons:</strong> ${addonsSummary}</p>` : ''}
-        <p><strong>Checkout Mode:</strong> ${quote.label}</p>
-        <p><strong>Payable Now:</strong> ₹${payableInr.toLocaleString('en-IN')}${
-          balanceRemainingInr > 0 ? ` (Remaining ₹${balanceRemainingInr.toLocaleString('en-IN')} on final KYC)` : ''
-        }</p>
-        <p><em>Wait 2–3 mins for payment confirmation email; if none arrives, call immediately to close the deal.</em></p>
-      `
-    );
+    // Prepare non-blocking lead capture task (runs in after() so Razorpay modal opens in ~300ms)
+    const runLeadCapture = () =>
+      dispatchLeadAndOrderAlerts(
+        {
+          name,
+          companyName,
+          gstin,
+          phone: normalizedPhone,
+          email,
+          source: `${source} (${paymentOption === 'booking_hold' ? 'Booking Hold Init' : 'Full Checkout Init'})`,
+          requirement: `Virtual Office (${planTerm}${addonsSummary ? ` + ${addonsSummary}` : ''}) — ${purpose}`,
+          location: effectiveHubLabel,
+          budget:
+            paymentOption === 'booking_hold'
+              ? `₹${payableInr.toLocaleString('en-IN')} Priority Hold (Plan ₹${termTotalInr.toLocaleString('en-IN')})`
+              : `₹${termBaseInr.toLocaleString('en-IN')} + GST (Total ₹${termTotalInr.toLocaleString('en-IN')})`,
+          timeline: 'Checkout Initiated — Ready to Buy',
+          status: 'CHECKOUT_INITIATED',
+          paymentOption,
+          attribution,
+        },
+        `🔥 Checkout Started: ${name} (${plan.name} VO - ${paymentOption === 'booking_hold' ? '₹1,999 Hold' : `₹${payableInr.toLocaleString('en-IN')}`})`,
+        `
+          <h2>High-Intent Virtual Office Checkout Started!</h2>
+          <p>This buyer clicked <strong>Proceed to Pay</strong> for a Virtual Office plan.</p>
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Company:</strong> ${companyName || 'N/A'}</p>
+          ${gstin ? `<p><strong>GSTIN (B2B ITC):</strong> ${gstin}</p>` : ''}
+          <p><strong>Phone:</strong> ${normalizedPhone}</p>
+          <p><strong>Email:</strong> ${email || 'N/A'}</p>
+          <p><strong>City Hub:</strong> ${plan.name} (${plan.state})</p>
+          <p><strong>Purpose:</strong> ${purpose}</p>
+          ${addonsSummary ? `<p><strong>Selected Add-Ons:</strong> ${addonsSummary}</p>` : ''}
+          <p><strong>Checkout Mode:</strong> ${quote.label}</p>
+          <p><strong>Payable Now:</strong> ₹${payableInr.toLocaleString('en-IN')}${
+            balanceRemainingInr > 0 ? ` (Remaining ₹${balanceRemainingInr.toLocaleString('en-IN')} on final KYC)` : ''
+          }</p>
+          <p><em>Wait 2–3 mins for payment confirmation email; if none arrives, call immediately to close the deal.</em></p>
+        `
+      );
 
     // Step 2: Check Razorpay server credentials
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
     if (!keyId || !keySecret) {
-      await leadCapturePromise;
+      await runLeadCapture();
       console.warn('[Razorpay Create Order] RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not configured.');
       return NextResponse.json(
         {
@@ -102,62 +103,67 @@ export async function POST(request: Request) {
       );
     }
 
-    // Step 3: Create Razorpay Order in parallel with lead capture to minimize modal open latency
+    // Step 3: Create Razorpay Order synchronously (~300ms); dispatch Sheets/Resend/CAPI asynchronously via after()
     const prefix = paymentOption === 'booking_hold' ? 'vohold' : 'vofull';
     const receipt = `${prefix}_${plan.slug}_${Date.now()}`.slice(0, 40);
     const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
-    const [, , rzpRes] = await Promise.all([
-      leadCapturePromise,
-      sendMetaCapiEvent({
-        eventName: 'InitiateCheckout',
-        eventId: metaEventId || undefined,
-        eventSourceUrl: metaBrowserIds.eventSourceUrl,
-        userData: {
-          email,
+    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${authHeader}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amountInPaise,
+        currency: 'INR',
+        receipt,
+        notes: {
+          customer_name: name,
+          company_name: companyName || 'N/A',
+          gstin: gstin || 'N/A',
           phone: normalizedPhone,
-          firstName: name,
-          clientIp: request.headers.get('x-forwarded-for') || undefined,
-          userAgent: request.headers.get('user-agent') || undefined,
-          fbp: metaBrowserIds.fbp,
-          fbc: metaBrowserIds.fbc,
-        },
-        customData: {
-          value: payableInr,
-          currency: 'INR',
-          contentName: `Virtual Office ${plan.name}`,
-          contentCategory: purpose,
+          email: email || 'N/A',
+          city: plan.name,
+          state: plan.state,
+          purpose,
+          plan_term: planTerm,
+          promo_code: promoCode || 'NONE',
+          payment_option: paymentOption,
+          payable_inr: String(payableInr),
+          balance_due_inr: String(balanceRemainingInr),
+          total_plan_inr: String(termTotalInr),
         },
       }),
-      fetch('https://api.razorpay.com/v1/orders', {
-        method: 'POST',
-        headers: {
-          Authorization: `Basic ${authHeader}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          amount: amountInPaise,
-          currency: 'INR',
-          receipt,
-          notes: {
-            customer_name: name,
-            company_name: companyName || 'N/A',
-            gstin: gstin || 'N/A',
+    });
+
+    const clientIp = request.headers.get('x-forwarded-for') || undefined;
+    const userAgent = request.headers.get('user-agent') || undefined;
+    after(async () => {
+      await Promise.allSettled([
+        runLeadCapture(),
+        sendMetaCapiEvent({
+          eventName: 'InitiateCheckout',
+          eventId: metaEventId || undefined,
+          eventSourceUrl: metaBrowserIds.eventSourceUrl,
+          userData: {
+            email,
             phone: normalizedPhone,
-            email: email || 'N/A',
-            city: plan.name,
-            state: plan.state,
-            purpose,
-            plan_term: planTerm,
-            promo_code: promoCode || 'NONE',
-            payment_option: paymentOption,
-            payable_inr: String(payableInr),
-            balance_due_inr: String(balanceRemainingInr),
-            total_plan_inr: String(termTotalInr),
+            firstName: name,
+            clientIp,
+            userAgent,
+            fbp: metaBrowserIds.fbp,
+            fbc: metaBrowserIds.fbc,
+          },
+          customData: {
+            value: payableInr,
+            currency: 'INR',
+            contentName: `Virtual Office ${plan.name}`,
+            contentCategory: purpose,
           },
         }),
-      }),
-    ]);
+      ]);
+    });
 
     const rzpData = await rzpRes.json();
 
