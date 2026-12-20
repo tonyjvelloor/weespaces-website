@@ -13,7 +13,12 @@ import {
 } from 'lucide-react';
 import {
   BOOKING_HOLD_AMOUNT_INR,
+  CHECKOUT_ADDONS,
+  CheckoutAddonId,
+  KERALA_NY_8999_BASE_INR,
   PaymentOption,
+  PlanTerm,
+  PromoCode,
   VIRTUAL_OFFICE_PLANS,
   VO_PURPOSES,
   calculateCheckoutQuote,
@@ -23,6 +28,9 @@ import {
 export default function AdminQuickPayPage() {
   const [pin, setPin] = useState('');
   const [city, setCity] = useState('kochi');
+  const [planTerm, setPlanTerm] = useState<PlanTerm>('1yr');
+  const [useKerala8999Promo, setUseKerala8999Promo] = useState(false);
+  const [selectedAddons, setSelectedAddons] = useState<CheckoutAddonId[]>([]);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>('full');
   const [purpose, setPurpose] = useState<string>(VO_PURPOSES[0]);
   const [name, setName] = useState('');
@@ -47,7 +55,13 @@ export default function AdminQuickPayPage() {
     } catch {}
   }, []);
 
-  const quote = calculateCheckoutQuote(city, paymentOption);
+  const activePromo: PromoCode | undefined =
+    useKerala8999Promo && city !== 'coimbatore' && planTerm === '1yr' ? 'KERALA_NY_8999' : undefined;
+  const quote = calculateCheckoutQuote(city, paymentOption, planTerm, activePromo, selectedAddons);
+
+  const toggleAddon = (id: CheckoutAddonId) => {
+    setSelectedAddons((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,6 +81,9 @@ export default function AdminQuickPayPage() {
         body: JSON.stringify({
           pin,
           city,
+          planTerm,
+          promoCode: activePromo || '',
+          addons: selectedAddons,
           paymentOption,
           purpose,
           name,
@@ -157,6 +174,72 @@ export default function AdminQuickPayPage() {
               </div>
             </div>
 
+            {/* Plan Term + Digital-Only ₹8,999 Promo */}
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: '1yr', label: '1 Year' },
+                  { id: '2yr', label: '2 Years' },
+                  { id: 'bundle_kerala_cbe', label: 'KL + CBE' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setPlanTerm(t.id as PlanTerm);
+                      if (t.id !== '1yr') setUseKerala8999Promo(false);
+                    }}
+                    className={`py-2 px-2 rounded-xl border text-xs font-black cursor-pointer transition-all ${
+                      planTerm === t.id
+                        ? 'bg-navy text-white border-navy'
+                        : 'bg-slate-50 text-navy border-slate-200 hover:border-navy/40'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {city !== 'coimbatore' && planTerm === '1yr' && (
+                <label className="flex items-center gap-2.5 p-2.5 rounded-xl border border-amber-300 bg-amber-50 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useKerala8999Promo}
+                    onChange={(e) => setUseKerala8999Promo(e.target.checked)}
+                    className="h-4 w-4 accent-navy rounded"
+                  />
+                  <div className="text-xs">
+                    <span className="font-black text-navy">Apply Digital-Only Kerala Offer ({formatINR(KERALA_NY_8999_BASE_INR)}/yr + GST)</span>
+                    <span className="block text-[10px] text-amber-900">₹10,619 incl. GST · Use to close Meta ad leads</span>
+                  </div>
+                </label>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CHECKOUT_ADDONS.map((addon) => {
+                  const checked = selectedAddons.includes(addon.id);
+                  return (
+                    <label
+                      key={addon.id}
+                      className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer ${
+                        checked ? 'bg-emerald-50 border-emerald-400' : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleAddon(addon.id)}
+                        className="h-3.5 w-3.5 accent-navy"
+                      />
+                      <span className="font-bold text-navy leading-tight">
+                        {addon.title} <span className="text-emerald-700">+{formatINR(addon.priceInr)}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Payment Option */}
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -166,8 +249,8 @@ export default function AdminQuickPayPage() {
                   paymentOption === 'full' ? 'bg-emerald-50 border-emerald-500' : 'bg-slate-50 border-slate-200'
                 }`}
               >
-                <div className="text-xs font-black">Full Annual (incl. GST)</div>
-                <div className="text-lg font-black text-navy mt-0.5">{formatINR(quote.plan.totalPriceInr)}</div>
+                <div className="text-xs font-black">Full Plan (incl. GST)</div>
+                <div className="text-lg font-black text-navy mt-0.5">{formatINR(quote.termTotalInr)}</div>
               </button>
               <button
                 type="button"
@@ -176,7 +259,7 @@ export default function AdminQuickPayPage() {
                   paymentOption === 'booking_hold' ? 'bg-amber-50 border-amber-500' : 'bg-slate-50 border-slate-200'
                 }`}
               >
-                <div className="text-xs font-black">Priority Address Hold</div>
+                <div className="text-xs font-black">Price-Lock Token</div>
                 <div className="text-lg font-black text-navy mt-0.5">{formatINR(BOOKING_HOLD_AMOUNT_INR)}</div>
               </button>
             </div>

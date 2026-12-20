@@ -1,7 +1,8 @@
 import { CityData, ServiceType } from '@/data/locations';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, Star, Clock, CheckCircle, Building, XCircle } from 'lucide-react';
+import { ChevronRight, Star, Clock, CheckCircle, Building, XCircle, MapPin } from 'lucide-react';
+import { branchData } from '@/data/branches';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import VirtualOfficeCheckoutWidget from '@/components/VirtualOfficeCheckoutWidget';
 import SEOFAQ from '@/components/SEOFAQ';
@@ -44,27 +45,27 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
 
   return (
     <div className="relative">
-      {/* STICKY CTA */}
-      <div className="fixed bottom-0 left-0 right-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:right-4 lg:left-auto lg:w-48 z-50 bg-white lg:bg-transparent lg:shadow-none shadow-[0_-4px_20px_rgba(0,0,0,0.1)] border-t lg:border-t-0 border-gray-200">
-        <div className="flex lg:flex-col gap-2 lg:gap-3 p-3 lg:p-0 justify-around">
-           <a href="#lead-form" className="flex items-center justify-center gap-1.5 bg-accent text-navy px-4 py-3 lg:py-4 rounded-xl font-black lg:shadow-lg hover:lg:scale-105 transition-all text-sm flex-1 lg:w-auto">
-             Book / Pay Online
+      {/* DESKTOP STICKY CTA (Mobile uses global MobileStickyCTA to avoid overlapping bottom bars) */}
+      <div className="hidden lg:block fixed top-1/2 -translate-y-1/2 right-4 w-48 z-40">
+        <div className="flex flex-col gap-3">
+           <a href="#lead-form" className="flex items-center justify-center gap-1.5 bg-accent text-navy px-4 py-4 rounded-xl font-black shadow-lg hover:scale-105 transition-all text-sm">
+             Lock Rate / Pay Online
            </a>
-           <a href="#pricing" className="hidden lg:flex items-center justify-center gap-2 bg-white text-navy px-4 py-3.5 rounded-xl font-bold shadow-lg hover:scale-105 transition-all text-sm">
+           <a href="#pricing" className="flex items-center justify-center gap-2 bg-white text-navy px-4 py-3.5 rounded-xl font-bold shadow-lg hover:scale-105 transition-all text-sm">
              View Plans
            </a>
-           <a href="tel:+919207189111" className="flex items-center justify-center gap-1.5 lg:bg-white lg:text-navy text-navy bg-gray-100 px-3.5 py-3 lg:py-3.5 rounded-xl font-bold lg:shadow-lg hover:lg:scale-105 transition-all text-sm">
+           <a href="tel:+919207189111" className="flex items-center justify-center gap-1.5 bg-white text-navy px-3.5 py-3.5 rounded-xl font-bold shadow-lg hover:scale-105 transition-all text-sm">
              📞 Call
            </a>
         </div>
       </div>
 
       {/* 1. HERO (CONVERSION) */}
-      <section className="relative min-h-[85vh] flex items-center justify-center pt-20 overflow-hidden bg-navy">
+      <section className="relative min-h-[82vh] flex items-center justify-center overflow-hidden bg-navy">
         <Image src={city.gallery[0]} alt={`${service.name} in ${city.name}`} fill priority sizes="100vw" className="object-cover opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/40"></div>
         
-        <div className="max-w-7xl mx-auto px-6 relative z-10 w-full grid lg:grid-cols-12 gap-12 items-center py-20">
+        <div className="max-w-7xl mx-auto px-6 relative z-10 w-full grid lg:grid-cols-12 gap-12 items-center py-12 lg:py-16">
           <ScrollReveal className="lg:col-span-7">
             <div className="flex items-center gap-2 text-accent text-sm font-bold tracking-wider mb-6">
               <Link href="/virtual-office" className="hover:text-white transition-colors">VIRTUAL OFFICE</Link>
@@ -80,13 +81,37 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
               {heroSub}
             </p>
             
-            <div className="flex flex-wrap gap-4 mb-8">
+            <div className="flex flex-wrap gap-3 mb-6">
               {perks.map((perk, i) => (
-                <div key={i} className="glass rounded-xl px-4 py-3 border border-accent/20 flex items-center gap-3 text-white">
-                  <CheckCircle className="w-5 h-5 text-accent" />
+                <div key={i} className="glass rounded-xl px-4 py-2.5 border border-accent/20 flex items-center gap-2.5 text-white">
+                  <CheckCircle className="w-4 h-4 text-accent" />
                   <span className="text-sm font-bold">{perk}</span>
                 </div>
               ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 mb-7">
+              <a
+                href="#lead-form"
+                className="lg:hidden inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-light text-navy font-black text-sm shadow-lg"
+              >
+                Lock Rate for ₹1,999 →
+              </a>
+              {(() => {
+                const branchKey = city.slug === 'kochi' ? 'ernakulam' : city.slug;
+                const verifiedBranch = branchData[branchKey];
+                if (!verifiedBranch?.mapUrl) return null;
+                return (
+                  <a
+                    href={verifiedBranch.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold transition-colors"
+                  >
+                    <MapPin className="w-4 h-4 text-accent" /> Verify Real {city.name} Hub on Google Maps ↗
+                  </a>
+                );
+              })()}
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-xl p-5 max-w-2xl backdrop-blur-sm relative">
@@ -103,6 +128,7 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
           <ScrollReveal direction="right" delay={0.2} className="lg:col-span-5 w-full max-w-lg mx-auto lg:mx-0 lg:ml-auto">
             <VirtualOfficeCheckoutWidget
               defaultCity={city.slug}
+              defaultPaymentOption="booking_hold"
               source={`Virtual Office ${city.name} Hero`}
               compact
             />

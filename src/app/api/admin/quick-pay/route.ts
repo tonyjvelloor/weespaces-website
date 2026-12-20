@@ -44,6 +44,8 @@ export async function POST(request: Request) {
     const cityInput = String(body.city || 'kochi').trim();
     const paymentOptionInput = String(body.paymentOption || 'full').trim();
     const planTermInput = String(body.planTerm || '1yr').trim();
+    const promoCodeInput = String(body.promoCode || '').trim();
+    const addonsInput = Array.isArray(body.addons) ? body.addons : [];
     const purpose = String(body.purpose || 'GST Registration (New / Amendment)').trim();
 
     if (!name) {
@@ -59,16 +61,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid 15-character GSTIN format.' }, { status: 400 });
     }
 
-    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput);
-    const { plan, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
+    const quote = calculateCheckoutQuote(cityInput, paymentOptionInput, planTermInput, promoCodeInput, addonsInput);
+    const { plan, promoCode, addonsSummary, termLabel, effectiveHubLabel, paymentOption, payableInr, amountInPaise, balanceRemainingInr } = quote;
     const normalizedPhone = `+91${cleanDigits}`;
 
     const link = await createRazorpayPaymentLink({
       amountInPaise,
       description:
         paymentOption === 'booking_hold'
-          ? `WeeSpaces ${plan.name} Virtual Office — Priority Address Hold (Refundable Deposit)`
-          : `WeeSpaces ${plan.name} Virtual Office — Annual Plan (incl. 18% GST)`,
+          ? `WeeSpaces ${effectiveHubLabel} Virtual Office — Price-Lock Token (100% Adjusted · Non-Refundable)`
+          : `WeeSpaces ${effectiveHubLabel} Virtual Office — ${termLabel}${addonsSummary ? ` + ${addonsSummary}` : ''} (incl. 18% GST)`,
       customerName: name,
       customerPhone: normalizedPhone,
       customerEmail: email || undefined,
@@ -82,6 +84,9 @@ export async function POST(request: Request) {
         city: plan.name,
         state: plan.state,
         purpose,
+        plan_term: planTermInput,
+        promo_code: promoCode || 'NONE',
+        addons: addonsSummary || 'None',
         payment_option: paymentOption,
         source: 'admin_quick_pay',
       },
@@ -103,10 +108,10 @@ export async function POST(request: Request) {
       gstin,
       phone: normalizedPhone,
       email,
-      source: 'SALES DESK — QUICK PAY LINK SENT',
-      requirement: `Virtual Office — ${purpose}`,
-      location: plan.name,
-      budget: `${formatINR(payableInr)} (${paymentOption === 'booking_hold' ? 'Priority Hold' : 'Full Annual'})`,
+      source: `SALES DESK — QUICK PAY LINK SENT${promoCode ? ` (${promoCode})` : ''}`,
+      requirement: `Virtual Office (${planTermInput}${addonsSummary ? ` + ${addonsSummary}` : ''}) — ${purpose}`,
+      location: effectiveHubLabel,
+      budget: `${formatINR(payableInr)} (${paymentOption === 'booking_hold' ? 'Price-Lock Token' : termLabel})`,
       timeline: `Payment Link: ${link.shortUrl}`,
       status: 'QUICK_PAY_LINK_SENT',
       paymentOption,
@@ -115,18 +120,18 @@ export async function POST(request: Request) {
     const whatsappText = [
       `Hi ${name},`,
       '',
-      `Here is your official WeeSpaces Razorpay payment link for the *${plan.name} Virtual Office* (${purpose}):`,
+      `Here is your official WeeSpaces Razorpay payment link for the *${effectiveHubLabel} Virtual Office* (${purpose}):`,
       `• Plan: ${
         paymentOption === 'booking_hold'
-          ? `Priority Address Hold (${formatINR(payableInr)} refundable deposit; balance ${formatINR(balanceRemainingInr)} after KYC review)`
-          : `Full Annual Plan — ${formatINR(plan.basePriceInr)} + 18% GST = ${formatINR(payableInr)}`
+          ? `Price-Lock Token (${formatINR(payableInr)} — 100% adjusted into plan; non-refundable on cancellation; balance ${formatINR(balanceRemainingInr)} after KYC review)`
+          : `${termLabel}${addonsSummary ? ` + ${addonsSummary}` : ''} — ${formatINR(quote.termBaseInr)} + 18% GST = ${formatINR(payableInr)}`
       }`,
-      `• Includes: Notarized Rent Agreement, Owner NOC, Commercial Electricity Bill & Physical GST Verification Support (issued in 48 hours)`,
+      `• Includes: Notarized Rent Agreement, Owner NOC, Commercial Electricity Bill & Physical GST Verification Support (draft in 2 working days)`,
       '',
       `Pay securely via UPI / Card / Netbanking:`,
       link.shortUrl,
       '',
-      `Once paid, reply here with PAN & Aadhaar so we start drafting immediately.`,
+      `Once paid, our Documentation Dept (+91 99464 46333) will start drafting immediately after receiving your KYC details.`,
     ].join('\n');
 
     const whatsappShareUrl = `https://wa.me/91${cleanDigits}?text=${encodeURIComponent(whatsappText)}`;
