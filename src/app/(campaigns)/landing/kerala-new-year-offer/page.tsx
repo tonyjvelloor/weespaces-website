@@ -103,7 +103,7 @@ export default function KeralaNewYearOfferPage() {
                   href="#lead-form"
                   className="w-full bg-accent hover:bg-accent-light text-navy font-black py-3.5 px-5 rounded-xl text-center text-sm shadow-lg flex items-center justify-center gap-2"
                 >
-                  <Lock className="w-4 h-4" /> Lock ₹8,999 Now (₹1,999 UPI Token)
+                  Get ₹8,999 Offer &amp; Sample NOC →
                 </a>
                 <a
                   href="https://wa.me/919207189111?text=Hi%20WeeSpaces%2C%20I%27m%20checking%20the%20Kerala%20%E2%82%B98%2C999%20Virtual%20Office%20offer."

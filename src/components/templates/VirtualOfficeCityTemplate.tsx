@@ -95,7 +95,7 @@ export default function VirtualOfficeCityTemplate({ city, service }: { city: Cit
                 href="#lead-form"
                 className="lg:hidden inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-light text-navy font-black text-sm shadow-lg"
               >
-                Lock Rate for ₹1,999 →
+                Get Quote &amp; Sample NOC →
               </a>
               {(() => {
                 const branchKey = city.slug === 'kochi' ? 'ernakulam' : city.slug;

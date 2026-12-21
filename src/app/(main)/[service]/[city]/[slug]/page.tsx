@@ -202,7 +202,7 @@ export default async function CitySlugPage({ params }: { params: Promise<{ servi
                     href="#lead-form"
                     className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-light text-navy font-black text-sm sm:text-base shadow-lg transition-all"
                   >
-                    Book Online or Lock for ₹1,999 →
+                    Get Free Quote &amp; Sample NOC →
                   </a>
                   <a
                     href={`https://wa.me/919207189111?text=${encodeURIComponent(

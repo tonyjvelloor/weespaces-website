@@ -97,7 +97,7 @@ export default function VirtualOfficeCheckoutWidget({
   const router = useRouter();
   const initialPlan = getVirtualOfficePlan(defaultCity);
 
-  const [widgetMode, setWidgetMode] = useState<'book' | 'enquire'>('book');
+  const [widgetMode, setWidgetMode] = useState<'book' | 'enquire'>('enquire');
   const [selectedCity, setSelectedCity] = useState<string>(initialPlan.slug);
   const [planTerm, setPlanTerm] = useState<PlanTerm>(defaultPlanTerm);
   const [paymentOption, setPaymentOption] = useState<PaymentOption>(defaultPaymentOption);
@@ -476,74 +476,142 @@ export default function VirtualOfficeCheckoutWidget({
 
   if (callbackSuccess) {
     return (
-      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-gray-100 text-center text-navy">
-        <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-9 h-9" />
-        </div>
-        <h3 className="text-2xl font-black mb-2">Enquiry Received!</h3>
-        <p className="text-sm text-gray-600 mb-5 leading-relaxed">
-          Thank you, <strong>{name}</strong>. Our <strong>{activePlan.name}</strong> compliance specialist will call you on{' '}
-          <strong>+91 {phone}</strong> within 15 minutes with sample Rent Agreement &amp; NOC drafts.
-        </p>
+      <div
+        id="lead-form"
+        className="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-gray-100 text-navy relative overflow-hidden scroll-mt-24"
+      >
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-accent to-navy" />
 
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4 text-left text-xs space-y-1.5">
-          <div className="flex justify-between">
-            <span className="text-gray-500">Selected Hub:</span>
-            <span className="font-bold text-navy">{activePlan.name} ({activePlan.state})</span>
+        {/* Step 2 Confirmation Banner */}
+        <div className="flex items-start gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4">
+          <div className="w-9 h-9 bg-emerald-500 text-white rounded-full flex items-center justify-center shrink-0 mt-0.5">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
-          {quote.promoApplied ? (
-            <>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Offline / Callback Rate:</span>
-                <span className="font-bold text-gray-600">{formatINR(activePlan.basePriceInr)} + 18% GST ({formatINR(activePlan.totalPriceInr)})</span>
-              </div>
-              <div className="flex justify-between pt-1 border-t border-slate-200">
-                <span className="text-emerald-700 font-bold">Digital-Only Online Rate:</span>
-                <span className="font-black text-emerald-700">{formatINR(quote.termBaseInr)} + 18% GST (Save ₹1,771)</span>
-              </div>
-            </>
-          ) : (
-            <div className="flex justify-between">
-              <span className="text-gray-500">Annual Subscription:</span>
-              <span className="font-bold text-navy">{formatINR(quote.termBaseInr)} + 18% GST ({formatINR(quote.termTotalInr)})</span>
-            </div>
-          )}
+          <div className="text-left">
+            <div className="text-sm font-black text-emerald-950">Enquiry Saved! Advisor Calling in 15 Mins</div>
+            <p className="text-[11.5px] text-emerald-900/90 leading-snug mt-0.5">
+              Thanks, <strong>{name}</strong>. We&apos;ve emailed details to <strong>{email}</strong> and our <strong>{activePlan.name}</strong> specialist will call <strong>+91 {phone}</strong> shortly.
+            </p>
+          </div>
         </div>
 
-        {quote.promoApplied && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-left text-[11px] text-amber-950 leading-snug">
-            <strong>Don&apos;t lose the ₹8,999/yr Digital-Only Offer!</strong> Lock this rate right now with a <strong>₹1,999 partial token</strong> (100% credited to your plan, balance due after CA/KYC review) before pricing reverts to ₹10,500/yr offline.
+        {/* Step 2 Optional Instant Razorpay Fast-Track */}
+        <div className="mb-3">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider mb-1.5">
+            <Sparkles className="w-3 h-3 text-amber-700" /> Optional Step 2 · Skip the Wait
+          </div>
+          <h3 className="text-lg sm:text-xl font-black leading-tight">
+            {quote.promoApplied
+              ? `Lock the Digital-Only ₹8,999/yr Rate Right Now`
+              : `Want Priority 48-Hr Docs? Reserve ${activePlan.name} Online`}
+          </h3>
+          <p className="text-[11.5px] text-gray-600 mt-1 leading-snug">
+            {quote.promoApplied
+              ? 'Offline / callback bookings revert to standard ₹10,500/yr + GST. Lock ₹8,999/yr today with just ₹1,999 (100% credited to your plan).'
+              : 'Skip the queue — reserve your commercial address online right now via UPI / Card.'}
+          </p>
+        </div>
+
+        {/* 2-Card Instant Payment Option Selector */}
+        <div className="grid grid-cols-2 gap-2 mb-3">
+          <button
+            type="button"
+            onClick={() => setPaymentOption('booking_hold')}
+            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+              paymentOption === 'booking_hold'
+                ? 'bg-amber-50/70 border-navy shadow-sm ring-1 ring-navy/15'
+                : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-black text-navy">Lock Rate Token</span>
+              <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                100% Adjusted
+              </span>
+            </div>
+            <div className="text-base font-black text-navy mt-0.5">{formatINR(BOOKING_HOLD_AMOUNT_INR)}</div>
+            <div className="text-[10px] text-gray-500">Balance {formatINR(quote.balanceRemainingInr)} after draft</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPaymentOption('full')}
+            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+              paymentOption === 'full'
+                ? 'bg-emerald-50/70 border-navy shadow-sm ring-1 ring-navy/15'
+                : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-black text-navy">Pay Full Year</span>
+              <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                Fastest
+              </span>
+            </div>
+            <div className="text-base font-black text-navy mt-0.5">{formatINR(quote.termTotalInr)}</div>
+            <div className="text-[10px] text-gray-500">Incl. 18% GST · Zero due</div>
+          </button>
+        </div>
+
+        {statusMessage && (
+          <div
+            className={`text-xs font-semibold rounded-xl px-3.5 py-2.5 border mb-3 ${
+              statusMessage.type === 'error'
+                ? 'bg-red-50 text-red-700 border-red-200'
+                : statusMessage.type === 'info'
+                ? 'bg-amber-50 text-amber-900 border-amber-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            }`}
+          >
+            {statusMessage.text}
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            if (quote.promoApplied) {
-              setWidgetMode('book');
-              setPaymentOption('booking_hold');
-            }
-            setCallbackSuccess(false);
-          }}
-          className={`w-full font-black py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2 mb-3 cursor-pointer shadow-md transition-all ${
-            quote.promoApplied
-              ? 'bg-accent hover:bg-accent-light text-navy'
-              : 'bg-navy hover:bg-navy/90 text-white'
-          }`}
-        >
-          <CreditCard className={`w-4 h-4 ${quote.promoApplied ? 'text-navy' : 'text-accent'}`} />{' '}
-          {quote.promoApplied
-            ? `Lock ₹8,999 Digital-Only Rate Now (${formatINR(BOOKING_HOLD_AMOUNT_INR)} Token)`
-            : 'Want Instant 48-Hr Activation? Pay Online Now'}
-        </button>
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2"
-        >
-          <MessageCircle className="w-4 h-4" /> Chat on WhatsApp Now
-        </a>
+        {/* 1-Click Direct Razorpay Checkout (uses already-captured Name, Phone, Email) */}
+        <form onSubmit={handlePayOnline} className="space-y-2.5">
+          <button
+            type="submit"
+            disabled={isProcessingPay}
+            className="w-full bg-accent hover:bg-accent-light text-navy font-black py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-accent/25 transition-all disabled:opacity-60"
+          >
+            {isProcessingPay ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Opening Razorpay Checkout...
+              </>
+            ) : (
+              <>
+                <Lock className="w-4 h-4" />
+                {paymentOption === 'booking_hold'
+                  ? `Lock ${activePlan.name} Rate (${formatINR(BOOKING_HOLD_AMOUNT_INR)} via UPI/Card)`
+                  : `Pay ${formatINR(quote.termTotalInr)} Online & Start Docs`}
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </form>
+
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5"
+          >
+            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Now
+          </a>
+          <a
+            href="/samples/sample-noc.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-slate-100 hover:bg-slate-200 text-navy font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5"
+          >
+            <Eye className="w-3.5 h-3.5" /> View Sample NOC
+          </a>
+        </div>
+
+        <div className="text-center mt-2.5 text-[10px] text-gray-500 font-medium">
+          Secured by Razorpay · 100% GST Compliance Assurance · Non-refundable on buyer cancellation
+        </div>
       </div>
     );
   }
@@ -561,67 +629,34 @@ export default function VirtualOfficeCheckoutWidget({
       <div className="mb-4">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 text-navy text-[11px] font-black uppercase tracking-wider mb-2">
           <Sparkles className="w-3.5 h-3.5 text-accent" />{' '}
-          {offerBannerText || 'Instant Online Booking or Free Callback'}
+          {widgetMode === 'enquire'
+            ? offerBannerText || 'Step 1 of 2 · Free Quote & Sample NOC'
+            : 'Direct Online Booking (Instant 48-Hr Docs)'}
         </div>
         <h3 className="text-xl sm:text-2xl font-black leading-tight">
           {widgetMode === 'enquire'
-            ? `Get ${activePlan.name} Quote & Sample Docs`
+            ? `Get ${activePlan.name} Address, Sample NOC & Offer`
             : `Book Your ${activePlan.name} Virtual Office`}
         </h3>
         <p className="text-xs text-gray-500 mt-1">
           {widgetMode === 'enquire'
-            ? 'Not ready to pay yet? Get exact address, sample NOC & pricing in 15 mins.'
+            ? 'Zero payment required. Get exact building address, sample NOC & pricing in 60 seconds.'
             : 'NOC, Rent Agreement & Electricity Bill issued within 48 hours.'}
         </p>
       </div>
 
-      {/* Dual-Mode Toggle: Book Online vs Just Exploring (Warm Lead Capture) */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4">
-        <button
-          type="button"
-          onClick={() => {
-            setWidgetMode('book');
-            setStatusMessage(null);
-          }}
-          className={`py-2 px-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            widgetMode === 'book'
-              ? 'bg-navy text-white shadow-sm'
-              : 'text-slate-600 hover:text-navy'
-          }`}
-        >
-          <Lock className="w-3.5 h-3.5" /> {quote.promoApplied ? 'Lock ₹8,999 Online' : 'Book Online Now'}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setWidgetMode('enquire');
-            setStatusMessage(null);
-          }}
-          className={`py-2 px-2.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            widgetMode === 'enquire'
-              ? 'bg-navy text-white shadow-sm'
-              : 'text-slate-600 hover:text-navy'
-          }`}
-        >
-          <PhoneCall className="w-3.5 h-3.5" /> {quote.promoApplied ? 'Callback (₹10,500)' : 'Free Callback & Quote'}
-        </button>
-      </div>
-
-      {/* Digital-Only Rate Notice when user switches to Offline Callback on ₹8,999 Offer */}
-      {quote.promoApplied && widgetMode === 'enquire' && (
-        <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 mb-4 text-[11px] text-amber-950 space-y-2">
-          <div className="leading-snug">
-            <strong>Digital-Only Offer Notice:</strong> The discounted <strong>₹8,999/yr + GST</strong> rate is strictly for online bookings (full payment or <strong>₹1,999 partial price-lock token</strong>). Offline callback bookings revert to standard <strong>₹10,500/yr + GST</strong>.
-          </div>
+      {/* Back to Free Enquiry link when user explicitly switched to direct Book mode */}
+      {widgetMode === 'book' && (
+        <div className="mb-3">
           <button
             type="button"
             onClick={() => {
-              setWidgetMode('book');
-              setPaymentOption('booking_hold');
+              setWidgetMode('enquire');
+              setStatusMessage(null);
             }}
-            className="inline-flex items-center gap-1 font-black text-navy underline underline-offset-2 hover:text-amber-700 cursor-pointer"
+            className="text-xs font-bold text-navy/70 hover:text-navy underline underline-offset-2 cursor-pointer"
           >
-            Lock ₹8,999 online now with ₹1,999 token (100% adjusted) →
+            ← Prefer a free quote &amp; callback first?
           </button>
         </div>
       )}
@@ -983,7 +1018,7 @@ export default function VirtualOfficeCheckoutWidget({
             <button
               type="submit"
               disabled={isSubmittingLead}
-              className="w-full bg-navy hover:bg-navy/90 text-white font-black py-3.5 px-5 rounded-xl text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full bg-accent hover:bg-accent-light text-navy font-black py-3.5 px-5 rounded-xl text-sm sm:text-base shadow-lg shadow-accent/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {isSubmittingLead ? (
                 <>
@@ -991,15 +1026,30 @@ export default function VirtualOfficeCheckoutWidget({
                 </>
               ) : (
                 <>
-                  <PhoneCall className="w-4 h-4 text-accent" /> Get Free Callback + Sample NOC &amp; Quote <ArrowRight className="w-4 h-4" />
+                  {quote.promoApplied
+                    ? `Get ₹8,999 Offer & Sample NOC`
+                    : `Get ${activePlan.name} Quote & Sample NOC`}{' '}
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
             <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-emerald-900">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                <strong>Zero Payment Required:</strong> Our {activePlan.name} compliance advisor calls within 15 mins with exact address, sample NOC &amp; CA-ready PDF quote.
+                <strong>Zero Payment Required:</strong> Get exact address, sample NOC &amp; a 15-min compliance callback (plus instant online rate-lock option on next step).
               </span>
+            </div>
+            <div className="text-center pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setWidgetMode('book');
+                  setStatusMessage(null);
+                }}
+                className="text-[11px] font-bold text-gray-500 hover:text-navy underline underline-offset-2 cursor-pointer"
+              >
+                Already spoke with our team? Skip to direct online payment →
+              </button>
             </div>
           </>
         ) : (
