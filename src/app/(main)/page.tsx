@@ -29,7 +29,7 @@ export default function Home() {
         "@id": "https://www.weespaces.in/#organization",
         "name": "WeeSpaces",
         "url": "https://www.weespaces.in",
-        "logo": "https://www.weespaces.in/images/weespaces-logo.png",
+        "logo": "https://www.weespaces.in/images/logo.png",
         "founder": {
           "@type": "Person",
           "name": "Sankesh Sreenivas"
@@ -37,10 +37,22 @@ export default function Home() {
         "foundingDate": "2018",
         "numberOfLocations": 4,
         "priceRange": "₹₹",
-        "areaServed": ["Kochi", "Trivandrum", "Calicut", "Coimbatore"],
+        "areaServed": ["Kochi", "Trivandrum", "Calicut", "Coimbatore", "Kerala", "Tamil Nadu"],
+        "knowsAbout": [
+          "Virtual Office for GST Registration in Kerala",
+          "Company Incorporation Registered Office Address",
+          "Amazon and Flipkart APoB Virtual Office",
+          "Managed Office Spaces in South India",
+          "Coworking Spaces in Kochi, Trivandrum, Calicut, and Coimbatore"
+        ],
         "sameAs": [
-          "https://www.linkedin.com/company/weespaces",
-          "https://www.instagram.com/weespaces"
+          "https://www.instagram.com/weespaces.coworking",
+          "https://www.linkedin.com/company/wee-spaces-coworking",
+          "https://www.facebook.com/WeeSpaces.Coworking/",
+          "https://x.com/weespacescowork",
+          "https://pin.it/1MsCMuC00",
+          "https://www.quora.com/profile/Weespacescoworkingads",
+          "https://www.reddit.com/user/Impossible-Eye9095/"
         ]
       },
       {

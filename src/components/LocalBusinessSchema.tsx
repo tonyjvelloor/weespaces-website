@@ -41,7 +41,38 @@ export default function LocalBusinessSchema({ cityData, areaServed }: LocalBusin
       cityData.name,
       areaServed
     ] : cityData.name,
-    "priceRange": "$$"
+    "priceRange": "₹₹",
+    "sameAs": cityData.citations && cityData.citations.length > 0 ? cityData.citations : undefined,
+    "knowsAbout": [
+      `Virtual Office in ${cityData.name}`,
+      `GST Registration Address in ${cityData.name}`,
+      `Coworking Space in ${cityData.name}`,
+      `Managed Private Offices in ${cityData.name}`
+    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": `WeeSpaces ${cityData.name} Workspace Plans`,
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": { "@type": "Service", "name": `Virtual Office in ${cityData.name}` },
+          "price": cityData.slug === "coimbatore" ? "24000" : "10500",
+          "priceCurrency": "INR"
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": { "@type": "Service", "name": `Hot Desk in ${cityData.name}` },
+          "price": "4500",
+          "priceCurrency": "INR"
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": { "@type": "Service", "name": `Dedicated Desk in ${cityData.name}` },
+          "price": "6500",
+          "priceCurrency": "INR"
+        }
+      ]
+    }
   };
 
   return (

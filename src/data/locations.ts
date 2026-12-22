@@ -100,7 +100,7 @@ export const cities: Record<string, CityData> = {
       { title: 'The Kochi Commercial Cluster', content: 'Our premium workspaces strategically bridge Kochi\'s major business districts. While our flagship hub is located on <a href="/coworking-space/kochi/mg-road" class="text-accent hover:underline font-bold">MG Road</a>, we provide seamless connectivity to major IT corridors including <a href="/coworking-space/kochi/infopark" class="text-accent hover:underline font-bold">Infopark</a> and <a href="/coworking-space/kochi/kakkanad" class="text-accent hover:underline font-bold">SmartCity in Kakkanad</a>. For financial and consulting firms, the proximity to <a href="/coworking-space/kochi/marine-drive" class="text-accent hover:underline font-bold">Marine Drive</a> is invaluable, while retail and growing startups benefit from our quick transit links to <a href="/coworking-space/kochi/edappally" class="text-accent hover:underline font-bold">Edappally</a>.' },
       { title: 'Talent Availability & Ecosystem', content: 'Proximity to institutions like CUSAT and Model Engineering College ensures a steady pipeline of top-tier engineering and management talent, supporting the explosive growth driven by Phase 2 of the Kochi Metro and the Water Metro expansion.' }
     ],
-    citations: ['https://www.google.com/maps?cid=weespaces-kochi', 'https://www.justdial.com/Ernakulam/WeeSpaces-Coworking', 'https://www.coworker.com/india/kochi/weespaces'],
+    citations: ['https://maps.app.goo.gl/Ec3eb7eDvke6e6FX8', 'https://www.justdial.com/Ernakulam/WeeSpaces-Coworking', 'https://www.coworker.com/india/kochi/weespaces'],
     contactInfo: {
       address: "Wee Spaces Ventures Pvt.Ltd (Ernakulam) 1st Floor, CC 54, 2593-5, Bose Nagar, Kadavanthara, Kochi, Kerala – 682020",
       mapIframe: "https://maps.google.com/maps?q=WeeSpaces%20Kochi&t=&z=15&ie=UTF8&iwloc=&output=embed",
@@ -283,7 +283,7 @@ export const cities: Record<string, CityData> = {
       { title: 'The Technopark Ecosystem', content: 'Trivandrum houses India\'s largest IT park by built-up area. Positioning your company near Technopark signals enterprise credibility and offers massive networking opportunities.' },
       { title: 'Infrastructure Boom', content: 'With the development of Taurus Downtown and new highway expansions, the Kazhakkoottam corridor is the undisputed center for IT scaling in Kerala.' }
     ],
-    citations: ['https://www.google.com/maps?cid=weespaces-trivandrum', 'https://www.justdial.com/Thiruvananthapuram/WeeSpaces-Coworking', 'https://www.coworker.com/india/trivandrum/weespaces'],
+    citations: ['https://share.google/rwyIXjjUsMKWmenzp', 'https://www.justdial.com/Thiruvananthapuram/WeeSpaces-Coworking', 'https://www.coworker.com/india/trivandrum/weespaces'],
     contactInfo: {
       address: "Wee Space Ventures Pvt.Ltd (Trivandrum) T.C 17/3478,1st Floor, RELCON PLAZA Opposite LIC, Pattom, Thiruvananthapuram – 695004",
       mapIframe: "https://maps.google.com/maps?q=WeeSpaces%20Trivandrum&t=&z=15&ie=UTF8&iwloc=&output=embed",
@@ -462,7 +462,7 @@ export const cities: Record<string, CityData> = {
       { title: 'The Rise of Calicut Bypass', content: 'The NH 66 Bypass is rapidly evolving into Calicut\'s premier commercial corridor. By positioning here, you bypass inner-city traffic while maintaining access to premium talent.' },
       { title: 'Startup Ecosystem', content: 'Calicut is shedding its traditional trading image and embracing a robust tech ecosystem driven by local engineering colleges and incubator programs.' }
     ],
-    citations: ['https://www.google.com/maps?cid=weespaces-calicut', 'https://www.justdial.com/Kozhikode/WeeSpaces-Coworking', 'https://www.coworker.com/india/calicut/weespaces'],
+    citations: ['https://maps.app.goo.gl/DgSzAPXDGYsxSewKA', 'https://www.justdial.com/Kozhikode/WeeSpaces-Coworking', 'https://www.coworker.com/india/calicut/weespaces'],
     contactInfo: {
       address: "The Work Lounge (Calicut) Door No:2951/A, Ground Floor, Neeloth Plaza, Holy Cross IMT Road, East Nadakkavu, Kozhikode, Kerala – 673006 (Venture of Weespaces Private Limited)",
       mapIframe: "https://maps.google.com/maps?q=The%20Work%20Lounge%20Calicut&t=&z=15&ie=UTF8&iwloc=&output=embed",
@@ -636,7 +636,7 @@ export const cities: Record<string, CityData> = {
       { title: 'TIDEL Park & Key IT Hubs', content: 'TIDEL Park (1.5 km, 5 min drive) and CHIL SEZ (8.0 km, 15 min drive) anchor the city\'s IT growth. Surrounded by major tech and automotive industries, these hubs provide unparalleled networking and business opportunities.' },
       { title: 'Local Business Statistics', content: 'The city boasts a rapidly growing IT workforce with over 50,000 professionals, a thriving business ecosystem with 25,000+ registered MSMEs, and infrastructure highlights including the upcoming metro and airport expansion.' }
     ],
-    citations: ['https://www.google.com/maps?cid=weespaces-coimbatore', 'https://www.justdial.com/Coimbatore/WeeSpaces-Coworking', 'https://www.coworker.com/india/coimbatore/weespaces'],
+    citations: ['https://share.google/svMVWe13062cYNDlr', 'https://www.justdial.com/Coimbatore/WeeSpaces-Coworking', 'https://www.coworker.com/india/coimbatore/weespaces'],
     contactInfo: {
       address: "Weespace Ventures Pvt. Ltd (Coimbatore) Kaira Towers, No 8,Vidya nagar 3 rd Street, Civil erodrome post, Coimbatore – 641014",
       mapIframe: "https://maps.google.com/maps?q=WeeSpaces%20Coimbatore&t=&z=15&ie=UTF8&iwloc=&output=embed",

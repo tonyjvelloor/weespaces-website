@@ -37,10 +37,15 @@ export default function VirtualOfficeHub() {
         "@id": "https://www.weespaces.in/#organization",
         "name": "WeeSpaces",
         "url": "https://www.weespaces.in",
-        "logo": "https://www.weespaces.in/images/weespaces-logo.png",
+        "logo": "https://www.weespaces.in/images/logo.png",
         "sameAs": [
-          "https://www.linkedin.com/company/weespaces",
-          "https://www.instagram.com/weespaces"
+          "https://www.instagram.com/weespaces.coworking",
+          "https://www.linkedin.com/company/wee-spaces-coworking",
+          "https://www.facebook.com/WeeSpaces.Coworking/",
+          "https://x.com/weespacescowork",
+          "https://pin.it/1MsCMuC00",
+          "https://www.quora.com/profile/Weespacescoworkingads",
+          "https://www.reddit.com/user/Impossible-Eye9095/"
         ]
       },
       {
@@ -56,10 +61,11 @@ export default function VirtualOfficeHub() {
         "@type": "LocalBusiness",
         "@id": "https://www.weespaces.in/virtual-office/#localbusiness",
         "name": "WeeSpaces Virtual Offices",
-        "image": "https://www.weespaces.in/images/weespaces-logo.png",
+        "image": "https://www.weespaces.in/images/logo.png",
         "url": "https://www.weespaces.in/virtual-office",
         "telephone": "+919207189111",
-        "priceRange": "₹10500 - ₹40000"
+        "priceRange": "₹10500 - ₹24000",
+        "areaServed": ["Kochi", "Trivandrum", "Calicut", "Coimbatore", "Kerala", "Tamil Nadu"]
       },
       {
         "@type": "Service",
@@ -68,10 +74,12 @@ export default function VirtualOfficeHub() {
         "provider": {
           "@id": "https://www.weespaces.in/virtual-office/#localbusiness"
         },
-        "description": "Premium virtual workspace and business address provision for GST compliance and Company Incorporation in South India.",
+        "description": "GST, MCA, ROC, and e-commerce APoB-compliant commercial virtual office addresses across Kochi, Trivandrum, Calicut, and Coimbatore with NOC, Rent Agreement, and Utility Bill issued within 48 hours.",
         "offers": {
-          "@type": "Offer",
-          "price": "10500",
+          "@type": "AggregateOffer",
+          "lowPrice": "10500",
+          "highPrice": "24000",
+          "offerCount": "4",
           "priceCurrency": "INR"
         }
       },
